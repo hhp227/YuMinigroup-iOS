@@ -1265,29 +1265,24 @@ final class GroupRemoteDataSource {
         return (name: name, description: description, joinType: joinType)
     }
 
-    // HtmlUtil.elementById(id:)와 동일한 "여는 태그의 태그명을 캡처해 그 태그명의 첫 닫는 태그까지"
-    // 균형 매칭 방식이되, id 대신 class="value" 정확 일치로 찾는다(HtmlUtil에는 없는 조회 축이라 이
-    // 파일에 로컬로 추가 — class="board-table"/"menu_list" 세그먼트를 위치-슬라이싱으로 자르던 기존
-    // 관례와 달리, radiobox 세그먼트는 그 뒤로 다른 폼 요소가 이어질 수 있어 닫는 태그까지로 범위를
-    // 제한하는 편이 더 안전하다).
+    // HtmlUtil.elementById(id:)와 동일한 균형 매칭 방식이되, id 대신 class="value" 정확 일치로
+    // 찾는다(HtmlUtil에는 없는 조회 축이라 이 파일에 로컬로 추가 — class="board-table"/"menu_list"
+    // 세그먼트를 위치-슬라이싱으로 자르던 기존 관례와 달리, radiobox 세그먼트는 그 뒤로 다른 폼
+    // 요소가 이어질 수 있어 닫는 태그까지로 범위를 제한하는 편이 더 안전하다). 닫는 태그 탐색은
+    // HtmlUtil.closingTagEnd(중첩 동일 태그 균형 매칭)를 재사용한다.
     private static func elementByClass(_ className: String, in html: String) -> String? {
         let openTagPattern = "<([a-zA-Z0-9]+)[^>]*\\bclass=[\"']\(NSRegularExpression.escapedPattern(for: className))[\"'][^>]*>"
 
         guard let openRegex = try? NSRegularExpression(pattern: openTagPattern, options: [.caseInsensitive]),
               let openMatch = openRegex.firstMatch(in: html, range: NSRange(html.startIndex..., in: html)),
               let tagNameRange = Range(openMatch.range(at: 1), in: html),
-              let openTagRange = Range(openMatch.range, in: html) else {
+              let openTagRange = Range(openMatch.range, in: html),
+              let end = HtmlUtil.closingTagEnd(forTag: String(html[tagNameRange]),
+                                                after: openTagRange.upperBound,
+                                                in: html) else {
             return nil
         }
-        let tagName = String(html[tagNameRange])
-        let closeTag = "</\(tagName)>"
-
-        guard let closeTagRange = html.range(of: closeTag,
-                                              options: [.caseInsensitive],
-                                              range: openTagRange.upperBound..<html.endIndex) else {
-            return nil
-        }
-        return String(html[openTagRange.lowerBound..<closeTagRange.upperBound])
+        return String(html[openTagRange.lowerBound..<end])
     }
 
     // elementById/elementByClass가 돌려주는 "여는 태그+내용+닫는 태그" 전체 블록에서 내용만 남긴다
