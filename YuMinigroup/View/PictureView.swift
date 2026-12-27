@@ -106,8 +106,9 @@ private struct ZoomableImage: View {
                     .resizable()
                     .aspectRatio(contentMode: .fit)
             } else {
-                ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                Image("image_placeholder")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

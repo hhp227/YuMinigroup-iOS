@@ -101,7 +101,7 @@ private struct YouTubeSearchRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            RemoteImage(urlString: item.thumbnail, placeholder: Image(systemName: "photo"))
+            RemoteImage(urlString: item.thumbnail)
                 .aspectRatio(contentMode: .fill)
                 .frame(width: 160, height: 90)
                 .clipped()
