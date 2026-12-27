@@ -2,7 +2,7 @@
 //  SplashView.swift
 //  YuMinigroup
 //
-//  Android SplashActivity(1250ms 지연 후 loginLMS 재개) 대응. iOS 쪽은 최소 1.25초 노출 타이머와
+//  Android SplashActivity(1250ms 지연 후 자동 로그인) 대응. iOS 쪽은 최소 1.25초 노출 타이머와
 //  autoLogin 네트워크 호출을 동시에 시작해, 둘 다 끝난 뒤에만 화면을 전환한다(먼저 끝난 쪽이 있어도
 //  기다린다 — 브리프의 "병행" 지시).
 //

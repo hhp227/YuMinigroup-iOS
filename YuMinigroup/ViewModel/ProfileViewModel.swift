@@ -3,10 +3,7 @@
 //  YuMinigroup
 //
 //  Android activity.ProfileActivity + viewmodel.ProfileViewModel 대응 — LMS 프로필 조회/동기화/사진
-//  변경 상태. Android는 화면 진입 시 별도 fetch 없이 PreferenceManager에 저장된 값만 보여주지만(로그인
-//  때 이미 스크랩된 정보), 이 포팅은 브리프 지시대로 load()가 UserRepository.fetchMyInfo를 한 번 더
-//  호출해 최신 정보로 갱신한다 — 초기 state.user는 PreferenceManager.shared.user로 즉시 채워(빈 화면 없이
-//  먼저 보여준 뒤) load() 완료 시 덮어쓴다.
+//  변경 상태.
 //
 //  sync()는 Android ProfileViewModel.sync()(myinfo_sync.acl 호출 후 mUser를
 //  PreferenceManager.getUser()로 재대입 — PreferenceManager 자체는 그 사이 갱신되지 않으므로 실질적으로
@@ -48,26 +45,9 @@ final class ProfileViewModel: ObservableObject {
         self.state = State(user: PreferenceManager.shared.user)
     }
 
-    // Android ProfileActivity.onCreate 진입 시 곧바로 보여주는 PreferenceManager 값과 달리, 최신
-    // 정보를 서버에서 다시 읽어온다(브리프 지시). 성공 시 PreferenceManager도 최신 값으로 갱신해
-    // userPublisher를 통해 드로어 헤더 등 다른 화면에도 반영되게 한다.
+    // Android ProfileActivity와 같이 로그인할 때 저장한 사용자 정보를 보여준다.
     func load() {
-        userRepository.fetchMyInfo { [weak self] resource in
-            guard let self = self else {
-                return
-            }
-            switch resource {
-            case .loading:
-                self.state.isLoading = true
-            case .success(let user):
-                self.state.isLoading = false
-                PreferenceManager.shared.storeUser(user)
-                self.state.user = user
-            case .error(let message, _):
-                self.state.isLoading = false
-                self.state.message = message
-            }
-        }
+        state.user = PreferenceManager.shared.user
     }
 
     // Android 컨텍스트 메뉴("앨범")로 고른 이미지 대응 — 적용(applyPhoto) 전까지는 미리보기로만 쓰인다.

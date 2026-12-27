@@ -26,6 +26,7 @@
 		YU0000000000000000000031 /* DateUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000030 /* DateUtil.swift */; };
 		YU0000000000000000000033 /* BitmapUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000032 /* BitmapUtil.swift */; };
 		YU0000000000000000000035 /* Toast.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000034 /* Toast.swift */; };
+		YU0000000000000000000247 /* StorageCleaner.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000246 /* StorageCleaner.swift */; };
 		YU0000000000000000000245 /* ReportHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000244 /* ReportHelper.swift */; };
 		YU0000000000000000000037 /* RemoteImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000036 /* RemoteImage.swift */; };
 		YU0000000000000000000039 /* EndPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000038 /* EndPoint.swift */; };
@@ -36,7 +37,11 @@
 		YU0000000000000000000049 /* ReplyItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000048 /* ReplyItem.swift */; };
 		YU0000000000000000000051 /* MemberItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000050 /* MemberItem.swift */; };
 		YU0000000000000000000056 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = YU0000000000000000000054 /* FirebaseAuth */; };
+		YU0000000000000000000249 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = YU0000000000000000000248 /* FirebaseStorage */; };
 		YU0000000000000000000057 /* FirebaseDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = YU0000000000000000000055 /* FirebaseDatabase */; };
+		YU0000000000000000000251 /* AuthRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000250 /* AuthRepository.swift */; };
+		YU0000000000000000000253 /* AuthLocalDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000252 /* AuthLocalDataSource.swift */; };
+		YU0000000000000000000255 /* AuthRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000254 /* AuthRemoteDataSource.swift */; };
 		YU0000000000000000000059 /* UserRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000058 /* UserRemoteDataSource.swift */; };
 		YU0000000000000000000061 /* UserRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000060 /* UserRepository.swift */; };
 		YU0000000000000000000065 /* LoginViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000064 /* LoginViewModel.swift */; };
@@ -151,6 +156,7 @@
 		YU0000000000000000000030 /* DateUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateUtil.swift; sourceTree = "<group>"; };
 		YU0000000000000000000032 /* BitmapUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BitmapUtil.swift; sourceTree = "<group>"; };
 		YU0000000000000000000034 /* Toast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Toast.swift; sourceTree = "<group>"; };
+		YU0000000000000000000246 /* StorageCleaner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageCleaner.swift; sourceTree = "<group>"; };
 		YU0000000000000000000244 /* ReportHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportHelper.swift; sourceTree = "<group>"; };
 		YU0000000000000000000036 /* RemoteImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteImage.swift; sourceTree = "<group>"; };
 		YU0000000000000000000038 /* EndPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EndPoint.swift; sourceTree = "<group>"; };
@@ -160,6 +166,9 @@
 		YU0000000000000000000046 /* ArticleItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleItem.swift; sourceTree = "<group>"; };
 		YU0000000000000000000048 /* ReplyItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplyItem.swift; sourceTree = "<group>"; };
 		YU0000000000000000000050 /* MemberItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberItem.swift; sourceTree = "<group>"; };
+		YU0000000000000000000250 /* AuthRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRepository.swift; sourceTree = "<group>"; };
+		YU0000000000000000000252 /* AuthLocalDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthLocalDataSource.swift; sourceTree = "<group>"; };
+		YU0000000000000000000254 /* AuthRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000058 /* UserRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000060 /* UserRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000064 /* LoginViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewModel.swift; sourceTree = "<group>"; };
@@ -260,6 +269,7 @@
 			files = (
 				YU0000000000000000000056 /* FirebaseAuth in Frameworks */,
 				YU0000000000000000000057 /* FirebaseDatabase in Frameworks */,
+				YU0000000000000000000249 /* FirebaseStorage in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -311,6 +321,7 @@
 			isa = PBXGroup;
 			children = (
 				YU0000000000000000000058 /* UserRemoteDataSource.swift */,
+				YU0000000000000000000254 /* AuthRemoteDataSource.swift */,
 				YU0000000000000000000081 /* GroupRemoteDataSource.swift */,
 				YU0000000000000000000093 /* ArticleRemoteDataSource.swift */,
 				YU0000000000000000000122 /* ReplyRemoteDataSource.swift */,
@@ -328,6 +339,8 @@
 			children = (
 				YU0000000000000000000062 /* Remote */,
 				YU0000000000000000000060 /* UserRepository.swift */,
+				YU0000000000000000000250 /* AuthRepository.swift */,
+				YU0000000000000000000252 /* AuthLocalDataSource.swift */,
 				YU0000000000000000000083 /* GroupRepository.swift */,
 				YU0000000000000000000095 /* ArticleRepository.swift */,
 				YU0000000000000000000124 /* ReplyRepository.swift */,
@@ -480,6 +493,7 @@
 				YU0000000000000000000032 /* BitmapUtil.swift */,
 				YU0000000000000000000034 /* Toast.swift */,
 				YU0000000000000000000244 /* ReportHelper.swift */,
+				YU0000000000000000000246 /* StorageCleaner.swift */,
 				YU0000000000000000000036 /* RemoteImage.swift */,
 				YU0000000000000000000104 /* CalendarXmlParser.swift */,
 				YU0000000000000000000132 /* PhotoPicker.swift */,
@@ -507,6 +521,7 @@
 			packageProductDependencies = (
 				YU0000000000000000000054 /* FirebaseAuth */,
 				YU0000000000000000000055 /* FirebaseDatabase */,
+				YU0000000000000000000248 /* FirebaseStorage */,
 			);
 			productName = YuMinigroup;
 			productReference = 0AF55CCE290ECAB90045505E /* YuMinigroup.app */;
@@ -583,6 +598,7 @@
 				YU0000000000000000000033 /* BitmapUtil.swift in Sources */,
 				YU0000000000000000000035 /* Toast.swift in Sources */,
 				YU0000000000000000000245 /* ReportHelper.swift in Sources */,
+				YU0000000000000000000247 /* StorageCleaner.swift in Sources */,
 				YU0000000000000000000037 /* RemoteImage.swift in Sources */,
 				YU0000000000000000000039 /* EndPoint.swift in Sources */,
 				YU0000000000000000000041 /* FirebaseRef.swift in Sources */,
@@ -592,6 +608,9 @@
 				YU0000000000000000000049 /* ReplyItem.swift in Sources */,
 				YU0000000000000000000051 /* MemberItem.swift in Sources */,
 				YU0000000000000000000059 /* UserRemoteDataSource.swift in Sources */,
+				YU0000000000000000000251 /* AuthRepository.swift in Sources */,
+				YU0000000000000000000253 /* AuthLocalDataSource.swift in Sources */,
+				YU0000000000000000000255 /* AuthRemoteDataSource.swift in Sources */,
 				YU0000000000000000000061 /* UserRepository.swift in Sources */,
 				YU0000000000000000000065 /* LoginViewModel.swift in Sources */,
 				YU0000000000000000000067 /* SplashViewModel.swift in Sources */,
@@ -908,6 +927,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = YU0000000000000000000053 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseDatabase;
+		};
+		YU0000000000000000000248 /* FirebaseStorage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = YU0000000000000000000053 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseStorage;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
