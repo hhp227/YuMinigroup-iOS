@@ -60,7 +60,9 @@
 
 import Foundation
 import UIKit
+import FirebaseAuth
 import FirebaseDatabase
+import FirebaseStorage
 
 final class GroupRemoteDataSource {
     // Android mMinId/mStopRequestMore 대응 — find/request 두 목록 조회가 공유하는 페이징 종료 휴리스틱
@@ -202,125 +204,102 @@ final class GroupRemoteDataSource {
 
     // MARK: - 그룹 설정 (Task 7: 3차 데이터층, SettingsView/DefaultSettingView)
 
-    // Android getGroup(:363) 대응 — GET modifyGroup?CLUB_GRP_ID=(퍼센트 인코딩), 쿠키(fetchMembers와
-    // 동일한 GET+쿼리스트링 관례). 필수(이름) 파싱 실패만 .error로 강등하고, 설명/가입방식은 각자
-    // 기본값(""/"0")으로 내려간다(스펙 §5.4 "프리필").
-    func fetchGroupSetting(groupId: String, completion: @escaping (Resource<(name: String, description: String, joinType: String)>) -> Void) {
+    // Android getGroup 대응 — LMS 서버가 닫혀 수정 폼을 긁어올 수 없으므로 Groups/{key}를 그대로 읽는다.
+    func fetchGroupSetting(key: String?, completion: @escaping (Resource<(name: String, description: String, joinType: String)>) -> Void) {
         completion(.loading)
-        let cookie = CookieStore.shared.cookieHeader ?? ""
-        let encodedGroupId = groupId.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? groupId
-        let url = "\(EndPoint.modifyGroup)?CLUB_GRP_ID=\(encodedGroupId)"
+        guard let groupRef = GroupRemoteDataSource.groupReference(key: key) else {
+            completion(.error(GroupRemoteDataSource.groupNotFoundMessage))
+            return
+        }
+        groupRef.observeSingleEvent(of: .value, with: { snapshot in
+            guard let group = snapshot.value as? [String: Any], let name = group["name"] as? String else {
+                completion(.error(GroupRemoteDataSource.groupNotFoundMessage))
+                return
+            }
+            completion(.success((name: name,
+                                 description: group["description"] as? String ?? "",
+                                 joinType: group["joinType"] as? String ?? "0")))
+        }, withCancel: { error in
+            completion(.error(error.localizedDescription))
+        })
+    }
 
-        HttpClient.request(url, method: "GET", headers: ["Cookie": cookie]) { result in
+    // Android setGroup 대응 — 커버를 새로 골랐으면 Storage에 올린 뒤 그 URL까지 함께 Groups/{key}에 반영한다.
+    // 새 커버가 없으면 imageURL은 nil이고 기존 이미지를 유지한다.
+    func updateGroup(key: String?,
+                     title: String,
+                     description: String,
+                     joinType: String,
+                     image: UIImage?,
+                     completion: @escaping (Resource<(name: String, description: String, joinType: String, imageURL: String?)>) -> Void) {
+        completion(.loading)
+        guard let groupRef = GroupRemoteDataSource.groupReference(key: key) else {
+            completion(.error(GroupRemoteDataSource.groupNotFoundMessage))
+            return
+        }
+        guard let image = image else {
+            GroupRemoteDataSource.updateGroupInFirebase(groupRef: groupRef, name: title, description: description, joinType: joinType, imageURL: nil, completion: completion)
+            return
+        }
+        GroupRemoteDataSource.uploadGroupImage(image) { result in
             switch result {
+            case .success(let imageURL):
+                GroupRemoteDataSource.updateGroupInFirebase(groupRef: groupRef, name: title, description: description, joinType: joinType, imageURL: imageURL, completion: completion)
             case .failure(let error):
                 completion(.error(error.localizedDescription))
-            case .success(let html):
-                guard let setting = GroupRemoteDataSource.parseGroupSetting(from: html) else {
-                    completion(.error("그룹 정보를 불러오지 못했습니다."))
-                    return
-                }
-                completion(.success(setting))
             }
         }
     }
 
-    // Android setGroup(:438) 대응 — POST updateGroup(CLUB_GRP_ID/GRP_NM/TXT/JOIN_DIV) → isError/GRP_NM.
-    // 성공 후: (1) 이미지가 있으면 uploadGroupImage(addGroup과 공용화된 헬퍼, 브리프 Step 3-1)로
-    // 업로드하고 imageURL을 groupImage(file:)로 확정 (2) Firebase Groups/{key} 표적 갱신(브리프
-    // Step 3-2, 결함 5 수정 — Android updateGroupDataToFirebase의 통째 setValue와 onCancelled 무응답
-    // 버그를 모두 피한다: 여기서는 전체 노드를 읽지 않고 updateChildValues로 3~4개 필드만 갱신하며,
-    // 그 호출 결과를 기다리지 않고 fire-and-forget한다 — addGroup의 insertGroupToFirebase와 동일
-    // 관례라 completion은 Firebase 호출과 무관하게 정확히 한 번만 불린다) (3) completion(.success).
-    func updateGroup(groupId: String,
-                      key: String?,
-                      title: String,
-                      description: String,
-                      joinType: String,
-                      image: UIImage?,
-                      completion: @escaping (Resource<(name: String, description: String, joinType: String, imageURL: String?)>) -> Void) {
-        completion(.loading)
-        let cookie = CookieStore.shared.cookieHeader ?? ""
-        let formParams = [
-            "CLUB_GRP_ID": groupId,
-            "GRP_NM": title,
-            "TXT": description,
-            "JOIN_DIV": joinType
-        ]
+    private static let groupNotFoundMessage = "그룹 정보를 찾을 수 없습니다."
 
-        HttpClient.request(EndPoint.updateGroup, method: "POST", headers: ["Cookie": cookie], formParams: formParams) { result in
-            switch result {
-            case .failure(let error):
-                completion(.error(error.localizedDescription))
-            case .success(let body):
-                guard let data = body.data(using: .utf8),
-                      let response = try? JSONDecoder().decode(UpdateGroupResponse.self, from: data),
-                      !response.isError else {
-                    completion(.error("소모임 변경에 실패했습니다."))
-                    return
-                }
-                let groupName = response.grpNm
+    private static func groupReference(key: String?) -> DatabaseReference? {
+        guard let key = key, !key.isEmpty else {
+            return nil
+        }
+        return FirebaseRef.database()?.child("Groups").child(key)
+    }
 
-                if let image = image {
-                    GroupRemoteDataSource.uploadGroupImage(groupId: groupId, image: image) { uploadResult in
-                        switch uploadResult {
-                        case .success:
-                            let imageURL = EndPoint.groupImage(file: "\(groupId).jpg")
-                            GroupRemoteDataSource.finishUpdateGroup(key: key,
-                                                                     name: groupName,
-                                                                     description: description,
-                                                                     joinType: joinType,
-                                                                     imageURL: imageURL,
-                                                                     completion: completion)
-                        case .failure(let error):
-                            completion(.error(error.localizedDescription))
-                        }
-                    }
-                } else {
-                    GroupRemoteDataSource.finishUpdateGroup(key: key,
-                                                             name: groupName,
-                                                             description: description,
-                                                             joinType: joinType,
-                                                             imageURL: nil,
-                                                             completion: completion)
-                }
+    // Android updateGroupDataToFirebase 대응 — 노드 전체를 덮어쓰지 않고 바뀐 필드만 갱신해, 그 사이 일어난
+    // 다른 사용자의 가입/탈퇴(members)를 지우지 않는다. 커버는 매번 새 파일로 올라가므로 교체가 반영된 뒤에
+    // 이전 파일을 지운다.
+    private static func updateGroupInFirebase(groupRef: DatabaseReference,
+                                              name: String,
+                                              description: String,
+                                              joinType: String,
+                                              imageURL: String?,
+                                              completion: @escaping (Resource<(name: String, description: String, joinType: String, imageURL: String?)>) -> Void) {
+        groupRef.observeSingleEvent(of: .value, with: { snapshot in
+            guard snapshot.exists() else {
+                StorageCleaner.delete(imageURL) // 붙일 그룹이 없으니 방금 올린 파일도 남기지 않는다
+                completion(.error(GroupRemoteDataSource.groupNotFoundMessage))
+                return
             }
-        }
-    }
-
-    // Android JsonObjectRequest 응답(isError/GRP_NM)을 그대로 옮긴 디코딩 타입 — CreateGroupResponse와
-    // 달리 이 응답 본문에는 CLUB_GRP_ID가 없다(Android setGroup도 response에서 groupId를 읽지 않고
-    // 호출측이 이미 아는 groupId를 그대로 쓴다 — 브리프 "동형 struct" 선택지).
-    private struct UpdateGroupResponse: Decodable {
-        let isError: Bool
-        let grpNm: String
-
-        private enum CodingKeys: String, CodingKey {
-            case isError
-            case grpNm = "GRP_NM"
-        }
-    }
-
-    // Firebase Groups/{key} 표적 갱신 + completion(.success) 마무리 — key/root가 없으면(Firebase
-    // 미등록/미구성) 갱신을 생략하고 LMS 성공만으로 completion한다(브리프 "key nil/미구성이면 생략").
-    private static func finishUpdateGroup(key: String?,
-                                           name: String,
-                                           description: String,
-                                           joinType: String,
-                                           imageURL: String?,
-                                           completion: @escaping (Resource<(name: String, description: String, joinType: String, imageURL: String?)>) -> Void) {
-        if let key = key, let root = FirebaseRef.database() {
+            let oldImageURL = snapshot.childSnapshot(forPath: "image").value as? String
             var updates: [String: Any] = [
                 "name": name,
                 "description": description,
                 "joinType": joinType
             ]
+
             if let imageURL = imageURL {
                 updates["image"] = imageURL
             }
-            root.child("Groups").child(key).updateChildValues(updates)
-        }
-        completion(.success((name: name, description: description, joinType: joinType, imageURL: imageURL)))
+            groupRef.updateChildValues(updates) { error, _ in
+                if let error = error {
+                    StorageCleaner.delete(imageURL)
+                    completion(.error(error.localizedDescription))
+                    return
+                }
+                if imageURL != nil, oldImageURL != imageURL {
+                    StorageCleaner.delete(oldImageURL)
+                }
+                completion(.success((name: name, description: description, joinType: joinType, imageURL: imageURL)))
+            }
+        }, withCancel: { error in
+            StorageCleaner.delete(imageURL)
+            completion(.error(error.localizedDescription))
+        })
     }
 
     // MARK: - 가입신청/신청취소 (Task 2: 2차 데이터층, GroupInfoDialogView)
@@ -374,174 +353,82 @@ final class GroupRemoteDataSource {
 
     // MARK: - 그룹 생성 (Task 5: 2차 데이터층, CreateGroupView)
 
-    // Android addGroup(:391) 대응. Step A(LMS insert) → Step B(이미지, 있을 때만) → Step C(Firebase
-    // 원자 기록) 3단계. 세 단계 모두 instance 상태(minId/stopRequestMore 등)를 쓰지 않으므로 이후
-    // 단계는 private static 헬퍼로 두었다 — weak self 캡처 없이 completion을 정확히 한 번만 호출하는
-    // 경로를 보장한다(self가 그 사이 해제돼도 결과가 유실될 여지가 없다).
+    // Android addGroup 대응 — LMS 서버가 닫혀 Firebase만 쓴다. 커버가 있으면 Storage에 먼저 올리고,
+    // 그 다운로드 URL을 담아 그룹을 기록한다.
     func addGroup(title: String,
                   description: String,
                   joinType: String,
                   image: UIImage?,
                   completion: @escaping (Resource<(key: String?, group: GroupItem)>) -> Void) {
         completion(.loading)
-        let cookie = CookieStore.shared.cookieHeader ?? ""
-        let formParams = [
-            "GRP_NM": title,
-            "TXT": description,
-            "JOIN_DIV": joinType
-        ]
-
-        HttpClient.request(EndPoint.createGroup, method: "POST", headers: ["Cookie": cookie], formParams: formParams) { result in
-            switch result {
-            case .failure(let error):
-                completion(.error(error.localizedDescription))
-            case .success(let body):
-                guard let data = body.data(using: .utf8),
-                      let response = try? JSONDecoder().decode(CreateGroupResponse.self, from: data),
-                      !response.isError else {
-                    completion(.error("그룹 생성에 실패했습니다."))
-                    return
-                }
-                let groupId = response.clubGrpId.trimmingCharacters(in: .whitespaces)
-
-                if let image = image {
-                    GroupRemoteDataSource.uploadGroupImage(groupId: groupId, image: image) { uploadResult in
-                        switch uploadResult {
-                        case .success:
-                            GroupRemoteDataSource.insertGroupToFirebase(groupId: groupId,
-                                                                         groupName: response.grpNm,
-                                                                         description: description,
-                                                                         joinType: joinType,
-                                                                         hasImage: true,
-                                                                         completion: completion)
-                        case .failure(let error):
-                            completion(.error(error.localizedDescription))
-                        }
-                    }
-                } else {
-                    GroupRemoteDataSource.insertGroupToFirebase(groupId: groupId,
-                                                                 groupName: response.grpNm,
-                                                                 description: description,
-                                                                 joinType: joinType,
-                                                                 hasImage: false,
-                                                                 completion: completion)
-                }
-            }
-        }
-    }
-
-    // Android JsonObjectRequest 응답(isError/CLUB_GRP_ID/GRP_NM)을 그대로 옮긴 디코딩 타입 — 서버가
-    // CLUB_GRP_ID를 숫자로 내려줄 가능성을 방어한다(Android의 JSONObject.getString은 숫자도 자동
-    // 문자열화하지만 Swift Decodable은 선언한 타입으로만 디코드하므로 String 우선 시도 후 Int 폴백).
-    private struct CreateGroupResponse: Decodable {
-        let isError: Bool
-        let clubGrpId: String
-        let grpNm: String
-
-        private enum CodingKeys: String, CodingKey {
-            case isError
-            case clubGrpId = "CLUB_GRP_ID"
-            case grpNm = "GRP_NM"
-        }
-
-        init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-
-            isError = try container.decode(Bool.self, forKey: .isError)
-            if let stringId = try? container.decode(String.self, forKey: .clubGrpId) {
-                clubGrpId = stringId
-            } else {
-                clubGrpId = String(try container.decode(Int.self, forKey: .clubGrpId))
-            }
-            grpNm = try container.decode(String.self, forKey: .grpNm)
-        }
-    }
-
-    // Android groupImageUpdate(:539) 대응 — multipart POST. 파일 파트 이름은 "file", 파일명은
-    // UUID(하이픈 제거)+".jpg", 바이트는 PNG 인코딩(확장자와 불일치하지만 Android 검증된 방식 그대로,
-    // 스펙 §3.4). HttpClient.session은 리다이렉트를 따라가지 않아 이 엔드포인트 특유의 302 응답이
-    // 본문 없는 .success로 오는 경우도 있지만, 관측상 .failure(data==nil → AppError("응답이
-    // 비어있습니다."))로 오는 경우도 있어 그 특정 메시지만 성공으로 강등한다(Android의 statusCode==302
-    // 분기 미러 — 2차 브리프 Step 3).
-    //
-    // 3차 Task 7: addGroup(Step B)뿐 아니라 updateGroup(Step 1)도 이 업로드 플로우를 재사용해야 해서
-    // Firebase 기록(호출부마다 다른 후속 단계)과 분리한 공용 헬퍼로 승격했다 — 성공/302는
-    // Result.success(())로, 그 외 실패만 Result.failure로 알리고 그다음 무엇을 할지는 호출부에 맡긴다.
-    private static func uploadGroupImage(groupId: String, image: UIImage, completion: @escaping (Result<Void, Error>) -> Void) {
-        let cookie = CookieStore.shared.cookieHeader ?? ""
-        let fileName = "\(UUID().uuidString.replacingOccurrences(of: "-", with: "")).jpg"
-
-        MultipartRequest.upload(EndPoint.groupImageUpdate,
-                                 headers: ["Cookie": cookie],
-                                 fileField: "file",
-                                 fileName: fileName,
-                                 mimeType: "image/jpeg",
-                                 fileData: image.pngData() ?? Data(),
-                                 formParams: ["CLUB_GRP_ID": groupId]) { result in
-            switch result {
-            case .failure(let error):
-                if (error as? AppError)?.message == "응답이 비어있습니다." {
-                    // 302/빈 본문 — Android와 동일하게 성공 취급한다.
-                    completion(.success(()))
-                } else {
-                    completion(.failure(error))
-                }
-            case .success:
-                // 응답 본문은 Android도 사용하지 않는다.
-                completion(.success(()))
-            }
-        }
-    }
-
-    // Android insertGroupToFirebase(:669) 대응 — 루트 push key로 Groups/{key}·UserGroupList/{uid}/{key}를
-    // updateChildValues 하나로 원자 기록한다(Firebase iOS SDK 메소드명 — Android/Web의 updateChildren에
-    // 대응, KnuMiniGroup-iOS GroupRemoteDataSource.insertGroupToFirebase와 동일 API). FirebaseRef.database()가
-    // nil이거나(미구성) 로그인 사용자
-    // uid가 없으면(방어적 가드) Firebase 기록을 생략하고 LMS 성공만으로 완성된 GroupItem을 돌려준다
-    // (key: nil — 브리프 Step 4). push key 자체가 nil로 오는 극단적인 경우도 같은 경로로 강등한다.
-    private static func insertGroupToFirebase(groupId: String,
-                                               groupName: String,
-                                               description: String,
-                                               joinType: String,
-                                               hasImage: Bool,
-                                               completion: @escaping (Resource<(key: String?, group: GroupItem)>) -> Void) {
-        let imageURL = hasImage ? EndPoint.groupImage(file: "\(groupId).jpg") : EndPoint.noPhotoImage
-        let user = PreferenceManager.shared.user
-
-        func makeGroupItem(key: String?) -> GroupItem {
-            GroupItem(
-                id: groupId,
-                key: key,
-                name: groupName,
-                image: imageURL,
-                info: nil,
-                description_: description,
-                joinType: joinType,
-                isAdmin: true,
-                author: user?.name ?? "",
-                authorUid: user?.uid,
-                memberCount: 1,
-                timestamp: Date(),
-                members: user?.uid.map { [$0: true] }
-            )
-        }
-
-        guard let root = FirebaseRef.database(),
-              let uid = user?.uid,
-              let key = root.childByAutoId().key else {
-            completion(.success((key: nil, group: makeGroupItem(key: nil))))
+        guard let image = image else {
+            GroupRemoteDataSource.insertGroupToFirebase(groupName: title, description: description, joinType: joinType, imageURL: nil, completion: completion)
             return
         }
-        let timestamp = Int64(Date().timeIntervalSince1970 * 1000)
-        // 필드명은 Android Bean 직렬화와 동일하게(§3.4) — "admin"은 Android가 항상 false로 내려보내는
-        // 필드다(isAdmin이 아니다. Android GroupItem.isAdmin은 별도의 클라이언트 계산 필드).
-        let groupDict: [String: Any] = [
+        GroupRemoteDataSource.uploadGroupImage(image) { result in
+            switch result {
+            case .success(let imageURL):
+                GroupRemoteDataSource.insertGroupToFirebase(groupName: title, description: description, joinType: joinType, imageURL: imageURL, completion: completion)
+            case .failure(let error):
+                completion(.error(error.localizedDescription))
+            }
+        }
+    }
+
+    // Android uploadGroupImage 대응 — 그룹 생성과 그룹 설정이 함께 쓰는 커버 업로드. 성공하면 다운로드 URL을 넘긴다.
+    // Storage 규칙이 로그인한 사용자만 쓰기를 허용하므로 Firebase 세션이 없으면 올리기 전에 알린다.
+    private static func uploadGroupImage(_ image: UIImage, completion: @escaping (Result<String, Error>) -> Void) {
+        guard FirebaseRef.isConfigured, Auth.auth().currentUser != nil else {
+            completion(.failure(AppError(message: "이미지를 올리려면 Firebase 로그인이 필요합니다. 다시 로그인해주세요.")))
+            return
+        }
+        guard let imageData = image.jpegData(compressionQuality: 0.8) else {
+            completion(.failure(AppError(message: "이미지를 변환하지 못했습니다.")))
+            return
+        }
+        let fileName = UUID().uuidString.replacingOccurrences(of: "-", with: "") + ".jpg"
+        let storageReference = Storage.storage().reference(withPath: "group_images").child(fileName)
+        let metadata = StorageMetadata()
+
+        metadata.contentType = "image/jpeg"
+        storageReference.putData(imageData, metadata: metadata) { _, error in
+            if let error = error {
+                completion(.failure(error))
+                return
+            }
+            storageReference.downloadURL { url, error in
+                if let url = url {
+                    completion(.success(url.absoluteString))
+                } else {
+                    completion(.failure(error ?? AppError(message: "이미지 업로드에 실패했습니다.")))
+                }
+            }
+        }
+    }
+
+    // Android insertGroupToFirebase 대응 — Groups/{key}·UserGroupList/{uid}/{key}·GroupJoinTimes/{key}/{uid}를
+    // updateChildValues 하나로 원자 기록한다. LMS 그룹 번호가 없으므로 Android와 같이 push key를 id로도 쓴다.
+    private static func insertGroupToFirebase(groupName: String,
+                                              description: String,
+                                              joinType: String,
+                                              imageURL: String?,
+                                              completion: @escaping (Resource<(key: String?, group: GroupItem)>) -> Void) {
+        guard let root = FirebaseRef.database(),
+              let user = PreferenceManager.shared.user,
+              let uid = user.uid,
+              let key = root.childByAutoId().key else {
+            StorageCleaner.delete(imageURL)
+            completion(.error("그룹 생성에 실패했습니다."))
+            return
+        }
+        let now = Date()
+        // 필드명은 Android Bean 직렬화와 동일하게 — "admin"은 Android가 항상 false로 내려보내는 필드다.
+        var groupDict: [String: Any] = [
             "admin": false,
-            "id": groupId,
-            "timestamp": timestamp,
-            "author": user?.name ?? "",
+            "id": key,
+            "timestamp": Int64(now.timeIntervalSince1970 * 1000),
+            "author": user.name ?? "",
             "authorUid": uid,
-            "image": imageURL,
             "name": groupName,
             "description": description,
             "joinType": joinType,
@@ -549,8 +436,40 @@ final class GroupRemoteDataSource {
             "memberCount": 1
         ]
 
-        root.updateChildValues(["Groups/\(key)": groupDict, "UserGroupList/\(uid)/\(key)": true])
-        completion(.success((key: key, group: makeGroupItem(key: key))))
+        // 커버가 없으면 필드를 비워 두고 표시 단계의 placeholder에 맡긴다(Android와 동일).
+        if let imageURL = imageURL {
+            groupDict["image"] = imageURL
+        }
+        let updates: [String: Any] = [
+            "Groups/\(key)": groupDict,
+            "UserGroupList/\(uid)/\(key)": true,
+            "GroupJoinTimes/\(key)/\(uid)": ServerValue.timestamp()
+        ]
+
+        root.updateChildValues(updates) { error, _ in
+            if let error = error {
+                StorageCleaner.delete(imageURL)
+                completion(.error(error.localizedDescription))
+                return
+            }
+            let group = GroupItem(
+                id: key,
+                key: key,
+                name: groupName,
+                image: imageURL ?? "",
+                info: nil,
+                description_: description,
+                joinType: joinType,
+                isAdmin: true,
+                author: user.name ?? "",
+                authorUid: uid,
+                memberCount: 1,
+                timestamp: now,
+                members: [uid: true]
+            )
+
+            completion(.success((key: key, group: group)))
+        }
     }
 
     // MARK: - 탈퇴/삭제 (Task 15에서 사용)
@@ -1202,7 +1121,7 @@ final class GroupRemoteDataSource {
     }
 
     // Android "imageUrl.substring(imageUrl.indexOf("id=") + "id=".length(), imageUrl.lastIndexOf("&ext"))"
-    // 그대로 — EndPoint.userImage(uid:)가 만드는 "...user_image_view.acl?id={uid}&ext=.jpg" 형태를 역파싱한다.
+    // 그대로 — LMS가 내려주는 "...user_image_view.acl?id={uid}&ext=.jpg" 형태를 역파싱한다.
     // 3차 Task 7: UserRemoteDataSource.fetchManagedMembers도 동일한 src 형식(id=~&ext)을 역파싱해야 해서
     // private을 걷어내 모듈 내부(같은 타깃)에서 재사용한다(브리프 "기존 extractUid(fromImageSrc:) 재사용").
     static func extractUid(fromImageSrc src: String) -> String? {
@@ -1231,79 +1150,5 @@ final class GroupRemoteDataSource {
             }
             return String(html[range])
         }
-    }
-
-    // MARK: - 그룹 설정 HTML 파싱 (Android getGroup(:363) 대응, Task 7)
-
-    // 이름(#wrtGroup value)만 필수 — 없으면 nil을 돌려줘 호출부가 .error로 강등한다(브리프 Step 2).
-    // 설명(#wrtExplain 내부 콘텐츠)과 가입방식(.radiobox 안 .chktype 중 checked)은 스코프를 못 찾으면
-    // 각자 기본값("", "0")으로 내려간다 — Android도 joinType 기본값이 "0"이다(getGroup:369).
-    private static func parseGroupSetting(from html: String) -> (name: String, description: String, joinType: String)? {
-        guard let nameTag = HtmlUtil.openTag(withId: "wrtGroup", in: html),
-              let rawName = HtmlUtil.attribute("value", in: nameTag) else {
-            return nil
-        }
-        let name = HtmlUtil.text(rawName)
-        var description = ""
-
-        if let explainBlock = HtmlUtil.elementById("wrtExplain", in: html) {
-            description = HtmlUtil.text(GroupRemoteDataSource.innerContent(ofElementBlock: explainBlock))
-        }
-        var joinType = "0"
-
-        if let radioboxSegment = GroupRemoteDataSource.elementByClass("radiobox", in: html) {
-            let chkTags = GroupRemoteDataSource.allTags(withAttribute: "class", equalTo: "chktype", in: radioboxSegment)
-
-            // Android는 for 루프에서 break 없이 매 "checked" 포함 요소마다 joinType을 계속 덮어써
-            // 마지막으로 매치된 요소가 최종값이 된다(Android getGroup:371-373 그대로) — .first가
-            // 아니라 .last(where:)로 동일 순회 순서를 재현한다.
-            if let checkedTag = chkTags.last(where: { $0.contains("checked") }),
-               let value = HtmlUtil.attribute("value", in: checkedTag) {
-                joinType = value
-            }
-        }
-        return (name: name, description: description, joinType: joinType)
-    }
-
-    // HtmlUtil.elementById(id:)와 동일한 "여는 태그의 태그명을 캡처해 그 태그명의 첫 닫는 태그까지"
-    // 균형 매칭 방식이되, id 대신 class="value" 정확 일치로 찾는다(HtmlUtil에는 없는 조회 축이라 이
-    // 파일에 로컬로 추가 — class="board-table"/"menu_list" 세그먼트를 위치-슬라이싱으로 자르던 기존
-    // 관례와 달리, radiobox 세그먼트는 그 뒤로 다른 폼 요소가 이어질 수 있어 닫는 태그까지로 범위를
-    // 제한하는 편이 더 안전하다).
-    private static func elementByClass(_ className: String, in html: String) -> String? {
-        let openTagPattern = "<([a-zA-Z0-9]+)[^>]*\\bclass=[\"']\(NSRegularExpression.escapedPattern(for: className))[\"'][^>]*>"
-
-        guard let openRegex = try? NSRegularExpression(pattern: openTagPattern, options: [.caseInsensitive]),
-              let openMatch = openRegex.firstMatch(in: html, range: NSRange(html.startIndex..., in: html)),
-              let tagNameRange = Range(openMatch.range(at: 1), in: html),
-              let openTagRange = Range(openMatch.range, in: html) else {
-            return nil
-        }
-        let tagName = String(html[tagNameRange])
-        let closeTag = "</\(tagName)>"
-
-        guard let closeTagRange = html.range(of: closeTag,
-                                              options: [.caseInsensitive],
-                                              range: openTagRange.upperBound..<html.endIndex) else {
-            return nil
-        }
-        return String(html[openTagRange.lowerBound..<closeTagRange.upperBound])
-    }
-
-    // elementById/elementByClass가 돌려주는 "여는 태그+내용+닫는 태그" 전체 블록에서 내용만 남긴다
-    // (Android Element.getContent() 대응 — Jericho는 내용만 별도로 얻을 수 있지만 HtmlUtil은 태그
-    // 균형 매칭 결과를 통째 문자열로만 주므로, 여기서 여는 태그 끝(첫 '>') 이후 ~ 마지막 "</" 이전을
-    // 잘라낸다. 블록 자체가 "openTag + content + closeTag" 형태로 끝나므로 마지막 "</"는 항상 closeTag의
-    // 시작이다).
-    private static func innerContent(ofElementBlock block: String) -> String {
-        guard let openEndIndex = block.firstIndex(of: ">") else {
-            return block
-        }
-        let afterOpenTag = String(block[block.index(after: openEndIndex)...])
-
-        guard let closeRange = afterOpenTag.range(of: "</", options: .backwards) else {
-            return afterOpenTag
-        }
-        return String(afterOpenTag[..<closeRange.lowerBound])
     }
 }

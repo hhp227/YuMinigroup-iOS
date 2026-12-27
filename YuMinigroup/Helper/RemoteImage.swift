@@ -17,7 +17,8 @@ struct RemoteImage: View {
 
     private static let cache = NSCache<NSString, UIImage>()
 
-    init(urlString: String?, placeholder: Image = Image(systemName: "photo")) {
+    // placeholder는 로딩중·로딩 실패 시 보인다. 프로필 사진은 호출부에서 사람 아이콘을 따로 넘긴다.
+    init(urlString: String?, placeholder: Image = Image("image_placeholder")) {
         self.urlString = urlString
         self.placeholder = placeholder
     }
@@ -51,7 +52,8 @@ struct RemoteImage: View {
         }
         var request = URLRequest(url: url)
 
-        if let cookieHeader = CookieStore.shared.cookieHeader {
+        // 학교 세션 쿠키는 학교 서버에만 보낸다 — Firebase Storage 등 외부 이미지에는 붙이지 않는다.
+        if url.host?.hasSuffix("yu.ac.kr") == true, let cookieHeader = CookieStore.shared.cookieHeader {
             request.setValue(cookieHeader, forHTTPHeaderField: "Cookie")
         }
         URLSession.shared.dataTask(with: request) { data, _, error in

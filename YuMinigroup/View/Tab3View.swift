@@ -96,7 +96,7 @@ struct Tab3View: View {
     private func memberCell(_ member: MemberItem) -> some View {
         Button(action: { selectedMember = member }) {
             VStack(spacing: 6) {
-                RemoteImage(urlString: EndPoint.userImage(uid: member.uid))
+                RemoteImage(urlString: EndPoint.userImage(uid: member.uid), placeholder: Image(systemName: "person.crop.circle.fill"))
                     .aspectRatio(1, contentMode: .fill)
                     .frame(width: 64, height: 64)
                     .clipShape(Circle())

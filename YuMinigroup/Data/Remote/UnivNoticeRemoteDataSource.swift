@@ -48,20 +48,28 @@ final class UnivNoticeRemoteDataSource {
 
     // MARK: - HTML 파싱 (스펙 §4.1)
 
+    // 실서버 마크업(2026-08-28 확인)은 <table summary="대학소개 > 학교소식 > 영대소식"
+    // class="board-table">처럼 속성값 안에 인코딩 안 된 '>'가 들어 있어, 여는 태그를 [^>]*로
+    // 통째로 매칭하는 정규식은 summary 속성의 첫 '>'에서 끊겨 전부 실패한다(실기기 "목록을
+    // 불러오지 못했습니다" 원인). 여는 태그 대신 class 속성 자체를 찾고 그 앞의 '<'까지 되짚어
+    // 태그 시작점을 잡는다 — jericho getFirstElementByClass처럼 다중 클래스 목록도 허용한다.
     private static func boardTableSegment(from html: String) -> String? {
-        let pattern = "<[a-zA-Z0-9]+\\b[^>]*\\bclass=[\"']board-table[\"'][^>]*>"
+        let classPattern = "\\bclass=[\"'][^\"']*\\bboard-table\\b[^\"']*[\"']"
 
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
+        guard let regex = try? NSRegularExpression(pattern: classPattern, options: [.caseInsensitive]),
               let match = regex.firstMatch(in: html, range: NSRange(html.startIndex..., in: html)),
-              let openRange = Range(match.range, in: html) else {
+              let classRange = Range(match.range, in: html),
+              let openStart = html.range(of: "<",
+                                          options: .backwards,
+                                          range: html.startIndex..<classRange.lowerBound)?.lowerBound else {
             return nil
         }
         guard let closeRange = html.range(of: "</table>",
                                            options: [.caseInsensitive],
-                                           range: openRange.upperBound..<html.endIndex) else {
+                                           range: classRange.upperBound..<html.endIndex) else {
             return nil
         }
-        return String(html[openRange.lowerBound..<closeRange.upperBound])
+        return String(html[openStart..<closeRange.upperBound])
     }
 
     private static func parseNotices(from segment: String) -> [BbsItem] {
@@ -85,15 +93,18 @@ final class UnivNoticeRemoteDataSource {
     }
 
     // 행(tr 내부 문자열) 하나를 BbsItem으로. td[1]=제목(+첫 <a> href의 id), td[2]=작성자, td[3]=날짜.
+    // 실마크업의 td[1]은 제목 앵커 외에 N 뱃지·조회수·모바일용 날짜·첨부파일 라벨까지 품고 있어
+    // (Android jericho TextExtractor도 이 잡텍스트를 전부 이어붙인다 — 구마크업 시절엔 깨끗했던 셀),
+    // 제목은 첫 <a>의 내부 텍스트만 취한다. href는 raw 속성값(&amp; 미디코딩)이지만 "=&" 문자 단위
+    // split이라 "amp;articleNo" 조각이 [2]로 밀려 [3]=articleNo 값이 되는 것은 Android(디코딩판)와
+    // 동일하다(실데이터 검증 완료).
     private static func parseRow(_ rowHtml: String) -> BbsItem? {
         let tds = UnivNoticeRemoteDataSource.tdBlocks(in: rowHtml)
 
-        guard tds.count > 3,
-              let anchorTag = UnivNoticeRemoteDataSource.firstMatch(pattern: "<a\\b[^>]*>", in: tds[1]),
-              let href = HtmlUtil.attribute("href", in: anchorTag) else {
+        guard tds.count > 3, let link = HtmlUtil.links(in: tds[1]).first else {
             return nil
         }
-        let parts = href.components(separatedBy: CharacterSet(charactersIn: "=&"))
+        let parts = link.href.components(separatedBy: CharacterSet(charactersIn: "=&"))
 
         guard parts.count > 3 else {
             return nil
@@ -105,10 +116,17 @@ final class UnivNoticeRemoteDataSource {
         }
         return BbsItem(
             id: id,
-            title: HtmlUtil.text(tds[1]),
-            writer: HtmlUtil.text(tds[2]),
-            date: HtmlUtil.text(tds[3])
+            title: UnivNoticeRemoteDataSource.collapseWhitespace(link.text),
+            writer: UnivNoticeRemoteDataSource.collapseWhitespace(HtmlUtil.text(tds[2])),
+            date: UnivNoticeRemoteDataSource.collapseWhitespace(HtmlUtil.text(tds[3]))
         )
+    }
+
+    // jericho TextExtractor의 공백 정규화 대응 — 실마크업 셀은 들여쓰기 탭/개행 덩어리를 품고 있다.
+    private static func collapseWhitespace(_ text: String) -> String {
+        return text
+            .replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespaces)
     }
 
     // HtmlUtil.cells(in:tag:)는 텍스트만 남겨 href를 잃으므로, <td>...</td>의 원본 내부 HTML을 그대로
@@ -129,12 +147,4 @@ final class UnivNoticeRemoteDataSource {
         }
     }
 
-    private static func firstMatch(pattern: String, in html: String) -> String? {
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive, .dotMatchesLineSeparators]),
-              let match = regex.firstMatch(in: html, range: NSRange(html.startIndex..., in: html)),
-              let range = Range(match.range, in: html) else {
-            return nil
-        }
-        return String(html[range])
-    }
 }

@@ -81,7 +81,7 @@ struct MemberManagementView: View {
     private func memberRow(_ member: MemberItem) -> some View {
         HStack(spacing: 0) {
             VStack(spacing: 4) {
-                RemoteImage(urlString: EndPoint.userImage(uid: member.uid))
+                RemoteImage(urlString: EndPoint.userImage(uid: member.uid), placeholder: Image(systemName: "person.crop.circle.fill"))
                     .aspectRatio(1, contentMode: .fill)
                     .frame(width: 65, height: 65)
                     .clipShape(Circle())

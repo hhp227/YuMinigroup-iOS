@@ -145,7 +145,7 @@ struct CreateArticleView: View {
                 if let youtubeItem = viewModel.state.youtubeItem {
                     thumbnail(onRemove: { viewModel.removeYoutube() }) {
                         ZStack {
-                            RemoteImage(urlString: youtubeItem.thumbnail, placeholder: Image(systemName: "photo"))
+                            RemoteImage(urlString: youtubeItem.thumbnail)
                                 .aspectRatio(contentMode: .fill)
 
                             Image(systemName: "play.circle.fill")
