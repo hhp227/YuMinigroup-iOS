@@ -53,6 +53,9 @@ struct Tab4View: View {
     // GroupViewModel.applyGroupUpdate로 실제 구현을 채운다(브리프 Step 6).
     let onGroupUpdated: (_ name: String, _ description: String, _ joinType: String, _ imageURL: String?) -> Void
 
+    // 탈퇴/폐쇄 성공 — GroupMainView가 목록을 새로고침한다(Android setResult(RESULT_OK) 대응).
+    let onExited: () -> Void
+
     @Environment(\.presentationMode) private var presentationMode
     @State private var showLeaveConfirm = false
     @State private var showProfile = false
@@ -78,6 +81,7 @@ struct Tab4View: View {
         .onChange(of: viewModel.didExit) { didExit in
             if didExit {
                 presentationMode.wrappedValue.dismiss()
+                onExited()
             }
         }
         .alert(isPresented: $showLeaveConfirm) {

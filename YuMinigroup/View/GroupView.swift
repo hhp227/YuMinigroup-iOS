@@ -101,7 +101,11 @@ struct GroupView: View {
         viewModel.collapseOffset >= maxCollapse
     }
 
-    init(groupItem: GroupItem) {
+    // 탈퇴/폐쇄로 이 화면을 나갈 때 호출된다(Tab4View가 전달).
+    private let onExited: () -> Void
+
+    init(groupItem: GroupItem, onExited: @escaping () -> Void) {
+        self.onExited = onExited
         _viewModel = StateObject(wrappedValue: GroupViewModel(groupItem: groupItem))
         _tab1ViewModel = StateObject(wrappedValue: Tab1ViewModel(groupId: groupItem.id, groupKey: groupItem.key))
         _tab3ViewModel = StateObject(wrappedValue: Tab3ViewModel(groupId: groupItem.id))
@@ -167,7 +171,8 @@ struct GroupView: View {
                         scrollOffset: $viewModel.tab4ScrollOffset,
                         onGroupUpdated: { name, description, joinType, imageURL in
                             viewModel.applyGroupUpdate(name: name, description: description, joinType: joinType, imageURL: imageURL)
-                        }
+                        },
+                        onExited: onExited
                     )
                     .opacity(viewModel.selectedTab == 3 ? 1 : 0)
                     .allowsHitTesting(viewModel.selectedTab == 3)

@@ -486,8 +486,7 @@ final class ArticleRemoteDataSource {
             }
             completion(.success(result.map { $0.item }))
         }, withCancel: { _ in
-            // Firebase 조회 실패는 부가 보강 실패일 뿐이므로 LMS 파싱 결과만으로 성공 처리한다
-            // (GroupRemoteDataSource.mergeFirebaseKeys와 동일한 방침).
+            // Firebase 조회 실패는 부가 보강 실패일 뿐이므로 LMS 파싱 결과만으로 성공 처리한다.
             completion(.success(parsed.map { $0.item }))
         })
     }

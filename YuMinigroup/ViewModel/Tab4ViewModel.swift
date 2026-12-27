@@ -10,7 +10,7 @@
 //  leaveOrClose()는 Android Tab4ViewModel.deleteGroup()의 isAdmin 분기(GroupRepository.removeGroup
 //  → Callback)를 GroupRepository.leaveGroup/deleteGroup 페어로 그대로 옮긴다. key는 groupItem.key
 //  (Firebase 매핑, nil 가능)를 그대로 전달한다 — GroupRepository.swift(task-10)의
-//  leaveGroup(groupId:key:completion:)/deleteGroup(groupId:key:completion:) 시그니처를 그대로 쓴다.
+//  leaveGroup(key:completion:)/deleteGroup(key:completion:) 시그니처를 그대로 쓴다.
 //  성공 메시지는 Android Tab4ViewModel.deleteGroup()의 "소모임 " + (isAdmin ? "폐쇄" : "탈퇴") + " 완료"
 //  그대로("소모임 폐쇄 완료"/"소모임 탈퇴 완료" — 공백 포함, content_tab4.xml의 버튼 라벨(공백 없음)과는
 //  다른 문구다).
@@ -85,9 +85,9 @@ final class Tab4ViewModel: ObservableObject {
         }
 
         if isAdmin {
-            groupRepository.deleteGroup(groupId: groupItem.id, key: groupItem.key, completion: handleResult)
+            groupRepository.deleteGroup(key: groupItem.key, completion: handleResult)
         } else {
-            groupRepository.leaveGroup(groupId: groupItem.id, key: groupItem.key, completion: handleResult)
+            groupRepository.leaveGroup(key: groupItem.key, completion: handleResult)
         }
     }
 }

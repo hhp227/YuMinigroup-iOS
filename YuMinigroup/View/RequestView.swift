@@ -27,14 +27,14 @@ struct RequestView: View {
         ZStack {
             GroupListContent(
                 items: viewModel.state.items,
-                isInitialLoading: viewModel.state.isLoading && !viewModel.state.hasRequestMore,
-                hasRequestMore: viewModel.state.hasRequestMore,
-                isEndReached: viewModel.state.isEndReached,
+                isInitialLoading: viewModel.state.isLoading,
+                hasRequestMore: false,
+                isEndReached: true,
                 emptyMessage: "가입신청중인 그룹이 없습니다.",
                 onItemTap: { group in
                     selectedInfoViewModel = GroupInfoViewModel(group: group, buttonType: .cancel)
                 },
-                onLoadMore: { viewModel.fetchNextPage() },
+                onLoadMore: {},
                 onRefresh: { viewModel.refresh() }
             )
 

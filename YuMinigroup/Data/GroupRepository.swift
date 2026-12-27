@@ -11,18 +11,18 @@ import UIKit
 final class GroupRepository {
     private let remote = GroupRemoteDataSource()
 
-    func fetchJoinedGroups(offset: Int, completion: @escaping (Resource<[GroupItem]>) -> Void) {
-        remote.fetchJoinedGroups(offset: offset, completion: completion)
+    func fetchJoinedGroups(completion: @escaping (Resource<[GroupItem]>) -> Void) {
+        remote.fetchJoinedGroups(completion: completion)
     }
 
-    // Task 1(2차): 그룹찾기(FindGroupView) 목록. 페이징 종료는 isGroupPagingStopped로 조회한다.
-    func fetchNotJoinedGroups(offset: Int, limit: Int, completion: @escaping (Resource<[GroupItem]>) -> Void) {
-        remote.fetchNotJoinedGroups(offset: offset, limit: limit, completion: completion)
+    // 그룹찾기(FindGroupView) 목록. 페이징 종료는 isGroupPagingStopped로 조회한다.
+    func fetchNotJoinedGroups(limit: Int, completion: @escaping (Resource<[GroupItem]>) -> Void) {
+        remote.fetchNotJoinedGroups(limit: limit, completion: completion)
     }
 
-    // Task 1(2차): 가입신청중(RequestView) 목록.
-    func fetchJoinRequestGroups(offset: Int, limit: Int, completion: @escaping (Resource<[GroupItem]>) -> Void) {
-        remote.fetchJoinRequestGroups(offset: offset, limit: limit, completion: completion)
+    // 가입신청중(RequestView) 목록.
+    func fetchJoinRequestGroups(completion: @escaping (Resource<[GroupItem]>) -> Void) {
+        remote.fetchJoinRequestGroups(completion: completion)
     }
 
     // Android isStopRequestMore() 대응 — 화면이 다음 페이지 요청 전에 확인한다.
@@ -30,7 +30,7 @@ final class GroupRepository {
         remote.isGroupPagingStopped
     }
 
-    // 새로고침 시 minId/stopRequestMore를 함께 리셋한다(Android 결함 3 수정).
+    // 새로고침 시 그룹찾기 페이징을 처음으로 되돌린다.
     func resetGroupPaging() {
         remote.resetGroupPaging()
     }
@@ -39,14 +39,14 @@ final class GroupRepository {
         remote.fetchMembers(groupId: groupId, offset: offset, completion: completion)
     }
 
-    // Task 2(2차): 가입신청(GroupInfoDialogView, TYPE_REQUEST).
-    func registerGroup(groupId: String, key: String?, joinType: String, fallback: GroupItem?, completion: @escaping (Resource<Bool>) -> Void) {
-        remote.registerGroup(groupId: groupId, key: key, joinType: joinType, fallback: fallback, completion: completion)
+    // 가입신청(GroupInfoDialogView, TYPE_REQUEST).
+    func registerGroup(key: String?, completion: @escaping (Resource<Bool>) -> Void) {
+        remote.registerGroup(key: key, completion: completion)
     }
 
-    // Task 2(2차): 신청취소(GroupInfoDialogView, TYPE_CANCEL).
-    func cancelJoinRequest(groupId: String, key: String?, completion: @escaping (Resource<Bool>) -> Void) {
-        remote.cancelJoinRequest(groupId: groupId, key: key, completion: completion)
+    // 신청취소(GroupInfoDialogView, TYPE_CANCEL).
+    func cancelJoinRequest(key: String?, completion: @escaping (Resource<Bool>) -> Void) {
+        remote.cancelJoinRequest(key: key, completion: completion)
     }
 
     // 그룹 생성(CreateGroupView) — 커버 Storage 업로드(있을 때만) → Firebase 원자 기록.
@@ -73,11 +73,11 @@ final class GroupRepository {
         remote.updateGroup(key: key, title: title, description: description, joinType: joinType, image: image, completion: completion)
     }
 
-    func leaveGroup(groupId: String, key: String?, completion: @escaping (Resource<Bool>) -> Void) {
-        remote.leaveGroup(groupId: groupId, key: key, completion: completion)
+    func leaveGroup(key: String?, completion: @escaping (Resource<Bool>) -> Void) {
+        remote.leaveGroup(key: key, completion: completion)
     }
 
-    func deleteGroup(groupId: String, key: String?, completion: @escaping (Resource<Bool>) -> Void) {
-        remote.deleteGroup(groupId: groupId, key: key, completion: completion)
+    func deleteGroup(key: String?, completion: @escaping (Resource<Bool>) -> Void) {
+        remote.deleteGroup(key: key, completion: completion)
     }
 }

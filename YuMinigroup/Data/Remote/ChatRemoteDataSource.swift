@@ -23,7 +23,7 @@
 //
 //  Task 10: fetchChatRooms(ChatListView 전용, Android에 없는 신설 화면 — 스펙 §3.6)를 추가한다.
 //  그룹채팅방(UserGroupList equalTo(true) 병합)과 1:1을 DispatchGroup fan-in으로 병합한다 —
-//  GroupRemoteDataSource.resolveKeys/filterJoinRequestGroups의 remaining 카운터 관례를 그대로
+//  GroupRemoteDataSource.fetchGroups의 remaining 카운터 관례를 그대로
 //  재사용한다(파일 하단 "MARK: - 채팅방 목록" 참고). Task 12(3차): 1:1은 REST shallow(?shallow=true)로
 //  상대 uid만 얕게 열거한 뒤 상대별 queryLimited(toLast: 10) SDK 조회로 전환했다(구현은
 //  fetchDirectChatRooms) — 실패 시 옛 전체 조회(fallbackFullRead)로 기능 무손실 강등.

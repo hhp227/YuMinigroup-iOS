@@ -51,7 +51,7 @@ struct FindGroupView: View {
                 isEndReached: viewModel.state.isEndReached,
                 emptyMessage: "가입할 수 있는 그룹이 없습니다.",
                 onItemTap: { group in
-                    selectedInfoViewModel = GroupInfoViewModel(group: group, buttonType: .request)
+                    selectedInfoViewModel = GroupInfoViewModel(group: group, buttonType: viewModel.isPending(group) ? .cancel : .request)
                 },
                 onLoadMore: { viewModel.fetchNextPage() },
                 onRefresh: { viewModel.refresh() }
@@ -77,6 +77,8 @@ struct FindGroupView: View {
                                 presentationMode.wrappedValue.dismiss()
                                 onJoined()
                             }
+                        } else {
+                            viewModel.refresh()
                         }
                     }
                 )

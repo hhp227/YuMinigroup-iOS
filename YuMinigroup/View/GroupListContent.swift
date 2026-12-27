@@ -55,13 +55,13 @@ struct GroupListContent: View {
     private var listScrollView: some View {
         ScrollView {
             LazyVStack(spacing: 0) {
-                ForEach(items) { item in
+                ForEach(items, id: \.key) { item in
                     Button(action: { onItemTap(item) }) {
                         GroupListCell(item: item)
                     }
                     .buttonStyle(.plain)
                     .onAppear {
-                        if !isEndReached && item.id == items.last?.id {
+                        if !isEndReached && item.key == items.last?.key {
                             onLoadMore()
                         }
                     }

@@ -55,8 +55,8 @@ struct GroupMainView: View {
                                 emptyBanner
                             } else {
                                 LazyVGrid(columns: GroupMainView.columns, spacing: 14) {
-                                    ForEach(viewModel.state.groups) { group in
-                                        NavigationLink(destination: GroupView(groupItem: group)) {
+                                    ForEach(viewModel.state.groups, id: \.key) { group in
+                                        NavigationLink(destination: GroupView(groupItem: group, onExited: handleExited)) {
                                             GroupGridCell(group: group)
                                         }
                                         .buttonStyle(.plain)
@@ -78,7 +78,7 @@ struct GroupMainView: View {
                 // 그룹 생성 직후 새 그룹 GroupView로 이동하는 숨김 링크(헤더 코멘트 참고).
                 NavigationLink(isActive: $isCreatedGroupActive) {
                     if let createdGroup = createdGroup {
-                        GroupView(groupItem: createdGroup)
+                        GroupView(groupItem: createdGroup, onExited: handleExited)
                     }
                 } label: {
                     EmptyView()
@@ -97,6 +97,13 @@ struct GroupMainView: View {
         createdGroup = group
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
             isCreatedGroupActive = true
+        }
+    }
+
+    // 탈퇴/폐쇄 후 목록 새로고침 — pop 애니메이션 중에 셀(NavigationLink)이 사라지지 않도록 끝난 뒤에 한다.
+    private func handleExited() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            viewModel.fetchGroups()
         }
     }
 
