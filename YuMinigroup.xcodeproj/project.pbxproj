@@ -26,6 +26,7 @@
 		YU0000000000000000000031 /* DateUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000030 /* DateUtil.swift */; };
 		YU0000000000000000000033 /* BitmapUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000032 /* BitmapUtil.swift */; };
 		YU0000000000000000000035 /* Toast.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000034 /* Toast.swift */; };
+		YU0000000000000000000257 /* NetworkStatusBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000256 /* NetworkStatusBanner.swift */; };
 		YU0000000000000000000247 /* StorageCleaner.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000246 /* StorageCleaner.swift */; };
 		YU0000000000000000000245 /* ReportHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000244 /* ReportHelper.swift */; };
 		YU0000000000000000000037 /* RemoteImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000036 /* RemoteImage.swift */; };
@@ -156,6 +157,7 @@
 		YU0000000000000000000030 /* DateUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateUtil.swift; sourceTree = "<group>"; };
 		YU0000000000000000000032 /* BitmapUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BitmapUtil.swift; sourceTree = "<group>"; };
 		YU0000000000000000000034 /* Toast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Toast.swift; sourceTree = "<group>"; };
+		YU0000000000000000000256 /* NetworkStatusBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkStatusBanner.swift; sourceTree = "<group>"; };
 		YU0000000000000000000246 /* StorageCleaner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageCleaner.swift; sourceTree = "<group>"; };
 		YU0000000000000000000244 /* ReportHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportHelper.swift; sourceTree = "<group>"; };
 		YU0000000000000000000036 /* RemoteImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteImage.swift; sourceTree = "<group>"; };
@@ -494,6 +496,7 @@
 				YU0000000000000000000034 /* Toast.swift */,
 				YU0000000000000000000244 /* ReportHelper.swift */,
 				YU0000000000000000000246 /* StorageCleaner.swift */,
+				YU0000000000000000000256 /* NetworkStatusBanner.swift */,
 				YU0000000000000000000036 /* RemoteImage.swift */,
 				YU0000000000000000000104 /* CalendarXmlParser.swift */,
 				YU0000000000000000000132 /* PhotoPicker.swift */,
@@ -599,6 +602,7 @@
 				YU0000000000000000000035 /* Toast.swift in Sources */,
 				YU0000000000000000000245 /* ReportHelper.swift in Sources */,
 				YU0000000000000000000247 /* StorageCleaner.swift in Sources */,
+				YU0000000000000000000257 /* NetworkStatusBanner.swift in Sources */,
 				YU0000000000000000000037 /* RemoteImage.swift in Sources */,
 				YU0000000000000000000039 /* EndPoint.swift in Sources */,
 				YU0000000000000000000041 /* FirebaseRef.swift in Sources */,
