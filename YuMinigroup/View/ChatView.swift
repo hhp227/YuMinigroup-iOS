@@ -26,6 +26,23 @@ struct ChatView: View {
 
     @State private var isNearBottom = true
     @State private var didPerformInitialScroll = false
+    @State private var visibleMessageKeys: Set<String> = []
+    @State private var viewportHeight: CGFloat = 0
+    @State private var isFarFromBottom = false
+
+    private static let scrollSpaceName = "chatScrollView"
+
+    // 최신 메시지에서 멀어졌을 때만 버튼을 보인다 — 아래에 메시지가 5개 이상 남았거나 화면 높이보다 더 올라간 경우
+    private var showsJumpToBottom: Bool {
+        let messages = viewModel.state.messages
+
+        guard let lastVisibleIndex = messages.lastIndex(where: { visibleMessageKeys.contains($0.key) }) else {
+            return false
+        }
+        let itemsBelow = messages.count - 1 - lastVisibleIndex
+
+        return itemsBelow > 0 && (itemsBelow > 4 || isFarFromBottom)
+    }
 
     init(receiver: String?, isGroupChat: Bool, chatName: String) {
         _viewModel = StateObject(wrappedValue: ChatViewModel(receiver: receiver, isGroupChat: isGroupChat, chatName: chatName))
@@ -76,14 +93,23 @@ struct ChatView: View {
             ScrollView {
                 LazyVStack(spacing: 0) {
                     ForEach(Array(viewModel.state.messages.enumerated()), id: \.element.key) { index, message in
-                        MessageRow(
-                            item: message,
-                            isMine: message.from == PreferenceManager.shared.user?.uid,
-                            separated: isSeparated(at: index),
-                            showsTimestamp: showsTimestamp(at: index)
-                        )
+                        VStack(spacing: 0) {
+                            if showsDate(at: index) {
+                                DateChip(timestamp: message.timestamp)
+                                    .padding(.top, 8)
+                                    .padding(.bottom, 4)
+                            }
+
+                            MessageRow(
+                                item: message,
+                                isMine: message.from == PreferenceManager.shared.user?.uid,
+                                separated: isSeparated(at: index),
+                                showsTimestamp: showsTimestamp(at: index)
+                            )
+                        }
                         .id(message.key)
                         .onAppear {
+                            visibleMessageKeys.insert(message.key)
                             if index == 0 {
                                 viewModel.fetchPreviousPage()
                             }
@@ -92,14 +118,55 @@ struct ChatView: View {
                             }
                         }
                         .onDisappear {
+                            visibleMessageKeys.remove(message.key)
                             if index == viewModel.state.messages.count - 1 {
                                 isNearBottom = false
                             }
                         }
                     }
                 }
+                .background(
+                    GeometryReader { geometry in
+                        Color.clear.preference(
+                            key: ChatContentBottomPreferenceKey.self,
+                            value: geometry.frame(in: .named(ChatView.scrollSpaceName)).maxY
+                        )
+                    }
+                )
             }
-            .background(Color(red: 0.957, green: 0.980, blue: 1.0))
+            .coordinateSpace(name: ChatView.scrollSpaceName)
+            .background(
+                GeometryReader { geometry in
+                    Color(red: 0.957, green: 0.980, blue: 1.0)
+                        .onAppear { viewportHeight = geometry.size.height }
+                        .onChange(of: geometry.size.height) { viewportHeight = $0 }
+                }
+            )
+            .onPreferenceChange(ChatContentBottomPreferenceKey.self) { contentBottom in
+                // 스크롤할 때마다 호출되므로 값이 바뀔 때만 상태를 갱신한다
+                let isFar = (contentBottom ?? 0) - viewportHeight > viewportHeight
+
+                if isFarFromBottom != isFar {
+                    isFarFromBottom = isFar
+                }
+            }
+            .overlay(alignment: .bottom) {
+                ZStack {
+                    if showsJumpToBottom {
+                        JumpToBottomButton {
+                            guard let lastKey = viewModel.state.messages.last?.key else {
+                                return
+                            }
+                            withAnimation {
+                                proxy.scrollTo(lastKey, anchor: .bottom)
+                            }
+                        }
+                        .padding(.bottom, 16)
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                    }
+                }
+                .animation(.easeInOut(duration: 0.2), value: showsJumpToBottom)
+            }
             .onChange(of: viewModel.state.scrollCommand) { command in
                 guard let command = command else {
                     return
@@ -127,10 +194,20 @@ struct ChatView: View {
         }
     }
 
+    // 그날의 첫 메시지 위에만 날짜를 표시한다(첫 메시지이거나 이전 메시지와 날짜가 다를 때)
+    private func showsDate(at index: Int) -> Bool {
+        guard index > 0 else {
+            return true
+        }
+        let messages = viewModel.state.messages
+
+        return !Calendar.current.isDate(DateChip.date(messages[index - 1].timestamp), inSameDayAs: DateChip.date(messages[index].timestamp))
+    }
+
     // Android MessageListAdapter.isSeparated(position, messageItem) 대응 — i==0이거나 이전 메시지와
     // 같은 분("a h:mm")·같은 발신자가 아니면 묶음의 첫 메시지.
     private func isSeparated(at index: Int) -> Bool {
-        guard index > 0 else {
+        guard index > 0, !showsDate(at: index) else {
             return true
         }
         let messages = viewModel.state.messages
@@ -145,7 +222,7 @@ struct ChatView: View {
     private func showsTimestamp(at index: Int) -> Bool {
         let messages = viewModel.state.messages
 
-        guard index + 1 < messages.count else {
+        guard index + 1 < messages.count, !showsDate(at: index + 1) else {
             return true
         }
         let current = messages[index]
@@ -181,5 +258,57 @@ struct ChatView: View {
 
     private var isInputEmpty: Bool {
         viewModel.inputMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+}
+
+// 메시지 목록의 아래쪽 끝이 스크롤 영역에서 얼마나 아래에 있는지 전달한다
+private struct ChatContentBottomPreferenceKey: PreferenceKey {
+    static var defaultValue: CGFloat?
+
+    static func reduce(value: inout CGFloat?, nextValue: () -> CGFloat?) {
+        value = nextValue() ?? value
+    }
+}
+
+private struct DateChip: View {
+    let timestamp: Int64
+
+    private static let formatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy.MM.dd"
+        return formatter
+    }()
+
+    static func date(_ millis: Int64) -> Date {
+        Date(timeIntervalSince1970: TimeInterval(millis) / 1000)
+    }
+
+    var body: some View {
+        Text(DateChip.formatter.string(from: DateChip.date(timestamp)))
+            .font(.system(size: 12))
+            .foregroundColor(.black.opacity(0.6))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(Color.black.opacity(0.08)))
+            .frame(maxWidth: .infinity)
+    }
+}
+
+private struct JumpToBottomButton: View {
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: 6) {
+                Image(systemName: "arrow.down")
+                Text("아래로 이동")
+            }
+            .font(.system(size: 14, weight: .bold))
+            .foregroundColor(.accentColor)
+            .padding(.horizontal, 16)
+            .frame(height: 36)
+            .background(Capsule().fill(Color.white))
+            .shadow(color: .black.opacity(0.25), radius: 3, y: 1)
+        }
     }
 }
