@@ -47,7 +47,8 @@ final class GroupViewModel: ObservableObject {
     @Published var tab4ScrollOffset: CGFloat = 0
 
     var hasCoverPhoto: Bool {
-        !groupItem.image.contains("share_nophoto")
+        // Firebase로 만든 그룹은 커버가 없으면 image가 비어 있다
+        !groupItem.image.isEmpty && !groupItem.image.contains("share_nophoto")
     }
 
     init(groupItem: GroupItem) {

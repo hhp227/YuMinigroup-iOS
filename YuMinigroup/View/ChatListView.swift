@@ -138,11 +138,19 @@ private struct ChatRoomRow: View {
         .contentShape(Rectangle())
     }
 
+    // 그룹 이미지가 있으면 로딩중·실패 공통 이미지, 이미지가 없는 그룹과 1:1 채팅은 기존 아이콘을 쓴다.
+    private var avatarPlaceholder: Image {
+        guard room.isGroupChat else {
+            return Image(systemName: "person.crop.circle.fill")
+        }
+        return (room.imageURL ?? "").isEmpty ? Image(systemName: "person.3.fill") : Image("image_placeholder")
+    }
+
     @ViewBuilder
     private var avatar: some View {
         let image = RemoteImage(
             urlString: room.imageURL,
-            placeholder: Image(systemName: room.isGroupChat ? "person.3.fill" : "person.crop.circle.fill")
+            placeholder: avatarPlaceholder
         )
         .aspectRatio(contentMode: .fill)
         .frame(width: 48, height: 48)

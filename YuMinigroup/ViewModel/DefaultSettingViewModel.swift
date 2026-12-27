@@ -51,12 +51,10 @@ final class DefaultSettingViewModel: ObservableObject {
     // imageArea가 새로 선택된 image가 nil일 때 대신 보여줄 기존 그룹 이미지(쿠키 로딩, RemoteImage).
     let existingImageURL: String?
 
-    private let groupId: String
     private let groupKey: String?
     private let repository: GroupRepository
 
-    init(groupId: String, groupKey: String?, existingImageURL: String?, repository: GroupRepository = GroupRepository()) {
-        self.groupId = groupId
+    init(groupKey: String?, existingImageURL: String?, repository: GroupRepository = GroupRepository()) {
         self.groupKey = groupKey
         self.existingImageURL = existingImageURL
         self.repository = repository
@@ -65,7 +63,7 @@ final class DefaultSettingViewModel: ObservableObject {
 
     // Android setGroup/getGroup 호출부의 loadGroupSetting(:131) 대응 — 이름/설명/joinType 프리필.
     private func loadGroupSetting() {
-        repository.fetchGroupSetting(groupId: groupId) { [weak self] resource in
+        repository.fetchGroupSetting(key: groupKey) { [weak self] resource in
             guard let self = self else {
                 return
             }
@@ -97,8 +95,7 @@ final class DefaultSettingViewModel: ObservableObject {
         // 재시도 경로: CreateGroupViewModel과 동일한 이유로 updateGroup 호출 전 옛 캡션을 클리어한다.
         state.titleError = nil
         state.descriptionError = nil
-        repository.updateGroup(groupId: groupId,
-                                key: groupKey,
+        repository.updateGroup(key: groupKey,
                                 title: trimmedTitle,
                                 description: trimmedDescription,
                                 joinType: isAutoJoin ? "0" : "1",

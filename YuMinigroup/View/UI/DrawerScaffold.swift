@@ -28,35 +28,44 @@ struct DrawerScaffold<Header: View, Content: View>: View {
 
     @State private var isDrawerOpen = false
 
+    // 드로어 패널을 `if isDrawerOpen` 조건부 + .transition(.move) 대신 상시 마운트 + offset
+    // 애니메이션으로 유지한다. 조건부 방식은 열 때마다 헤더가 새로 만들어져 RemoteImage(프로필
+    // 사진)가 슬라이드 전환 도중 따로 튀어나오고(Mac 실기기 확인 글리치), ZStack 조건부 제거 시
+    // 닫힘 애니메이션이 zIndex에 먹혀 뚝 끊기는 문제가 있었다. 상시 마운트면 프로필 이미지가
+    // 앱 진입 시점에 미리 로드된 채 패널과 한 몸으로 슬라이드된다.
+    // 제네릭 타입엔 static 저장 프로퍼티를 둘 수 없어 계산 프로퍼티로 선언한다.
+    private static var drawerWidth: CGFloat { 304 }
+
     var body: some View {
         ZStack(alignment: .leading) {
             content { withAnimation(.easeOut) { isDrawerOpen = true } }
                 .disabled(isDrawerOpen)
 
-            if isDrawerOpen {
-                Color.black.opacity(0.32)
-                    .ignoresSafeArea()
-                    .onTapGesture { withAnimation(.easeOut) { isDrawerOpen = false } }
+            Color.black.opacity(isDrawerOpen ? 0.32 : 0)
+                .ignoresSafeArea()
+                .allowsHitTesting(isDrawerOpen)
+                .onTapGesture { withAnimation(.easeOut) { isDrawerOpen = false } }
 
-                VStack(alignment: .leading, spacing: 0) {
-                    header()
-                    ForEach(menuItems) { item in
-                        DrawerItem(
-                            title: item.title,
-                            systemImage: item.systemImage,
-                            isSelected: item.isSelected,
-                            onClick: {
-                                item.onSelect()
-                                withAnimation(.easeOut) { isDrawerOpen = false }
-                            }
-                        )
-                    }
-                    Spacer()
+            VStack(alignment: .leading, spacing: 0) {
+                header()
+                ForEach(menuItems) { item in
+                    DrawerItem(
+                        title: item.title,
+                        systemImage: item.systemImage,
+                        isSelected: item.isSelected,
+                        onClick: {
+                            item.onSelect()
+                            withAnimation(.easeOut) { isDrawerOpen = false }
+                        }
+                    )
                 }
-                .frame(width: 304)
-                .background(Color(uiColor: .systemBackground))
-                .transition(.move(edge: .leading))
+                Spacer()
             }
+            .frame(width: DrawerScaffold.drawerWidth)
+            .frame(maxHeight: .infinity)
+            .background(Color(uiColor: .systemBackground).ignoresSafeArea())
+            // 닫힘 시 노치·곡면 모서리 밖까지 확실히 밀어내도록 폭보다 여유를 더 둔다
+            .offset(x: isDrawerOpen ? 0 : -(DrawerScaffold.drawerWidth + 60))
         }
     }
 }

@@ -236,13 +236,8 @@ final class ChatRemoteDataSource {
     // 카운터 관례). REST 열기 자체가 실패(규칙 거부·비2xx·네트워크 오류·비JSON 등)하면 기능 무손실로
     // fallbackFullRead(아래, 구 fetchDirectChatRooms 본문)로 강등한다.
     //
-    // fix round 1(Finding 1) — Auth.auth().currentUser가 있으면(테스트 계정 로그인 경로 한정. 실
-    // SSO 계정은 애초에 Firebase Auth 세션이 없다 — UserRemoteDataSource.loginTestAccount만
-    // Auth.auth().signIn을 쓰고, LMS 실계정 로그인 경로는 uid를 LMS 이미지 URL에서 파싱해 채운다)
-    // ID 토큰을 얻어 REST 요청에 `&auth=`로 실어 보낸다. 세션이 없는 대다수 실계정은 토큰 없이
-    // 그대로 REST를 시도하고, 아래 performShallowFetch의 상태코드/`error` 필드 검사로 거부 여부를
-    // 판정해 필요하면 fallbackFullRead로 강등한다 — "토큰이 없으면 무조건 폴백"으로 게이트하면 이
-    // 최적화가 실계정 전체에서 상시 죽는다(이 앱의 실계정은 Firebase Auth를 쓰지 않으므로).
+    // Firebase 세션이 있으면 ID 토큰을 얻어 REST 요청에 `&auth=`로 실어 보낸다. 세션이 없으면 토큰 없이
+    // 시도하고, 아래 performShallowFetch의 상태코드/`error` 필드 검사로 거부되면 fallbackFullRead로 강등한다.
     private static func fetchDirectChatRooms(root: DatabaseReference,
                                               currentUid: String,
                                               completion: @escaping ([ChatRoomItem]) -> Void) {

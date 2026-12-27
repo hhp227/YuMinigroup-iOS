@@ -38,8 +38,7 @@ struct SettingsView: View {
 
     init(groupItem: GroupItem, onUpdated: @escaping (_ name: String, _ description: String, _ joinType: String, _ imageURL: String?) -> Void) {
         _memberManagementViewModel = StateObject(wrappedValue: MemberManagementViewModel(groupId: groupItem.id))
-        _defaultSettingViewModel = StateObject(wrappedValue: DefaultSettingViewModel(groupId: groupItem.id,
-                                                                                      groupKey: groupItem.key,
+        _defaultSettingViewModel = StateObject(wrappedValue: DefaultSettingViewModel(groupKey: groupItem.key,
                                                                                       existingImageURL: groupItem.image))
         self.onUpdated = onUpdated
     }

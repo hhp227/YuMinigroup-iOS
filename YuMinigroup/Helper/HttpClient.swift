@@ -4,9 +4,7 @@
 //
 //  Android의 Volley(StringRequest) 대응 — URLSession 기반. 콜백은 메인 큐에서 호출된다.
 //
-//  YU SSO 로그인은 (a) 리다이렉트를 따라가면 Set-Cookie가 유실되고, (b) 쿠키가 전면 수동이어야 하며,
-//  (c) portal.yu.ac.kr이 TLS 신뢰 예외를 필요로 하는 3단계 핸드셰이크다. 이를 위해 KNU판(request만 존재)에
-//  requestWithHeaders·리다이렉트 미추적·portal 한정 TLS 예외 delegate를 추가한 확장판.
+//  쿠키는 전면 수동이고 리다이렉트를 따라가지 않는다(302 응답의 Set-Cookie를 살리기 위해).
 //
 
 import Foundation
@@ -28,16 +26,18 @@ enum HttpClient {
         }
     }
 
-    // SSO 핸드셰이크용 — 본문과 함께 HTTPCookie 파싱을 거친 "name=value" 쿠키 배열을 반환한다.
+    // SSO 인증용 — 상태 코드·본문과 함께 HTTPCookie 파싱을 거친 "name=value" 쿠키 배열을 반환한다.
     static func requestWithHeaders(_ urlString: String,
                                     method: String = "GET",
                                     headers: [String: String] = [:],
                                     formParams: [String: String]? = nil,
-                                    completion: @escaping (Result<(body: String, setCookies: [String]), Error>) -> Void) {
+                                    completion: @escaping (Result<(statusCode: Int, body: String, setCookies: [String]), Error>) -> Void) {
         performRequest(urlString, method: method, headers: headers, formParams: formParams) { result in
             switch result {
             case .success(let (data, response)):
-                completion(.success((body: decode(data), setCookies: setCookieValues(from: response))))
+                completion(.success((statusCode: response?.statusCode ?? 0,
+                                     body: decode(data),
+                                     setCookies: setCookieValues(from: response))))
             case .failure(let error):
                 completion(.failure(error))
             }
@@ -47,7 +47,7 @@ enum HttpClient {
     // MARK: - Session
 
     // 쿠키 전면 수동(httpCookieAcceptPolicy = .never / httpShouldSetCookies = false) +
-    // 리다이렉트 미추적 + portal.yu.ac.kr 한정 TLS 예외를 갖는 전용 세션.
+    // 리다이렉트 미추적 전용 세션.
     // internal로 노출 — MultipartRequest도 URLSession.shared 대신 이 세션을 재사용해
     // 공용 쿠키 저장소로 Set-Cookie가 새는 것을 막는다(리뷰 IMPORTANT 3).
     static let session: URLSession = {
@@ -136,29 +136,14 @@ enum HttpClient {
 
     // MARK: - SessionDelegate
 
-    // 리다이렉트를 따라가지 않고(SSO 302 응답의 Set-Cookie 보존), portal.yu.ac.kr에 한해서만
-    // TLS 신뢰 예외를 두는 delegate (Android SSLConnect의 신뢰-전체-허용을 단일 호스트로 축소한 미러)
+    // 리다이렉트를 따라가지 않는 delegate (SSO 302 응답의 Set-Cookie 보존)
     private final class SessionDelegate: NSObject, URLSessionTaskDelegate {
-        private static let trustedHost = "portal.yu.ac.kr"
-
         func urlSession(_ session: URLSession,
                          task: URLSessionTask,
                          willPerformHTTPRedirection response: HTTPURLResponse,
                          newRequest request: URLRequest,
                          completionHandler: @escaping (URLRequest?) -> Void) {
             completionHandler(nil)
-        }
-
-        func urlSession(_ session: URLSession,
-                         didReceive challenge: URLAuthenticationChallenge,
-                         completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
-            guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
-                  challenge.protectionSpace.host == SessionDelegate.trustedHost,
-                  let serverTrust = challenge.protectionSpace.serverTrust else {
-                completionHandler(.performDefaultHandling, nil)
-                return
-            }
-            completionHandler(.useCredential, URLCredential(trust: serverTrust))
         }
     }
 }

@@ -26,19 +26,17 @@
 //
 
 enum EndPoint {
-    static let yuPortalLoginURL = "https://portal.yu.ac.kr/sso/login_process.jsp"
+    // 영남대 통합로그인(SSO) — 최초 로그인 때 재학생 검증 용도로만 쓴다
+    static let login = "https://login.yu.ac.kr/sso/login_process.jsp"
+    static let loginReferer = "https://login.yu.ac.kr/sso/login.jsp"
+    static let yuHome = "https://www.yu.ac.kr"
+    static let storageBaseURL = "https://firebasestorage.googleapis.com/v0/b/yuminigroup.appspot.com/o/"
     static let baseURL = "http://lms.yu.ac.kr"
-    static let loginLMS = baseURL + "/ilos/lo/login_sso.acl"
     static let groupList = baseURL + "/ilos/m/community/share_group_list.acl"
     static let withdrawalGroup = baseURL + "/ilos/community/share_auth_drop_me.acl"
     static let deleteGroup = baseURL + "/ilos/community/share_group_delete.acl"
-    static let createGroup = baseURL + "/ilos/community/share_group_insert.acl"
     static let registerGroup = baseURL + "/ilos/community/share_group_register.acl"
-    static let groupImageUpdate = baseURL + "/ilos/community/share_group_image_update.acl"
-    static let modifyGroup = baseURL + "/ilos/community/share_group_modify.acl"
-    static let updateGroup = baseURL + "/ilos/community/share_group_update.acl"
     static let groupMemberList = baseURL + "/ilos/community/share_group_member_list.acl"
-    static let noPhotoImage = baseURL + "/ilos/images/community/share_nophoto.gif"
     static let groupArticleList = baseURL + "/ilos/community/share_list.acl"
     static let writeArticle = baseURL + "/ilos/community/share_insert.acl"
     static let imageUpload = baseURL + "/ilos/tinymce/file_upload_pop.acl"
@@ -48,8 +46,6 @@ enum EndPoint {
     static let deleteReply = baseURL + "/ilos/community/share_comment_delete.acl"
     static let modifyReply = baseURL + "/ilos/community/share_comment_update.acl"
     static let memberList = baseURL + "/ilos/community/share_member_list.acl"
-    static let getUserImage = baseURL + "/ilos/mp/myinfo_update_photo.acl"
-    static let myInfo = baseURL + "/ilos/mp/myinfo_form.acl"
     static let syncProfile = baseURL + "/ilos/mp/myinfo_sync.acl"
     static let profileImagePreview = baseURL + "/ilos/mp/myinfo_file_update.acl"
     static let profileImageUpdate = baseURL + "/ilos/mp/myinfo_insert.acl"
@@ -62,10 +58,7 @@ enum EndPoint {
     static let youtubeApiKey = "AIzaSyCHF6p97aduruLMxgCuEVfFaKUiGPcMuOQ"   // Android 하드코딩 미러, 2026-08-27 유효 확인
 
     static func userImage(uid: String) -> String {
-        baseURL + "/ilos/mp/user_image_view.acl?id=\(uid)&ext=.jpg"
-    }
-    static func groupImage(file: String) -> String {
-        baseURL + "/ilosfiles/club/photo/\(file)"
+        storageBaseURL + "profile_images%2F\(uid).jpg?alt=media"
     }
     static func yuNoticeView(articleNo: String) -> String {
         "https://www.yu.ac.kr/main/intro/yu-news.do?mode=view&articleNo=\(articleNo)"

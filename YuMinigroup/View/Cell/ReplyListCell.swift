@@ -18,6 +18,7 @@ struct ReplyListCell: View {
     let onCopy: () -> Void
     let onEdit: () -> Void
     let onDelete: () -> Void
+    let onReport: () -> Void
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
@@ -52,7 +53,7 @@ struct ReplyListCell: View {
                 Label("복사", systemImage: "doc.on.doc")
             }
 
-            // "댓글 수정"/"댓글 삭제"는 Android처럼 본인 댓글일 때만 노출한다.
+            // "댓글 수정"/"댓글 삭제"는 Android처럼 본인 댓글일 때만, "댓글 신고"는 다른 사람 댓글일 때만 노출한다.
             if reply.isAuth {
                 Button(action: onEdit) {
                     Label("수정", systemImage: "pencil")
@@ -60,6 +61,10 @@ struct ReplyListCell: View {
 
                 Button(role: .destructive, action: onDelete) {
                     Label("삭제", systemImage: "trash")
+                }
+            } else {
+                Button(role: .destructive, action: onReport) {
+                    Label("신고", systemImage: "exclamationmark.bubble")
                 }
             }
         }

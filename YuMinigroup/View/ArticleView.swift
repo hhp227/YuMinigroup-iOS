@@ -86,19 +86,23 @@ struct ArticleView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toast(message: $viewModel.state.message)
         .toolbar {
+            // Android onCreateOptionsMenu의 mIsAuthorized 분기 — 본인 글이면 수정/삭제, 아니면 신고하기 메뉴를 보인다.
             ToolbarItem(placement: .navigationBarTrailing) {
-                // Android onCreateOptionsMenu의 mIsAuthorized 분기 — 본인 글일 때만 수정/삭제 메뉴를 보인다.
-                if viewModel.isOwner {
-                    Menu {
+                Menu {
+                    if viewModel.isOwner {
                         Button("수정") {
                             fullScreen = .edit
                         }
                         Button("삭제", role: .destructive) {
                             confirmTarget = .deleteArticle
                         }
-                    } label: {
-                        Image(systemName: "ellipsis")
+                    } else {
+                        Button("신고하기", role: .destructive) {
+                            reportArticle()
+                        }
                     }
+                } label: {
+                    Image(systemName: "ellipsis")
                 }
             }
         }
@@ -299,11 +303,36 @@ struct ArticleView: View {
                     reply: reply,
                     onCopy: { copy(reply) },
                     onEdit: { editReplyTarget = reply },
-                    onDelete: { confirmTarget = .deleteReply(reply) }
+                    onDelete: { confirmTarget = .deleteReply(reply) },
+                    onReport: { reportReply(reply) }
                 )
 
                 Divider()
             }
+        }
+    }
+
+    // Android onOptionsItemSelected "신고하기" 대응
+    private func reportArticle() {
+        let article = viewModel.state.article
+        var details = "그룹: \(groupId) (\(groupKey ?? ""))\n게시글: \(article.key ?? article.id)\n"
+
+        details += "제목: \(article.title)\n작성자: \(article.name) (\(article.uid))\n"
+        report(target: "게시글", details: details)
+    }
+
+    // Android onContextItemSelected "댓글 신고" 대응
+    private func reportReply(_ reply: ReplyItem) {
+        let article = viewModel.state.article
+        var details = "그룹: \(groupId) (\(groupKey ?? ""))\n게시글: \(article.key ?? article.id)\n"
+
+        details += "댓글: \(reply.key ?? reply.id)\n작성자: \(reply.name) (\(reply.uid))\n내용: \(reply.reply)\n"
+        report(target: "댓글", details: details)
+    }
+
+    private func report(target: String, details: String) {
+        ReportHelper.report(target: target, details: details) {
+            viewModel.state.message = ReportHelper.fallbackMessage
         }
     }
 

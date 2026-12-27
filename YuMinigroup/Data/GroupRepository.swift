@@ -49,7 +49,7 @@ final class GroupRepository {
         remote.cancelJoinRequest(groupId: groupId, key: key, completion: completion)
     }
 
-    // Task 5(2차): 그룹 생성(CreateGroupView) — LMS insert → 이미지 multipart(있을 때만) → Firebase 원자 기록.
+    // 그룹 생성(CreateGroupView) — 커버 Storage 업로드(있을 때만) → Firebase 원자 기록.
     func addGroup(title: String,
                   description: String,
                   joinType: String,
@@ -59,20 +59,18 @@ final class GroupRepository {
     }
 
     // Task 7(3차): 모임정보 프리필(DefaultSettingView) — 그룹 설정 초기 로드.
-    func fetchGroupSetting(groupId: String, completion: @escaping (Resource<(name: String, description: String, joinType: String)>) -> Void) {
-        remote.fetchGroupSetting(groupId: groupId, completion: completion)
+    func fetchGroupSetting(key: String?, completion: @escaping (Resource<(name: String, description: String, joinType: String)>) -> Void) {
+        remote.fetchGroupSetting(key: key, completion: completion)
     }
 
-    // Task 7(3차): 모임정보 저장(DefaultSettingView "수정") — LMS 업데이트 → 이미지(있을 때만) →
-    // Firebase Groups/{key} 표적 갱신.
-    func updateGroup(groupId: String,
-                      key: String?,
+    // 모임정보 저장(DefaultSettingView "수정") — 커버 Storage 업로드(있을 때만) → Firebase Groups/{key} 표적 갱신.
+    func updateGroup(key: String?,
                       title: String,
                       description: String,
                       joinType: String,
                       image: UIImage?,
                       completion: @escaping (Resource<(name: String, description: String, joinType: String, imageURL: String?)>) -> Void) {
-        remote.updateGroup(groupId: groupId, key: key, title: title, description: description, joinType: joinType, image: image, completion: completion)
+        remote.updateGroup(key: key, title: title, description: description, joinType: joinType, image: image, completion: completion)
     }
 
     func leaveGroup(groupId: String, key: String?, completion: @escaping (Resource<Bool>) -> Void) {

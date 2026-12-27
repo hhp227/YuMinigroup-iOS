@@ -44,26 +44,50 @@ enum HtmlUtil {
         return String(inputTag[valueRange])
     }
 
-    // 특정 id 속성을 가진 임의 태그 요소의 전체 블록(여는 태그부터 그 태그명의 첫 닫는 태그까지)을 반환.
-    // 정규식 기반이라 동일 태그가 내부에 중첩된 경우는 정확히 균형을 맞추지 못한다(기존 blocks()와 동일한 한계).
+    // 특정 id 속성을 가진 임의 태그 요소의 전체 블록(여는 태그부터 균형이 맞는 닫는 태그까지)을 반환.
+    // 원래는 "그 태그명의 첫 닫는 태그까지"였으나, share_member_list.acl의 member_list 컨테이너처럼
+    // 같은 태그(div)가 내부에 멤버별로 중첩된 실마크업(2026-08-28 확인)에서는 첫 </div>가 첫 멤버
+    // 블록의 닫는 태그라 컨테이너가 잘려 두 번째 멤버부터 전부 유실됐다 — jericho getElementById처럼
+    // 여는/닫는 태그를 세는 균형 매칭으로 바꾼다(closingTagEnd 참고).
     static func elementById(_ id: String, in html: String) -> String? {
         let openTagPattern = "<([a-zA-Z0-9]+)[^>]*\\bid=[\"']\(NSRegularExpression.escapedPattern(for: id))[\"'][^>]*>"
 
         guard let openRegex = try? NSRegularExpression(pattern: openTagPattern, options: [.caseInsensitive]),
               let openMatch = openRegex.firstMatch(in: html, range: NSRange(html.startIndex..., in: html)),
               let tagNameRange = Range(openMatch.range(at: 1), in: html),
-              let openTagRange = Range(openMatch.range, in: html) else {
+              let openTagRange = Range(openMatch.range, in: html),
+              let end = HtmlUtil.closingTagEnd(forTag: String(html[tagNameRange]),
+                                                after: openTagRange.upperBound,
+                                                in: html) else {
             return nil
         }
-        let tagName = String(html[tagNameRange])
-        let closeTag = "</\(tagName)>"
+        return String(html[openTagRange.lowerBound..<end])
+    }
 
-        guard let closeTagRange = html.range(of: closeTag,
-                                              options: [.caseInsensitive],
-                                              range: openTagRange.upperBound..<html.endIndex) else {
+    // 여는 태그 직후(after)부터 같은 태그명의 여는/닫는 태그를 세어, 깊이가 0이 되는(균형이 맞는)
+    // 닫는 태그의 끝 인덱스를 돌려준다. 닫는 태그가 모자라면 nil — 호출부의 기존 "닫는 태그 없음"
+    // 실패 경로와 동일하게 처리된다. GroupRemoteDataSource.elementByClass도 재사용하므로 internal.
+    static func closingTagEnd(forTag tagName: String, after: String.Index, in html: String) -> String.Index? {
+        guard let tokenRegex = try? NSRegularExpression(
+            pattern: "<(/?)\(NSRegularExpression.escapedPattern(for: tagName))\\b[^>]*>",
+            options: [.caseInsensitive]
+        ) else {
             return nil
         }
-        return String(html[openTagRange.lowerBound..<closeTagRange.upperBound])
+        var depth = 1
+        var end: String.Index?
+
+        tokenRegex.enumerateMatches(in: html, range: NSRange(after..<html.endIndex, in: html)) { match, _, stop in
+            guard let match = match, let matchRange = Range(match.range, in: html) else {
+                return
+            }
+            depth += match.range(at: 1).length > 0 ? -1 : 1
+            if depth == 0 {
+                end = matchRange.upperBound
+                stop.pointee = true
+            }
+        }
+        return end
     }
 
     // 특정 id를 가진 임의 태그의 "여는 태그 문자열 자체"만 반환한다. elementById와 달리 닫는 태그를

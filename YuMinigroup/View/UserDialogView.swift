@@ -54,7 +54,7 @@ struct UserDialogView: View {
     // Android ll_container(iv_profile_image + tv_name + 학번/학과 두 줄) 대응.
     private var infoRow: some View {
         HStack(alignment: .top, spacing: 8) {
-            RemoteImage(urlString: EndPoint.userImage(uid: viewModel.member.uid))
+            RemoteImage(urlString: EndPoint.userImage(uid: viewModel.member.uid), placeholder: Image(systemName: "person.crop.circle.fill"))
                 .aspectRatio(1, contentMode: .fill)
                 .frame(width: 60, height: 60)
                 .clipShape(Circle())

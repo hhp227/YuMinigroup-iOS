@@ -3,10 +3,9 @@
 //  YuMinigroup
 //
 //  Android viewmodel.LoginViewModel 대응 — 아이디/비밀번호 유효성 검사(둘 다 비어있지 않을 것) 후
-//  UserRepository.login을 호출한다. Android는 EditText 두 개에 각각 에러를 붙이지만(mEmailError/
+//  AuthRepository.login을 호출한다. Android는 EditText 두 개에 각각 에러를 붙이지만(mEmailError/
 //  mPasswordError), 이쪽 State는 토스트용 message 하나뿐이라 아이디 → 비밀번호 순으로 검사해 먼저
-//  걸리는 쪽 문구만 노출한다(문구 자체는 Android 원문 그대로). 성공 시 PreferenceManager.storeUser로
-//  세션을 저장하는 것은 VM 책임이다(UserRepository.login은 저장하지 않는다 — Task 7 계약).
+//  걸리는 쪽 문구만 노출한다(문구 자체는 Android 원문 그대로). 세션 저장은 AuthRepository가 한다.
 //
 
 import Foundation
@@ -23,10 +22,10 @@ final class LoginViewModel: ObservableObject {
 
     @Published var state = State()
 
-    private let userRepository: UserRepository
+    private let authRepository: AuthRepository
 
-    init(userRepository: UserRepository = UserRepository()) {
-        self.userRepository = userRepository
+    init(authRepository: AuthRepository = AuthRepository()) {
+        self.authRepository = authRepository
     }
 
     // Android LoginViewModel.login(id, password) 대응.
@@ -44,7 +43,7 @@ final class LoginViewModel: ObservableObject {
         }
         state.message = nil
         state.isLoading = true
-        userRepository.login(id: state.id, password: state.password) { [weak self] resource in
+        authRepository.login(id: state.id, password: state.password) { [weak self] resource in
             guard let self = self else {
                 return
             }
@@ -53,7 +52,6 @@ final class LoginViewModel: ObservableObject {
                 self.state.isLoading = true
             case .success(let user):
                 self.state.isLoading = false
-                PreferenceManager.shared.storeUser(user)
                 self.state.loggedInUser = user
             case .error(let message, _):
                 self.state.isLoading = false

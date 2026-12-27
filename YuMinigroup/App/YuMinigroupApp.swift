@@ -7,6 +7,7 @@ struct YuMinigroupApp: App {
         if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
             FirebaseApp.configure()
         }
+        NetworkStatusBanner.shared.start()
     }
 
     var body: some Scene {
