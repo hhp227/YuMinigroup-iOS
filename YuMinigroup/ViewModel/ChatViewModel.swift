@@ -70,6 +70,7 @@ final class ChatViewModel: ObservableObject {
     private var knownKeys = Set<String>()      // 낙관적 전송/childAdded 재생분 중복 제거(개선 2)
     private var observerHandle: UInt?
     private var isInitialLoadComplete = false  // 초기 로드 완료 전 observeNewMessages 지연(위 헤더 코멘트)
+    private var isInitialLoading = false
     private var isObservingRequested = false
 
     private let repository: ChatRepository
@@ -135,7 +136,18 @@ final class ChatViewModel: ObservableObject {
     // 실제 부착은 초기 로드가 끝난 뒤로 미룬다(위 헤더 코멘트 — afterKey nil 전체 재생 방지).
     func startObserving() {
         isObservingRequested = true
+        // 초기 로드에 실패했다면 화면에 돌아올 때 다시 시도한다(성공하면 그때 관찰을 시작)
+        if !isInitialLoadComplete && !isInitialLoading {
+            fetchMessages(previousCount: 0, previousCursor: nil)
+        }
         attachObserverIfNeeded()
+    }
+
+    // 앱이 포그라운드로 돌아올 때 — 이 화면이 보이는 상태였을 때만 다시 시작한다
+    func resumeObservingIfNeeded() {
+        if isObservingRequested {
+            startObserving()
+        }
     }
 
     // ChatView.onDisappear 대응 — 화면 이탈 시 옵저버 해제(재진입 시 startObserving이 다시 등록).
@@ -170,11 +182,18 @@ final class ChatViewModel: ObservableObject {
         guard let receiver = receiver, let uid = PreferenceManager.shared.user?.uid else {
             return
         }
-        let isInitialLoad = previousCount == 0 && previousCursor == nil
+        let isInitialLoad = previousCursor == nil
+
+        if isInitialLoad {
+            isInitialLoading = true
+        }
 
         repository.fetchMessages(currentUid: uid, receiver: receiver, isGroupChat: isGroupChat, cursor: previousCursor, limit: ChatViewModel.limit) { [weak self] result in
             guard let self = self else {
                 return
+            }
+            if isInitialLoad {
+                self.isInitialLoading = false
             }
             switch result {
             case .success(let fetched):
@@ -183,15 +202,15 @@ final class ChatViewModel: ObservableObject {
                 // 처리하면 messages가 비어 있어(fetch 실패로 아무것도 안 들어옴) afterKey가 nil이
                 // 되고, ChatRemoteDataSource가 필터 없는 bare reference로 childAdded를 붙여 대화방
                 // 전체 이력이 한 번에 재생되는 문제(위 헤더 코멘트 §3.5)가 실패 케이스에서도 그대로
-                // 발생한다. 초기 로드 실패 시 cursor가 nil이라 fetchPreviousPage()는 가드(:101)에 막혀
-                // 무력하다 — 실질적 회복 수단은 재진입(화면 재생성)으로 초기 로드가 다시 성공하는
-                // 경우뿐이며, 그때까지 관찰은 보류한다. 실패 토스트(아래 .failure 분기)는 그대로 유지.
+                // 발생한다. 실패하면 startObserving()이 다시 불릴 때(화면 복귀) 재시도하고, 성공할 때까지
+                // 관찰은 보류한다. 실패 토스트(아래 .failure 분기)는 그대로 유지.
                 if isInitialLoad {
                     self.isInitialLoadComplete = true
                     self.attachObserverIfNeeded()
                 }
             case .failure(let error):
                 self.hasRequestedMore = false
+                self.cursor = previousCursor   // 요청 전에 비운 커서를 되돌려 다시 시도할 수 있게 한다
                 self.state.message = error.localizedDescription
             }
         }
@@ -199,7 +218,6 @@ final class ChatViewModel: ObservableObject {
 
     // Android ChatViewModel.fetchMessageList(...).onSuccess 이식 — 순서·조건 임의 변경 금지(브리프 원문).
     private func onFetchSuccess(_ fetched: [MessageItem], previousCount: Int, previousCursor: String?) {
-        let insertPosition = max(state.messages.count - previousCount, 0)
         var addedCount = 0
         var newCursor: String?
 
@@ -210,7 +228,7 @@ final class ChatViewModel: ObservableObject {
             if item.key == previousCursor { continue }          // endAt inclusive 중복 제거
             if knownKeys.contains(item.key) { continue }        // 낙관적/childAdded 중복 제거(개선 2)
             knownKeys.insert(item.key)
-            state.messages.insert(item, at: insertPosition + addedCount)
+            state.messages.insert(item, at: addedCount)     // 조회 중 새 메시지가 뒤에 붙을 수 있어 항상 맨 앞부터 채운다
             addedCount += 1
         }
         hasRequestedMore = false

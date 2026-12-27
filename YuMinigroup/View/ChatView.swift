@@ -81,6 +81,9 @@ struct ChatView: View {
         .onDisappear {
             viewModel.stopObserving()
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+            viewModel.resumeObservingIfNeeded()
+        }
     }
 
     // Android ChatActivity "신고하기" 대응 — 채팅방 단위로 신고하고 문제 메시지는 사유에 적게 한다.
