@@ -46,11 +46,35 @@ struct ChatView: View {
         .navigationTitle(viewModel.navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toast(message: $viewModel.state.message)
+        .toolbar {
+            // Android ChatActivity 옵션 메뉴 "신고하기" 대응
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Menu {
+                    Button("신고하기", role: .destructive) {
+                        reportChat()
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                }
+            }
+        }
         .onAppear {
             viewModel.startObserving()
         }
         .onDisappear {
             viewModel.stopObserving()
+        }
+    }
+
+    // Android ChatActivity "신고하기" 대응 — 채팅방 단위로 신고하고 문제 메시지는 사유에 적게 한다.
+    private func reportChat() {
+        let chatLabel = viewModel.isGroupChat ? "그룹 채팅방" : "1:1 채팅 상대"
+        var details = "\(chatLabel): \(viewModel.chatName) (\(viewModel.receiver ?? ""))\n"
+
+        details += "신고자: \(PreferenceManager.shared.user?.uid ?? "")\n"
+        details += "문제가 된 메시지의 내용과 보낸 시각을 사유에 함께 적어 주세요.\n"
+        ReportHelper.report(target: "채팅방", details: details) {
+            viewModel.state.message = ReportHelper.fallbackMessage
         }
     }
 
