@@ -51,6 +51,35 @@ struct MainView: View {
         .fullScreenCover(isPresented: $showProfile) {
             ProfileView()
         }
+        .onAppear {
+            NotificationHelper.shared.register()
+        }
+        // 로그인 직후의 화면 전환이 끝난 뒤에 연다
+        .onReceive(NotificationHelper.shared.$pushedNotification.delay(for: .seconds(0.5), scheduler: DispatchQueue.main)) { _ in
+            presentPushedNotification()
+        }
+    }
+
+    // 푸시를 눌렀을 때 — 어느 메뉴나 모달을 보고 있든 그 위에 알림 화면을 띄운다. SwiftUI의 fullScreenCover는
+    // 이미 다른 모달이 떠 있으면 열리지 않으므로 맨 위 화면을 찾아 UIKit으로 띄운다.
+    private func presentPushedNotification() {
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap { $0.windows }
+
+        guard var topViewController = windows.first(where: { $0.windowLevel == .normal && !$0.isHidden })?.rootViewController,
+              let item = NotificationHelper.shared.takePushedNotification() else {
+            return
+        }
+        while let presentedViewController = topViewController.presentedViewController, !presentedViewController.isBeingDismissed {
+            topViewController = presentedViewController
+        }
+        let presenter = topViewController
+        let hostingController = UIHostingController(rootView: NavigationView {
+            NotificationView(pushedItem: item, onClose: { presenter.dismiss(animated: true) })
+        }
+        .navigationViewStyle(StackNavigationViewStyle()))
+
+        hostingController.modalPresentationStyle = .fullScreen
+        presenter.present(hostingController, animated: true)
     }
 
     private var menuItems: [DrawerMenuItem] {

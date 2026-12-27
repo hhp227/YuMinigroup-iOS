@@ -49,7 +49,7 @@ final class ArticleViewModel: ObservableObject {
         self.onDeleted = onDeleted
         self.onUpdated = onUpdated
         self.articleRepository = articleRepository ?? ArticleRepository(groupId: groupId, groupKey: groupKey)
-        self.replyRepository = replyRepository ?? ReplyRepository(groupId: groupId, articleId: article.id, articleKey: article.key)
+        self.replyRepository = replyRepository ?? ReplyRepository(articleKey: article.key)
         fetchAll()
     }
 
@@ -67,7 +67,7 @@ final class ArticleViewModel: ObservableObject {
 
     func fetchArticle() {
         state.isLoading = true
-        articleRepository.fetchArticle(articleId: state.article.id) { [weak self] resource in
+        let completion: (Resource<ArticleItem>) -> Void = { [weak self] resource in
             guard let self = self else {
                 return
             }
@@ -84,6 +84,12 @@ final class ArticleViewModel: ObservableObject {
                     self.state.article = article
                 }
             }
+        }
+
+        if let key = state.article.key {
+            articleRepository.fetchArticle(articleKey: key, completion: completion)
+        } else {
+            articleRepository.fetchArticle(articleId: state.article.id, completion: completion)
         }
     }
 
@@ -159,9 +165,9 @@ final class ArticleViewModel: ObservableObject {
         }
     }
 
-    // Android ArticleViewModel.deleteReply(replyId:replyKey:) 대응.
+    // Android ArticleViewModel.deleteReply 대응.
     func deleteReply(_ reply: ReplyItem) {
-        replyRepository.removeReply(replyId: reply.id, replyKey: reply.key) { [weak self] resource in
+        replyRepository.removeReply(replyId: reply.id) { [weak self] resource in
             guard let self = self else {
                 return
             }

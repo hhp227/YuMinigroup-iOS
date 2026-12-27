@@ -544,6 +544,41 @@ final class ArticleRemoteDataSource {
         }
     }
 
+    // Firebase에 저장된 게시글을 key로 읽는다(Android ArticleRemoteDataSource.getArticleData 대응). LMS가
+    // 폐쇄됐고 Android가 만든 게시글에는 ARTL_NUM이 없으므로 key를 아는 경우에는 항상 이 경로를 쓴다.
+    func fetchArticle(articleKey: String, completion: @escaping (Resource<ArticleItem>) -> Void) {
+        completion(.loading)
+        guard let groupKey = groupKey, !groupKey.isEmpty, let root = FirebaseRef.database() else {
+            completion(.error("게시글을 불러오지 못했습니다."))
+            return
+        }
+        root.child("Articles").child(groupKey).child(articleKey).observeSingleEvent(of: .value, with: { snapshot in
+            guard let map = snapshot.value as? [String: Any] else {
+                completion(.error("삭제된 게시글입니다."))
+                return
+            }
+            let uid = map["uid"] as? String ?? ""
+            let youtube = map["youtube"] as? [String: Any]
+
+            completion(.success(ArticleItem(
+                id: map["id"] as? String ?? "",
+                key: snapshot.key,
+                uid: uid,
+                name: map["name"] as? String ?? "",
+                title: map["title"] as? String ?? "",
+                content: map["content"] as? String ?? "",
+                images: map["images"] as? [String] ?? [],
+                youtubeId: youtube?["videoId"] as? String,
+                youtubePosition: youtube?["position"] as? Int,
+                replyCount: 0,
+                timestamp: (map["timestamp"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue / 1000) },
+                isAuth: !uid.isEmpty && uid == PreferenceManager.shared.user?.uid
+            )))
+        }, withCancel: { error in
+            completion(.error(error.localizedDescription))
+        })
+    }
+
     // listbox2 블록들 중 comment_wrap의 num 속성이 articleId와 일치하는 블록만 반환한다(블록 자체가
     // 없거나 일치하는 블록이 없으면 nil — 더 이상 첫 블록으로 대체하지 않는다).
     private static func matchedListboxBlock(articleId: String, in html: String) -> String? {

@@ -10,6 +10,7 @@ struct AppToolbar: View {
     let navigationIcon: NavigationIcon
     let onNavigationClick: () -> Void
     var transparent = false
+    var trailing: AnyView?
 
     var body: some View {
         HStack(spacing: 0) {
@@ -31,6 +32,8 @@ struct AppToolbar: View {
             }
 
             Spacer()
+
+            trailing
         }
         .frame(height: 56)
         .background(transparent ? Color.clear : Color.accentColor)

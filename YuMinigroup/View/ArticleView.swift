@@ -120,8 +120,6 @@ struct ArticleView: View {
         .sheet(item: $editReplyTarget) { reply in
             UpdateReplyView(
                 reply: reply,
-                groupId: groupId,
-                articleId: viewModel.state.article.id,
                 articleKey: viewModel.state.article.key,
                 onUpdated: { updated in
                     if let index = viewModel.state.replys.firstIndex(where: { $0.id == updated.id }) {

@@ -88,6 +88,7 @@ final class AuthRepository {
     }
 
     func logout() {
+        NotificationHelper.shared.unregister()
         if FirebaseRef.isConfigured {
             remote.signOut()
         }

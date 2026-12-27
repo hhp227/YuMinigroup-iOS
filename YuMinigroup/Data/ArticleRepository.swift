@@ -40,6 +40,10 @@ final class ArticleRepository {
         remote.fetchArticle(articleId: articleId, completion: completion)
     }
 
+    func fetchArticle(articleKey: String, completion: @escaping (Resource<ArticleItem>) -> Void) {
+        remote.fetchArticle(articleKey: articleKey, completion: completion)
+    }
+
     func addArticle(title: String, content: String, imageUrls: [String], youtube: YouTubeItem?, completion: @escaping (Resource<ArticleItem>) -> Void) {
         remote.addArticle(title: title, content: content, imageUrls: imageUrls, youtube: youtube, completion: completion)
     }

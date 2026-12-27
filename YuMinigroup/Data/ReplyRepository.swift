@@ -12,8 +12,8 @@ import Foundation
 final class ReplyRepository {
     private let remote: ReplyRemoteDataSource
 
-    init(groupId: String, articleId: String, articleKey: String?) {
-        remote = ReplyRemoteDataSource(groupId: groupId, articleId: articleId, articleKey: articleKey)
+    init(articleKey: String?) {
+        remote = ReplyRemoteDataSource(articleKey: articleKey)
     }
 
     func fetchReplys(completion: @escaping (Resource<[ReplyItem]>) -> Void) {
@@ -28,7 +28,7 @@ final class ReplyRepository {
         remote.setReply(replyId: replyId, text: text, completion: completion)
     }
 
-    func removeReply(replyId: String, replyKey: String?, completion: @escaping (Resource<[ReplyItem]>) -> Void) {
-        remote.removeReply(replyId: replyId, replyKey: replyKey, completion: completion)
+    func removeReply(replyId: String, completion: @escaping (Resource<[ReplyItem]>) -> Void) {
+        remote.removeReply(replyId: replyId, completion: completion)
     }
 }

@@ -33,6 +33,7 @@ import SwiftUI
 
 struct GroupMainView: View {
     @StateObject private var viewModel = GroupMainViewModel()
+    @StateObject private var notificationViewModel = NotificationViewModel()
 
     let onMenuClick: () -> Void
 
@@ -45,7 +46,7 @@ struct GroupMainView: View {
         NavigationView {
             ZStack {
                 VStack(spacing: 0) {
-                    AppToolbar(title: "메인화면", navigationIcon: .menu, onNavigationClick: onMenuClick)
+                    AppToolbar(title: "메인화면", navigationIcon: .menu, onNavigationClick: onMenuClick, trailing: AnyView(notificationButton))
 
                     bottomButtonBar
 
@@ -89,6 +90,30 @@ struct GroupMainView: View {
         }
         .navigationViewStyle(StackNavigationViewStyle())
         .toast(message: $viewModel.state.message)
+    }
+
+    // Android 툴바 우측 알림 아이콘(notification_action_view.xml) 대응 — 안 읽은 알림이 있으면 채운 종 + 점.
+    private var notificationButton: some View {
+        let hasUnread = notificationViewModel.state.hasUnread
+
+        return NavigationLink(destination: NotificationView()) {
+            Image(systemName: hasUnread ? "bell.fill" : "bell")
+                .font(.system(size: 20))
+                .foregroundColorCompat(Color.white)
+                .overlay(alignment: .topTrailing) {
+                    if hasUnread {
+                        Circle()
+                            .fill(Color.yellow)
+                            .frame(width: 10, height: 10)
+                            .overlay(Circle().stroke(Color.accentColor, lineWidth: 1))
+                            .offset(x: 2, y: -2)
+                    }
+                }
+                .frame(width: 56, height: 56)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("알림")
+        .accessibilityValue(hasUnread ? "읽지 않은 알림 있음" : "")
     }
 
     // CreateGroupView.onCreated 콜백 — 목록 새로고침 + 지연 후 새 그룹 화면 push(헤더 코멘트 참고).

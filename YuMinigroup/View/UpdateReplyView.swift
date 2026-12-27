@@ -22,14 +22,10 @@ struct UpdateReplyView: View {
     @Environment(\.presentationMode) private var presentationMode
 
     init(reply: ReplyItem,
-         groupId: String,
-         articleId: String,
          articleKey: String?,
          onUpdated: @escaping (ReplyItem) -> Void) {
         _viewModel = StateObject(wrappedValue: UpdateReplyViewModel(
             reply: reply,
-            groupId: groupId,
-            articleId: articleId,
             articleKey: articleKey,
             onUpdated: onUpdated
         ))

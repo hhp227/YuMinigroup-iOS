@@ -74,6 +74,7 @@ final class ChatViewModel: ObservableObject {
     private var isObservingRequested = false
 
     private let repository: ChatRepository
+    private let notificationRepository = NotificationRepository()
 
     init(receiver: String?, isGroupChat: Bool, chatName: String, repository: ChatRepository = ChatRepository()) {
         self.receiver = receiver
@@ -136,6 +137,7 @@ final class ChatViewModel: ObservableObject {
     // 실제 부착은 초기 로드가 끝난 뒤로 미룬다(위 헤더 코멘트 — afterKey nil 전체 재생 방지).
     func startObserving() {
         isObservingRequested = true
+        enterChatRoom()
         // 초기 로드에 실패했다면 화면에 돌아올 때 다시 시도한다(성공하면 그때 관찰을 시작)
         if !isInitialLoadComplete && !isInitialLoading {
             fetchMessages(previousCount: 0, previousCursor: nil)
@@ -153,6 +155,7 @@ final class ChatViewModel: ObservableObject {
     // ChatView.onDisappear 대응 — 화면 이탈 시 옵저버 해제(재진입 시 startObserving이 다시 등록).
     func stopObserving() {
         isObservingRequested = false
+        leaveChatRoom()
         guard let handle = observerHandle,
               let receiver = receiver,
               let uid = PreferenceManager.shared.user?.uid else {
@@ -160,6 +163,22 @@ final class ChatViewModel: ObservableObject {
         }
         repository.removeObserver(currentUid: uid, receiver: receiver, isGroupChat: isGroupChat, handle: handle)
         observerHandle = nil
+    }
+
+    // 채팅방이 보이는 동안 이 방의 알림을 읽음으로 유지하고 푸시를 표시하지 않는다.
+    private func enterChatRoom() {
+        if let receiver = receiver, let uid = PreferenceManager.shared.user?.uid {
+            NotificationHelper.shared.enterChatRoom(receiver)
+            notificationRepository.keepAsRead(uid: uid, key: NotificationHelper.chatKey(receiver: receiver))
+        }
+    }
+
+    // 화면을 벗어나거나 앱이 백그라운드로 갈 때 — 다시 보이면 startObserving이 enterChatRoom을 부른다.
+    func leaveChatRoom() {
+        if let receiver = receiver {
+            NotificationHelper.shared.leaveChatRoom(receiver)
+        }
+        notificationRepository.removeObserver()
     }
 
     private func attachObserverIfNeeded() {
