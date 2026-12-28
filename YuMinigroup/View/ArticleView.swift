@@ -408,12 +408,22 @@ private struct YoutubeEmbedView: UIViewRepresentable {
     }
 
     func updateUIView(_ webView: WKWebView, context: Context) {
-        guard context.coordinator.lastLoadedVideoId != videoId else { return }
-        guard let url = URL(string: "https://www.youtube.com/embed/\(videoId)?playsinline=1") else {
-            return
+        if context.coordinator.lastLoadedVideoId != videoId {
+            context.coordinator.lastLoadedVideoId = videoId
+            // YouTube는 어느 앱에서 재생하는지 알 수 없으면 오류 153으로 막는다. 번들 ID로 만든 주소를 baseURL로 주면 Referer로 전달된다
+            webView.loadHTMLString(html, baseURL: URL(string: "https://\(Bundle.main.bundleIdentifier ?? "")"))
         }
-        context.coordinator.lastLoadedVideoId = videoId
-        webView.load(URLRequest(url: url))
+    }
+
+    private var html: String {
+        let id = videoId.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-_"))) ?? ""
+
+        return """
+        <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">
+        <style>body{margin:0;background:#000}iframe{position:absolute;width:100%;height:100%;border:0}</style></head>
+        <body><iframe src="https://www.youtube.com/embed/\(id)?playsinline=1" referrerpolicy="strict-origin-when-cross-origin"
+        allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></body></html>
+        """
     }
 
     func makeCoordinator() -> Coordinator {
