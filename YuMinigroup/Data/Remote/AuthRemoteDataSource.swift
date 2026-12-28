@@ -133,8 +133,9 @@ final class AuthRemoteDataSource {
         try? Auth.auth().signOut()
     }
 
+    // name은 서버가 학교에서 받은 실명으로 채우므로 여기서 덮어쓰지 않는다. 없으면 읽는 쪽이 이메일 아이디로 대신한다.
     // 멤버 목록이 uid로 이름을 찾을 수 있도록 Users/{uid}를 채운다. 로그인할 때마다 병합 갱신이라 다른 필드는 보존된다.
-    func saveUser(uid: String, id: String, email: String) {
-        FirebaseRef.database()?.child("Users").child(uid).updateChildValues(["uid": uid, "email": email, "name": id])
+    func saveUser(uid: String, email: String) {
+        FirebaseRef.database()?.child("Users").child(uid).updateChildValues(["uid": uid, "email": email])
     }
 }

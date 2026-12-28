@@ -29,7 +29,11 @@ final class UserRepository {
         remote.fetchManagedMembers(groupKey: groupKey, completion: completion)
     }
 
-    func updateProfileImage(imageData: Data, completion: @escaping (Resource<String>) -> Void) {
-        remote.updateProfileImage(imageData: imageData, completion: completion)
+    func approveMember(groupKey: String?, uid: String, completion: @escaping (Resource<Bool>) -> Void) {
+        remote.approveMember(groupKey: groupKey, uid: uid, completion: completion)
+    }
+
+    func rejectMember(groupKey: String?, uid: String, completion: @escaping (Resource<Bool>) -> Void) {
+        remote.rejectMember(groupKey: groupKey, uid: uid, completion: completion)
     }
 }

@@ -37,6 +37,40 @@ final class MemberManagementViewModel: ObservableObject {
         fetchMembers()
     }
 
+    func approve(_ member: MemberItem) {
+        guard !state.isLoading else {
+            return
+        }
+        userRepository.approveMember(groupKey: groupKey, uid: member.uid) { [weak self] resource in
+            self?.handle(resource, successMessage: "\(member.name)님의 가입을 승인했습니다.")
+        }
+    }
+
+    func reject(_ member: MemberItem) {
+        guard !state.isLoading else {
+            return
+        }
+        userRepository.rejectMember(groupKey: groupKey, uid: member.uid) { [weak self] resource in
+            self?.handle(resource, successMessage: "\(member.name)님의 가입 신청을 거절했습니다.")
+        }
+    }
+
+    // 실패는 대부분 그 사이 신청이 취소된 경우라, 실패해도 목록을 다시 읽어 화면을 맞춘다.
+    private func handle(_ resource: Resource<Bool>, successMessage: String) {
+        switch resource {
+        case .loading:
+            state.isLoading = true
+        case .success:
+            state.isLoading = false
+            state.message = successMessage
+            fetchMembers()
+        case .error(let message, _):
+            state.isLoading = false
+            state.message = message
+            fetchMembers()
+        }
+    }
+
     private func fetchMembers() {
         userRepository.fetchManagedMembers(groupKey: groupKey) { [weak self] resource in
             guard let self = self else {

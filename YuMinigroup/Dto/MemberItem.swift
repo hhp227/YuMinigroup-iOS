@@ -14,4 +14,5 @@ struct MemberItem: Codable, Identifiable, Hashable {
     var id: String { uid }
     var uid, name, value: String     // value = 프로필 이미지 식별자(Android 미러)
     var stuNum, dept, div, regDate: String?  // Android MemberItem 확장 필드 미러
+    var isPending = false            // 가입 승인을 기다리는 중인지
 }

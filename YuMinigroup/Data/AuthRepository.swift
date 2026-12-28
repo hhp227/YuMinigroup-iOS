@@ -31,6 +31,8 @@ final class AuthRepository {
 
     private let local = AuthLocalDataSource()
 
+    private let profileRepository = ProfileRepository()
+
     // Firebase 우선 로그인.
     // 1) Firebase signIn 성공 → 끝 (SSO 안 탐 — 평상시 경로)
     // 2) 실패 → 영남대 SSO로 재학생 인증 → Firebase 가입 (최초 로그인)
@@ -115,7 +117,7 @@ final class AuthRepository {
         remote.register(email: AuthRepository.email(for: id), password: password) { result in
             switch result {
             case .success(let firebaseUser):
-                self.finishLogin(firebaseUser: firebaseUser, id: id, password: password, completion: completion)
+                self.finishLogin(firebaseUser: firebaseUser, id: id, password: password, isRegistered: id != AuthRepository.testUserId, completion: completion)
             case .failure(let error):
                 let nsError = error as NSError
 
@@ -175,21 +177,37 @@ final class AuthRepository {
         }
     }
 
-    private func finishLogin(firebaseUser: FirebaseAuth.User, id: String, password: String, completion: @escaping (Resource<User>) -> Void) {
+    private func finishLogin(firebaseUser: FirebaseAuth.User, id: String, password: String, isRegistered: Bool = false, completion: @escaping (Resource<User>) -> Void) {
         let email = AuthRepository.email(for: id)
         var user = User()
 
-        // 이름/학번/전화번호 기본값은 Android finishLogin과 동일하다(LMS가 닫혀 실제 값을 가져올 수 없다)
         user.uid = firebaseUser.uid
         user.userId = id
         user.password = ""
-        user.name = id
-        user.number = "2022000000"
-        user.phoneNumber = "010-0000-0000"
+        user.name = id // 학교 정보를 받아오면 실명으로 바뀐다
         user.email = email
         local.putCredentials(id: id, password: password)
         local.storeUser(user)
-        remote.saveUser(uid: firebaseUser.uid, id: id, email: email)
-        completion(.success(user))
+        remote.saveUser(uid: firebaseUser.uid, email: email)
+
+        // 최초 가입이면 학교에서 정보를 받아오고, 그 뒤로는 Firebase에 저장해 둔 값을 읽는다.
+        // 어느 쪽이 실패해도 로그인은 진행한다 — 프로필 화면에서 다시 동기화할 수 있다.
+        let onProfile: (Resource<User>) -> Void = { resource in
+            switch resource {
+            case .loading:
+                break
+            case .success(let user):
+                completion(.success(user))
+            case .error(let message, _):
+                print("학교 정보를 불러오지 못했습니다: \(message)")
+                completion(.success(user))
+            }
+        }
+
+        if isRegistered {
+            profileRepository.syncSchoolProfile(completion: onProfile)
+        } else {
+            profileRepository.fetchSchoolProfile(completion: onProfile)
+        }
     }
 }

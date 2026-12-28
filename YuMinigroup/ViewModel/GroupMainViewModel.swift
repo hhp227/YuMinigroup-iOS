@@ -2,10 +2,8 @@
 //  GroupMainViewModel.swift
 //  YuMinigroup
 //
-//  Android viewmodel.GroupMainViewModel 대응 — 가입한 그룹 목록 + 로딩/메시지 상태. Android는 목록이
-//  비면 인기 그룹 슬라이더(fetchPopularGroupList)로 대체하지만, 이번 태스크 범위는 브리프가 명시한
-//  "빈 상태 배너"까지만이라 인기 그룹 캐러셀은 이식하지 않는다(GroupMainFragment/GroupGridAdapter의
-//  광고·슬라이더·헤더 로직 전체가 범위 밖 — task-10-report.md 참고).
+//  Android viewmodel.GroupMainViewModel 대응 — 가입한 그룹 목록 + 로딩/메시지 상태. 목록이 비면
+//  인기 모임(popularGroups)을 읽고, 가입한 그룹이 홀수면 남는 칸을 채울 네이티브 광고를 읽는다.
 //
 //  가입한 그룹이 있으면 이어서 새로운 소식(recentArticles)과 추천 모임(recommendedGroups)을 읽는다.
 //
@@ -13,30 +11,48 @@
 //
 
 import Foundation
+import GoogleMobileAds
 
 final class GroupMainViewModel: ObservableObject {
     struct State {
         var groups: [GroupItem] = []
         var recentArticles: [RecentArticleItem]?   // nil이면 아직 불러오지 못한 것 — 화면은 섹션을 숨긴다
         var recommendedGroups: [GroupItem] = []
+        var popularGroups: [GroupItem] = []
+        var nativeAd: NativeAd?
         var isLoading = false
         var message: String?
+
+        // Android GroupGridAdapter.insertAdvertisement 대응 — 그룹이 홀수면 마지막 칸이 빈다.
+        var hasAdvertisement: Bool {
+            groups.count % 2 == 1
+        }
     }
 
     @Published var state = State()
 
     private static let recentArticleLimit = 3
 
+    // 받아둔 네이티브 광고는 1시간이 지나면 노출해도 집계되지 않는다.
+    private static let nativeAdLifetime: TimeInterval = 60 * 60
+
     private let groupRepository: GroupRepository
     private let articleRepository: ArticleRepository
+    private let nativeAdRepository: NativeAdRepository
+
+    private var isNativeAdLoading = false
+    private var nativeAdLoadedDate = Date.distantPast
 
     // 새로고침이 겹치면 늦게 도착한 이전 응답은 버린다.
     private var recentArticlesRequestId = 0
     private var recommendedGroupsRequestId = 0
 
-    init(groupRepository: GroupRepository = GroupRepository(), articleRepository: ArticleRepository = ArticleRepository()) {
+    init(groupRepository: GroupRepository = GroupRepository(),
+         articleRepository: ArticleRepository = ArticleRepository(),
+         nativeAdRepository: NativeAdRepository = NativeAdRepository()) {
         self.groupRepository = groupRepository
         self.articleRepository = articleRepository
+        self.nativeAdRepository = nativeAdRepository
         fetchGroups()
     }
 
@@ -54,6 +70,8 @@ final class GroupMainViewModel: ObservableObject {
                 self.state.groups = groups
                 self.fetchRecentArticles()
                 self.fetchRecommendedGroups()
+                self.fetchPopularGroups()
+                self.fetchNativeAd()
             case .error(let message, let groups):
                 self.state.isLoading = false
                 self.state.message = message
@@ -83,6 +101,44 @@ final class GroupMainViewModel: ObservableObject {
                 self.state.recentArticles = items
             case .error(let message, _):
                 self.state.message = message
+            }
+        }
+    }
+
+    // 가입한 그룹이 하나도 없을 때만 빈 화면을 인기 모임으로 채운다. 부가 정보라 실패해도 알리지 않는다.
+    private func fetchPopularGroups() {
+        guard state.groups.isEmpty else {
+            return
+        }
+        groupRepository.fetchPopularGroups { [weak self] resource in
+            if case .success(let groups) = resource {
+                self?.state.popularGroups = groups
+            }
+        }
+    }
+
+    // 광고 실패는 사용자에게 알리지 않는다. 화면에는 이전 광고나 빈 광고 칸이 남고 새로고침하면 다시 요청한다.
+    private func fetchNativeAd() {
+        let isValid = state.nativeAd != nil && Date().timeIntervalSince(nativeAdLoadedDate) < GroupMainViewModel.nativeAdLifetime
+
+        guard state.hasAdvertisement, !isNativeAdLoading, !isValid else {
+            return
+        }
+        isNativeAdLoading = true
+        nativeAdRepository.fetchNativeAd { [weak self] resource in
+            guard let self = self else {
+                return
+            }
+            switch resource {
+            case .loading:
+                break
+            case .success(let nativeAd):
+                self.isNativeAdLoading = false
+                self.nativeAdLoadedDate = Date()
+                self.state.nativeAd = nativeAd
+            case .error(let message, _):
+                self.isNativeAdLoading = false
+                print("광고를 불러오지 못했습니다: \(message)")
             }
         }
     }

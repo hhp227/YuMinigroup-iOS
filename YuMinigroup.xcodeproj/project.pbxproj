@@ -150,6 +150,13 @@
 		YU0000000000000000000217 /* TimetableItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000216 /* TimetableItem.swift */; };
 		YU0000000000000000000219 /* MockTimetableViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000218 /* MockTimetableViewModel.swift */; };
 		YU0000000000000000000221 /* MockTimetableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000220 /* MockTimetableView.swift */; };
+		YU0000000000000000000301 /* ProfileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000300 /* ProfileRepository.swift */; };
+		YU0000000000000000000303 /* NativeAdRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000302 /* NativeAdRepository.swift */; };
+		YU0000000000000000000305 /* ProfileRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000304 /* ProfileRemoteDataSource.swift */; };
+		YU0000000000000000000307 /* NativeAdRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000306 /* NativeAdRemoteDataSource.swift */; };
+		YU0000000000000000000309 /* NativeAdCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000308 /* NativeAdCell.swift */; };
+		YU0000000000000000000312 /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = YU0000000000000000000311 /* FirebaseFunctions */; };
+		YU0000000000000000000314 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = YU0000000000000000000313 /* GoogleMobileAds */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -181,6 +188,7 @@
 		YU0000000000000000000266 /* NotificationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationView.swift; sourceTree = "<group>"; };
 		YU0000000000000000000268 /* NotificationRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationRow.swift; sourceTree = "<group>"; };
 		YU0000000000000000000283 /* MainFeedCells.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainFeedCells.swift; sourceTree = "<group>"; };
+		YU0000000000000000000308 /* NativeAdCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdCell.swift; sourceTree = "<group>"; };
 		YU0000000000000000000270 /* NotificationHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationHelper.swift; sourceTree = "<group>"; };
 		YU0000000000000000000272 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		YU0000000000000000000274 /* YuMinigroup.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = YuMinigroup.entitlements; sourceTree = "<group>"; };
@@ -199,7 +207,11 @@
 		YU0000000000000000000252 /* AuthLocalDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthLocalDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000254 /* AuthRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000058 /* UserRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserRemoteDataSource.swift; sourceTree = "<group>"; };
+		YU0000000000000000000306 /* NativeAdRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdRemoteDataSource.swift; sourceTree = "<group>"; };
+		YU0000000000000000000304 /* ProfileRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000060 /* UserRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserRepository.swift; sourceTree = "<group>"; };
+		YU0000000000000000000302 /* NativeAdRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdRepository.swift; sourceTree = "<group>"; };
+		YU0000000000000000000300 /* ProfileRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000064 /* LoginViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000066 /* SplashViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000068 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -305,6 +317,8 @@
 				YU0000000000000000000057 /* FirebaseDatabase in Frameworks */,
 				YU0000000000000000000249 /* FirebaseStorage in Frameworks */,
 				YU0000000000000000000276 /* FirebaseMessaging in Frameworks */,
+				YU0000000000000000000314 /* GoogleMobileAds in Frameworks */,
+				YU0000000000000000000312 /* FirebaseFunctions in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -358,6 +372,8 @@
 			isa = PBXGroup;
 			children = (
 				YU0000000000000000000058 /* UserRemoteDataSource.swift */,
+				YU0000000000000000000306 /* NativeAdRemoteDataSource.swift */,
+				YU0000000000000000000304 /* ProfileRemoteDataSource.swift */,
 				YU0000000000000000000254 /* AuthRemoteDataSource.swift */,
 				YU0000000000000000000081 /* GroupRemoteDataSource.swift */,
 				YU0000000000000000000093 /* ArticleRemoteDataSource.swift */,
@@ -378,6 +394,8 @@
 			children = (
 				YU0000000000000000000062 /* Remote */,
 				YU0000000000000000000060 /* UserRepository.swift */,
+				YU0000000000000000000302 /* NativeAdRepository.swift */,
+				YU0000000000000000000300 /* ProfileRepository.swift */,
 				YU0000000000000000000250 /* AuthRepository.swift */,
 				YU0000000000000000000252 /* AuthLocalDataSource.swift */,
 				YU0000000000000000000083 /* GroupRepository.swift */,
@@ -455,6 +473,7 @@
 				YU0000000000000000000180 /* MessageRow.swift */,
 				YU0000000000000000000268 /* NotificationRow.swift */,
 				YU0000000000000000000283 /* MainFeedCells.swift */,
+				YU0000000000000000000308 /* NativeAdCell.swift */,
 			);
 			path = Cell;
 			sourceTree = "<group>";
@@ -575,6 +594,8 @@
 				YU0000000000000000000055 /* FirebaseDatabase */,
 				YU0000000000000000000248 /* FirebaseStorage */,
 				YU0000000000000000000275 /* FirebaseMessaging */,
+				YU0000000000000000000313 /* GoogleMobileAds */,
+				YU0000000000000000000311 /* FirebaseFunctions */,
 			);
 			productName = YuMinigroup;
 			productReference = 0AF55CCE290ECAB90045505E /* YuMinigroup.app */;
@@ -606,6 +627,7 @@
 			mainGroup = 0AF55CC5290ECAB80045505E;
 			packageReferences = (
 				YU0000000000000000000053 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				YU0000000000000000000310 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
 			);
 			productRefGroup = 0AF55CCF290ECAB90045505E /* Products */;
 			projectDirPath = "";
@@ -657,6 +679,7 @@
 				YU0000000000000000000271 /* NotificationHelper.swift in Sources */,
 				YU0000000000000000000269 /* NotificationRow.swift in Sources */,
 				YU0000000000000000000284 /* MainFeedCells.swift in Sources */,
+				YU0000000000000000000309 /* NativeAdCell.swift in Sources */,
 				YU0000000000000000000267 /* NotificationView.swift in Sources */,
 				YU0000000000000000000265 /* NotificationViewModel.swift in Sources */,
 				YU0000000000000000000263 /* NotificationRepository.swift in Sources */,
@@ -672,10 +695,14 @@
 				YU0000000000000000000049 /* ReplyItem.swift in Sources */,
 				YU0000000000000000000051 /* MemberItem.swift in Sources */,
 				YU0000000000000000000059 /* UserRemoteDataSource.swift in Sources */,
+				YU0000000000000000000307 /* NativeAdRemoteDataSource.swift in Sources */,
+				YU0000000000000000000305 /* ProfileRemoteDataSource.swift in Sources */,
 				YU0000000000000000000251 /* AuthRepository.swift in Sources */,
 				YU0000000000000000000253 /* AuthLocalDataSource.swift in Sources */,
 				YU0000000000000000000255 /* AuthRemoteDataSource.swift in Sources */,
 				YU0000000000000000000061 /* UserRepository.swift in Sources */,
+				YU0000000000000000000303 /* NativeAdRepository.swift in Sources */,
+				YU0000000000000000000301 /* ProfileRepository.swift in Sources */,
 				YU0000000000000000000065 /* LoginViewModel.swift in Sources */,
 				YU0000000000000000000067 /* SplashViewModel.swift in Sources */,
 				YU0000000000000000000069 /* ContentView.swift in Sources */,
@@ -903,7 +930,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = YuMinigroup/Info.plist;
-				INFOPLIST_KEY_NSCameraUsageDescription = "게시글 사진 촬영에 사용됩니다";
+				INFOPLIST_KEY_NSCameraUsageDescription = "게시글, 프로필, 그룹 사진 촬영에 사용됩니다";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -935,7 +962,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = YuMinigroup/Info.plist;
-				INFOPLIST_KEY_NSCameraUsageDescription = "게시글 사진 촬영에 사용됩니다";
+				INFOPLIST_KEY_NSCameraUsageDescription = "게시글, 프로필, 그룹 사진 촬영에 사용됩니다";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -986,6 +1013,14 @@
 				minimumVersion = 10.0.0;
 			};
 		};
+		YU0000000000000000000310 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -1008,6 +1043,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = YU0000000000000000000053 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseMessaging;
+		};
+		YU0000000000000000000311 /* FirebaseFunctions */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = YU0000000000000000000053 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFunctions;
+		};
+		YU0000000000000000000313 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = YU0000000000000000000310 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

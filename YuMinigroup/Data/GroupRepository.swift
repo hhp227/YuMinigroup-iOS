@@ -25,6 +25,11 @@ final class GroupRepository {
         remote.fetchRecommendedGroups(joinedCount: joinedCount, completion: completion)
     }
 
+    // 가입한 그룹이 없을 때 메인화면의 인기 모임(GroupMainView).
+    func fetchPopularGroups(completion: @escaping (Resource<[GroupItem]>) -> Void) {
+        remote.fetchPopularGroups(completion: completion)
+    }
+
     // 가입신청중(RequestView) 목록.
     func fetchJoinRequestGroups(completion: @escaping (Resource<[GroupItem]>) -> Void) {
         remote.fetchJoinRequestGroups(completion: completion)

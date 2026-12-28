@@ -201,6 +201,29 @@ final class GroupRemoteDataSource {
         })
     }
 
+    private static let popularGroupLimit = 10
+
+    // Android getPopularGroupList 대응 — 회원수가 많은 순.
+    func fetchPopularGroups(completion: @escaping (Resource<[GroupItem]>) -> Void) {
+        completion(.loading)
+        guard let uid = PreferenceManager.shared.user?.uid, let root = FirebaseRef.database() else {
+            completion(.error(GroupRemoteDataSource.groupListFailureMessage))
+            return
+        }
+        let query = root.child("Groups").queryOrdered(byChild: "memberCount").queryLimited(toLast: UInt(GroupRemoteDataSource.popularGroupLimit))
+
+        query.observeSingleEvent(of: .value, with: { snapshot in
+            // 정렬 결과는 오름차순으로 오므로 뒤집는다.
+            let groups = snapshot.children
+                .compactMap { $0 as? DataSnapshot }
+                .compactMap { GroupRemoteDataSource.groupItem(from: $0, uid: uid) }
+
+            completion(.success(Array(groups.reversed())))
+        }, withCancel: { error in
+            completion(.error(error.localizedDescription))
+        })
+    }
+
     // MARK: - 그룹 설정 (Task 7: 3차 데이터층, SettingsView/DefaultSettingView)
 
     // Android getGroup 대응 — LMS 서버가 닫혀 수정 폼을 긁어올 수 없으므로 Groups/{key}를 그대로 읽는다.

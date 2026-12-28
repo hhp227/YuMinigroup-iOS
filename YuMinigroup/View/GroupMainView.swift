@@ -4,8 +4,8 @@
 //
 //  Android fragment_group_main.xml + GroupMainFragment 대응 — AppToolbar(메인화면, 햄버거가 드로어를 연다)
 //  바로 아래 3버튼 바(Android BottomNavigationView가 실제로는 툴바 바로 밑, 그리드 위에 배치되는 것과
-//  동일한 위치 — 이름과 달리 화면 맨 아래가 아니다), 그 아래 2열 그리드. Android의 광고/인기그룹
-//  캐러셀/헤더 행(GroupGridAdapter)은 범위 밖이라 이식하지 않는다.
+//  동일한 위치 — 이름과 달리 화면 맨 아래가 아니다), 그 아래 2열 그리드. 그룹이 홀수면 마지막 칸은
+//  네이티브 광고이고, 가입한 그룹이 없으면 안내 배너 아래에 인기 모임을 보인다(GroupGridAdapter 대응).
 //
 //  그룹 셀 탭은 Task 11(GroupView)로 이어진다 — NavigationLink destination을 그룹 이름을 받던
 //  플레이스홀더 화면에서 GroupView(groupItem: group)로 교체했다. 하단 3버튼은 Task 4(2차)에서
@@ -60,6 +60,7 @@ struct GroupMainView: View {
                         ScrollView {
                             if viewModel.state.groups.isEmpty && !viewModel.state.isLoading {
                                 emptyBanner
+                                popularGroupSection
                             } else {
                                 if !viewModel.state.groups.isEmpty {
                                     sectionTitle("가입중인 그룹")
@@ -72,6 +73,10 @@ struct GroupMainView: View {
                                             GroupGridCell(group: group)
                                         }
                                         .buttonStyle(.plain)
+                                    }
+
+                                    if viewModel.state.hasAdvertisement {
+                                        NativeAdCell(nativeAd: viewModel.state.nativeAd)
                                     }
                                 }
                                 .padding(14)
@@ -179,27 +184,48 @@ struct GroupMainView: View {
                     .buttonStyle(.plain)
                 }
 
-                // 다음 카드가 살짝 보이도록 화면보다 좁은 카드를 가로로 넘긴다.
-                GeometryReader { proxy in
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 10) {
-                            ForEach(viewModel.state.recommendedGroups, id: \.key) { group in
-                                Button(action: {
-                                    selectedInfoViewModel = GroupInfoViewModel(group: group, buttonType: .request)
-                                }) {
-                                    RecommendedGroupCell(group: group, width: max(0, proxy.size.width - 80))
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                        .padding(.horizontal, 40)
-                        .padding(.vertical, 10)
+                groupPager(viewModel.state.recommendedGroups) { group, width in
+                    Button(action: {
+                        selectedInfoViewModel = GroupInfoViewModel(group: group, buttonType: .request)
+                    }) {
+                        RecommendedGroupCell(group: group, width: width)
                     }
+                    .buttonStyle(.plain)
                 }
-                .frame(height: RecommendedGroupCell.height + 20)
-                .padding(.bottom, 14)
             }
         }
+    }
+
+    // Android group_grid_view_pager.xml 대응 — 가입한 그룹이 없을 때의 인기 모임. Android처럼 보여주기만 한다.
+    @ViewBuilder
+    private var popularGroupSection: some View {
+        if !viewModel.state.popularGroups.isEmpty {
+            VStack(spacing: 0) {
+                sectionTitle("인기 모임")
+
+                groupPager(viewModel.state.popularGroups) { group, width in
+                    RecommendedGroupCell(group: group, width: width)
+                }
+            }
+            .padding(.top, 40)
+        }
+    }
+
+    // 다음 카드가 살짝 보이도록 화면보다 좁은 카드를 가로로 넘긴다.
+    private func groupPager<Card: View>(_ groups: [GroupItem], @ViewBuilder card: @escaping (GroupItem, CGFloat) -> Card) -> some View {
+        GeometryReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(groups, id: \.key) { group in
+                        card(group, max(0, proxy.size.width - 80))
+                    }
+                }
+                .padding(.horizontal, 40)
+                .padding(.vertical, 10)
+            }
+        }
+        .frame(height: RecommendedGroupCell.height + 20)
+        .padding(.bottom, 14)
     }
 
     private func groupInfoDialog(_ infoViewModel: GroupInfoViewModel) -> some View {

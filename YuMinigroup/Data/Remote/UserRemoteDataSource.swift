@@ -2,18 +2,16 @@
 //  UserRemoteDataSource.swift
 //  YuMinigroup
 //
-//  Android data.remote.UserRemoteDataSource(멤버 목록, 회원 관리)와 viewmodel.ProfileViewModel(사진 변경) 대응.
+//  Android data.remote.UserRemoteDataSource(멤버 목록, 회원 관리) 대응.
 //  LMS가 폐쇄되어 Android와 같은 Firebase 구현으로 바꿨다. 로그인은 AuthRemoteDataSource가 맡는다.
 //   - Groups/{key}/members          : {uid: true=가입, false=승인 대기}
 //   - Groups/{key}/joinTimes/{uid}  : 가입(승인 대기 중이면 신청) 시각
 //   - Users/{uid}                   : 이름, 이메일
-//   - Storage profile_images/{uid}.jpg
+//  프로필 사진은 ProfileRemoteDataSource가 맡는다.
 //
 
 import Foundation
-import FirebaseAuth
 import FirebaseDatabase
-import FirebaseStorage
 
 final class UserRemoteDataSource {
     // 멤버 목록 페이징 상태 — 마지막으로 읽은 페이지에서 가장 앞선 uid.
@@ -151,7 +149,8 @@ final class UserRemoteDataSource {
                         div: ["관리자", "가입대기", "회원"][rank(uid)],
                         regDate: joinTime.map {
                             DateUtil.format(Date(timeIntervalSince1970: $0.doubleValue / 1000), pattern: "yyyy.MM.dd HH:mm")
-                        } ?? "-"
+                        } ?? "-",
+                        isPending: rank(uid) == 1
                     )
                 }
 
@@ -167,24 +166,52 @@ final class UserRemoteDataSource {
         })
     }
 
-    // MARK: - 프로필 사진 (ProfileView)
+    func approveMember(groupKey: String?, uid: String, completion: @escaping (Resource<Bool>) -> Void) {
+        updatePendingMember(groupKey: groupKey, uid: uid, completion: completion) { groupKey in
+            [
+                "Groups/\(groupKey)/members/\(uid)": true,
+                "Groups/\(groupKey)/joinTimes/\(uid)": ServerValue.timestamp(),
+                "UserGroupList/\(uid)/\(groupKey)": true
+            ]
+        }
+    }
 
-    // 표시하는 쪽이 uid로 URL을 만들므로(EndPoint.userImage) 경로를 uid로 고정하고 덮어쓴다.
-    func updateProfileImage(imageData: Data, completion: @escaping (Resource<String>) -> Void) {
-        completion(.loading)
-        guard FirebaseRef.isConfigured, let uid = Auth.auth().currentUser?.uid else {
-            completion(.error("로그인 정보를 찾을 수 없습니다."))
+    // 신청할 때 늘어난 memberCount도 되돌린다.
+    func rejectMember(groupKey: String?, uid: String, completion: @escaping (Resource<Bool>) -> Void) {
+        updatePendingMember(groupKey: groupKey, uid: uid, completion: completion) { groupKey in
+            [
+                "Groups/\(groupKey)/members/\(uid)": NSNull(),
+                "Groups/\(groupKey)/joinTimes/\(uid)": NSNull(),
+                "Groups/\(groupKey)/memberCount": ServerValue.increment(-1),
+                "UserGroupList/\(uid)/\(groupKey)": NSNull()
+            ]
+        }
+    }
+
+    // 아직 승인 대기 중일 때만 반영한다. 그 사이 신청을 취소했거나 이미 처리했으면 그대로 둔다.
+    private func updatePendingMember(groupKey: String?,
+                                     uid: String,
+                                     completion: @escaping (Resource<Bool>) -> Void,
+                                     updates: @escaping (String) -> [String: Any]) {
+        guard let groupKey = groupKey, !groupKey.isEmpty, let root = FirebaseRef.database() else {
+            completion(.error("그룹 정보가 없습니다."))
             return
         }
-        let metadata = StorageMetadata()
-
-        metadata.contentType = "image/jpeg"
-        Storage.storage().reference(withPath: "profile_images").child("\(uid).jpg").putData(imageData, metadata: metadata) { _, error in
-            if let error = error {
-                completion(.error(error.localizedDescription))
-            } else {
-                completion(.success("수정되었습니다."))
+        completion(.loading)
+        root.child("Groups/\(groupKey)/members/\(uid)").observeSingleEvent(of: .value, with: { snapshot in
+            guard let isJoined = snapshot.value as? Bool, !isJoined else {
+                completion(.error("이미 처리되었거나 취소된 신청입니다."))
+                return
             }
-        }
+            root.updateChildValues(updates(groupKey)) { error, _ in
+                if let error = error {
+                    completion(.error(error.localizedDescription))
+                } else {
+                    completion(.success(true))
+                }
+            }
+        }, withCancel: { error in
+            completion(.error(error.localizedDescription))
+        })
     }
 }

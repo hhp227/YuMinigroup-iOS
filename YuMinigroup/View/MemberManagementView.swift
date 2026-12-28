@@ -3,8 +3,8 @@
 //  YuMinigroup
 //
 //  Android fragment/MemberManagementFragment(fragment_member.xml: 회색 배경 + CardView(고정 헤더
-//  4열 + SwipeRefreshLayout+ListView)) 대응 — 그룹 설정 "회원관리" 탭. 읽기 전용(액션 없음) — Android의
-//  가입 승인/거절은 아직 옮기지 않았다.
+//  4열 + SwipeRefreshLayout+ListView)) 대응 — 그룹 설정 "회원관리" 탭. 가입대기 중인 회원을 누르면 승인하거나
+//  거절할 수 있다.
 //
 //  헤더 4열(프로필/이메일/회원 구분/가입 일시, Android는 이메일 칸 제목이 "학부/학과")은 fragment_member.xml의 "1px 세로 구분선 +
 //  균등폭(weight=1) 컬럼" 구조를 Divider()(HStack 안에서는 세로 hairline을 그린다)로 그대로 옮긴다 —
@@ -24,6 +24,9 @@ import SwiftUI
 struct MemberManagementView: View {
     @ObservedObject var viewModel: MemberManagementViewModel
 
+    @State private var selectedMember: MemberItem?
+    @State private var showJoinRequest = false
+
     private static let columnTitles = ["프로필", "이메일", "회원 구분", "가입 일시"]
 
     var body: some View {
@@ -39,7 +42,18 @@ struct MemberManagementView: View {
                 ScrollView {
                     LazyVStack(spacing: 0) {
                         ForEach(viewModel.state.members) { member in
-                            memberRow(member)
+                            if member.isPending {
+                                Button(action: {
+                                    selectedMember = member
+                                    showJoinRequest = true
+                                }) {
+                                    memberRow(member)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                            } else {
+                                memberRow(member)
+                            }
 
                             Divider()
                         }
@@ -59,6 +73,17 @@ struct MemberManagementView: View {
             if viewModel.state.members.isEmpty && viewModel.state.isLoading {
                 ProgressView()
             }
+        }
+        .alert("가입 신청", isPresented: $showJoinRequest, presenting: selectedMember) { member in
+            Button("승인") {
+                viewModel.approve(member)
+            }
+            Button("거절", role: .destructive) {
+                viewModel.reject(member)
+            }
+            Button("취소", role: .cancel) {}
+        } message: { member in
+            Text("\(member.name)님의 가입 신청을 승인하시겠습니까?")
         }
         .toast(message: $viewModel.state.message)
     }
@@ -98,6 +123,7 @@ struct MemberManagementView: View {
 
             Text(member.div ?? "")
                 .font(.system(size: 13))
+                .foregroundColor(member.isPending ? .accentColor : .primary)
                 .frame(maxWidth: .infinity)
 
             Text(member.regDate ?? "")

@@ -8,8 +8,7 @@
 //  패턴). 드로어 헤더는 DrawerScaffold 바깥에 있어 NavigationLink push 컨텍스트가 없고, Tab4View의
 //  "프로필" 행도 이 화면과 짝을 맞추기 위해 NavigationLink 대신 같은 .fullScreenCover를 쓴다.
 //
-//  아바타 탭 → PhotoPicker(selectionLimit: 1, 앨범만 — Android 컨텍스트 메뉴의 "카메라" 옵션은 브리프가
-//  요구하지 않아 옮기지 않았다)로 고른 이미지를 즉시 미리보기로 보여주고, "적용" 버튼(고른 사진이 있을
+//  아바타 탭 → 앨범(PhotoPicker) 또는 카메라(CameraPicker)로 고른 이미지를 즉시 미리보기로 보여주고, "적용" 버튼(고른 사진이 있을
 //  때만 노출)을 눌러야 실제로 서버에 반영된다 — Android의 "고르기(onCameraActivityResult)"와
 //  "반영(옵션 메뉴 action_send → uploadImage(false))" 2단계 그대로.
 //
@@ -23,7 +22,9 @@ struct ProfileView: View {
     @StateObject private var viewModel = ProfileViewModel()
     @Environment(\.presentationMode) private var presentationMode
 
+    @State private var showPickerDialog = false
     @State private var showPhotoPicker = false
+    @State private var showCameraPicker = false
 
     var body: some View {
         NavigationView {
@@ -65,10 +66,9 @@ struct ProfileView: View {
         }
     }
 
-    // Android onProfileImageClick(컨텍스트 메뉴 "앨범"/"카메라") 대응 — 브리프가 PhotoPicker(앨범)만
-    // 요구하므로 카메라 옵션은 옮기지 않는다.
+    // Android onProfileImageClick(컨텍스트 메뉴 "앨범"/"카메라") 대응.
     private var avatarSection: some View {
-        Button(action: { showPhotoPicker = true }) {
+        Button(action: { showPickerDialog = true }) {
             ZStack(alignment: .bottomTrailing) {
                 avatarImage
                     .frame(width: 96, height: 96)
@@ -82,6 +82,23 @@ struct ProfileView: View {
             }
         }
         .buttonStyle(.plain)
+        .confirmationDialog("프로필 이미지 변경", isPresented: $showPickerDialog, titleVisibility: .visible) {
+            Button("앨범") {
+                showPhotoPicker = true
+            }
+            // 시뮬레이터처럼 카메라가 없는 기기에서 카메라 화면을 열면 앱이 종료된다.
+            if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                Button("카메라") {
+                    showCameraPicker = true
+                }
+            }
+        }
+        .fullScreenCover(isPresented: $showCameraPicker) {
+            CameraPicker { image in
+                viewModel.pickImage(image)
+            }
+            .ignoresSafeArea()
+        }
     }
 
     // 적용 전에는 고른 사진(pickedImage)을, 그 외에는 저장된 사진을 보여준다.
@@ -156,5 +173,14 @@ struct ProfileView: View {
             .disabled(viewModel.state.isLoading)
             .padding(.horizontal, 16)
         }
+
+        // Android b_sync 대응 — 학교에서 정보를 다시 받아온다.
+        Button(action: viewModel.sync) {
+            Text("동기화")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .disabled(viewModel.state.isLoading)
+        .padding(.horizontal, 16)
     }
 }

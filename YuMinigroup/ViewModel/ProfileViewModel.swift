@@ -2,8 +2,8 @@
 //  ProfileViewModel.swift
 //  YuMinigroup
 //
-//  Android activity.ProfileActivity + viewmodel.ProfileViewModel 대응 — 프로필 조회/사진 변경 상태.
-//  LMS가 폐쇄되어 학사정보 동기화(sync)는 없앴다.
+//  Android activity.ProfileActivity + viewmodel.ProfileViewModel 대응 — 프로필 조회/학교 정보
+//  동기화/사진 변경 상태.
 //
 //  프로필 사진의 URL은 uid로 고정이라 사진을 바꿔도 그대로다. 그래서 적용에 성공하면
 //  RemoteImage.replace로 드로어 헤더나 멤버 목록에 이미 떠 있는 사진까지 함께 바꾼다.
@@ -21,21 +21,44 @@ final class ProfileViewModel: ObservableObject {
 
     @Published var state: State
 
-    private let userRepository: UserRepository
+    private let profileRepository: ProfileRepository
 
-    init(userRepository: UserRepository = UserRepository()) {
-        self.userRepository = userRepository
-        self.state = State(user: PreferenceManager.shared.user)
+    init(profileRepository: ProfileRepository = ProfileRepository()) {
+        self.profileRepository = profileRepository
+        self.state = State(user: profileRepository.user)
     }
 
     // Android ProfileActivity와 같이 로그인할 때 저장한 사용자 정보를 보여준다.
     func load() {
-        state.user = PreferenceManager.shared.user
+        state.user = profileRepository.user
     }
 
     // Android 컨텍스트 메뉴("앨범")로 고른 이미지 대응 — 적용(applyPhoto) 전까지는 미리보기로만 쓰인다.
     func pickImage(_ image: UIImage) {
         state.pickedImage = image
+    }
+
+    // Android ProfileViewModel.sync 대응 — 학교에서 정보를 다시 받아온다.
+    func sync() {
+        guard !state.isLoading else {
+            return
+        }
+        profileRepository.syncSchoolProfile { [weak self] resource in
+            guard let self = self else {
+                return
+            }
+            switch resource {
+            case .loading:
+                self.state.isLoading = true
+            case .success(let user):
+                self.state.isLoading = false
+                self.state.user = user
+                self.state.message = "학교 정보를 동기화했습니다."
+            case .error(let message, _):
+                self.state.isLoading = false
+                self.state.message = message
+            }
+        }
     }
 
     // Android bitmapResize(uri, 200)과 같이 200으로 줄여 올린다.
@@ -45,24 +68,18 @@ final class ProfileViewModel: ObservableObject {
         }
         let resized = BitmapUtil.resized(image, maxSize: 200)
 
-        guard let imageData = resized.jpegData(compressionQuality: 0.8) else {
-            state.message = "이미지 처리에 실패했습니다."
-            return
-        }
-        userRepository.updateProfileImage(imageData: imageData) { [weak self] resource in
+        profileRepository.uploadProfileImage(resized) { [weak self] resource in
             guard let self = self else {
                 return
             }
             switch resource {
             case .loading:
                 self.state.isLoading = true
-            case .success(let message):
+            case .success(let uid):
                 self.state.isLoading = false
-                self.state.message = message
+                self.state.message = "수정되었습니다."
                 self.state.pickedImage = nil
-                if let uid = self.state.user?.uid {
-                    RemoteImage.replace(resized, for: EndPoint.userImage(uid: uid))
-                }
+                RemoteImage.replace(resized, for: EndPoint.userImage(uid: uid))
             case .error(let message, _):
                 self.state.isLoading = false
                 self.state.message = message
