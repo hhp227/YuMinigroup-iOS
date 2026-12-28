@@ -75,7 +75,7 @@
 		YU0000000000000000000098 /* Tab1ViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000097 /* Tab1ViewModel.swift */; };
 		YU0000000000000000000100 /* Tab1View.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000099 /* Tab1View.swift */; };
 		YU0000000000000000000102 /* ArticleListCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000101 /* ArticleListCell.swift */; };
-		YU0000000000000000000105 /* CalendarXmlParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000104 /* CalendarXmlParser.swift */; };
+		YU0000000000000000000105 /* CalendarParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000104 /* CalendarParser.swift */; };
 		YU0000000000000000000107 /* Tab2ViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000106 /* Tab2ViewModel.swift */; };
 		YU0000000000000000000109 /* Tab2View.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000108 /* Tab2View.swift */; };
 		YU0000000000000000000111 /* Tab3ViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000110 /* Tab3ViewModel.swift */; };
@@ -135,7 +135,9 @@
 		YU0000000000000000000197 /* UnivNoticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000196 /* UnivNoticeView.swift */; };
 		YU0000000000000000000199 /* SeatItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000198 /* SeatItem.swift */; };
 		YU0000000000000000000201 /* SeatRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000200 /* SeatRemoteDataSource.swift */; };
+		YU0000000000000000000291 /* ScheduleRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000290 /* ScheduleRemoteDataSource.swift */; };
 		YU0000000000000000000203 /* SeatRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000202 /* SeatRepository.swift */; };
+		YU0000000000000000000293 /* ScheduleRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000292 /* ScheduleRepository.swift */; };
 		YU0000000000000000000205 /* SeatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000204 /* SeatViewModel.swift */; };
 		YU0000000000000000000207 /* SeatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000206 /* SeatView.swift */; };
 		YU0000000000000000000209 /* TimetableRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000208 /* TimetableRemoteDataSource.swift */; };
@@ -214,7 +216,7 @@
 		YU0000000000000000000097 /* Tab1ViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tab1ViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000099 /* Tab1View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tab1View.swift; sourceTree = "<group>"; };
 		YU0000000000000000000101 /* ArticleListCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleListCell.swift; sourceTree = "<group>"; };
-		YU0000000000000000000104 /* CalendarXmlParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarXmlParser.swift; sourceTree = "<group>"; };
+		YU0000000000000000000104 /* CalendarParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarParser.swift; sourceTree = "<group>"; };
 		YU0000000000000000000106 /* Tab2ViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tab2ViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000108 /* Tab2View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tab2View.swift; sourceTree = "<group>"; };
 		YU0000000000000000000110 /* Tab3ViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tab3ViewModel.swift; sourceTree = "<group>"; };
@@ -274,7 +276,9 @@
 		YU0000000000000000000196 /* UnivNoticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnivNoticeView.swift; sourceTree = "<group>"; };
 		YU0000000000000000000198 /* SeatItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeatItem.swift; sourceTree = "<group>"; };
 		YU0000000000000000000200 /* SeatRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeatRemoteDataSource.swift; sourceTree = "<group>"; };
+		YU0000000000000000000290 /* ScheduleRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000202 /* SeatRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeatRepository.swift; sourceTree = "<group>"; };
+		YU0000000000000000000292 /* ScheduleRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000204 /* SeatViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeatViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000206 /* SeatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeatView.swift; sourceTree = "<group>"; };
 		YU0000000000000000000208 /* TimetableRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimetableRemoteDataSource.swift; sourceTree = "<group>"; };
@@ -356,6 +360,7 @@
 				YU0000000000000000000260 /* NotificationRemoteDataSource.swift */,
 				YU0000000000000000000190 /* UnivNoticeRemoteDataSource.swift */,
 				YU0000000000000000000200 /* SeatRemoteDataSource.swift */,
+				YU0000000000000000000290 /* ScheduleRemoteDataSource.swift */,
 				YU0000000000000000000208 /* TimetableRemoteDataSource.swift */,
 				YU0000000000000000000236 /* YouTubeRemoteDataSource.swift */,
 			);
@@ -376,6 +381,7 @@
 				YU0000000000000000000262 /* NotificationRepository.swift */,
 				YU0000000000000000000192 /* UnivNoticeRepository.swift */,
 				YU0000000000000000000202 /* SeatRepository.swift */,
+				YU0000000000000000000292 /* ScheduleRepository.swift */,
 				YU0000000000000000000210 /* TimetableRepository.swift */,
 				YU0000000000000000000238 /* YouTubeRepository.swift */,
 			);
@@ -532,7 +538,7 @@
 				YU0000000000000000000256 /* NetworkStatusBanner.swift */,
 				YU0000000000000000000270 /* NotificationHelper.swift */,
 				YU0000000000000000000036 /* RemoteImage.swift */,
-				YU0000000000000000000104 /* CalendarXmlParser.swift */,
+				YU0000000000000000000104 /* CalendarParser.swift */,
 				YU0000000000000000000132 /* PhotoPicker.swift */,
 				YU0000000000000000000134 /* CameraPicker.swift */,
 			);
@@ -680,7 +686,7 @@
 				YU0000000000000000000098 /* Tab1ViewModel.swift in Sources */,
 				YU0000000000000000000100 /* Tab1View.swift in Sources */,
 				YU0000000000000000000102 /* ArticleListCell.swift in Sources */,
-				YU0000000000000000000105 /* CalendarXmlParser.swift in Sources */,
+				YU0000000000000000000105 /* CalendarParser.swift in Sources */,
 				YU0000000000000000000107 /* Tab2ViewModel.swift in Sources */,
 				YU0000000000000000000109 /* Tab2View.swift in Sources */,
 				YU0000000000000000000111 /* Tab3ViewModel.swift in Sources */,
@@ -730,7 +736,9 @@
 				YU0000000000000000000197 /* UnivNoticeView.swift in Sources */,
 				YU0000000000000000000199 /* SeatItem.swift in Sources */,
 				YU0000000000000000000201 /* SeatRemoteDataSource.swift in Sources */,
+				YU0000000000000000000291 /* ScheduleRemoteDataSource.swift in Sources */,
 				YU0000000000000000000203 /* SeatRepository.swift in Sources */,
+				YU0000000000000000000293 /* ScheduleRepository.swift in Sources */,
 				YU0000000000000000000205 /* SeatViewModel.swift in Sources */,
 				YU0000000000000000000207 /* SeatView.swift in Sources */,
 				YU0000000000000000000209 /* TimetableRemoteDataSource.swift in Sources */,

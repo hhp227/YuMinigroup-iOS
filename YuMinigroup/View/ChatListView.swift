@@ -2,7 +2,7 @@
 //  ChatListView.swift
 //  YuMinigroup
 //
-//  Task 10: 채팅방 목록(신설, Android에 없는 화면 — 스펙 §4.5가 원전) — 드로어 "채팅" 메뉴로 진입한다.
+//  Task 10: 채팅방 목록(Android ChatListFragment 대응) — 드로어 "채팅 목록" 메뉴로 진입한다.
 //  GroupMainView와 동일한 뼈대(로컬 NavigationView + AppToolbar(.menu) + navigationBarHiddenCompat +
 //  StackNavigationViewStyle)를 미러한다 — MainView/DrawerScaffold 트리에는 NavigationView가 없어
 //  NavigationLink(→ ChatView push)를 쓰려면 이 화면이 직접 NavigationView 조상을 둬야 한다.
@@ -12,7 +12,7 @@
 //  바깥에 하나 더 둔다.
 //
 //  onAppear 가드(hasAppeared): ChatListViewModel.init()이 이미 즉시 fetchRooms()를 부르므로, 이 화면이
-//  새로 만들어질 때(최초 드로어 진입이든, 드로어를 다른 라우트로 옮겼다 "채팅"으로 되돌아와 이
+//  새로 만들어질 때(최초 드로어 진입이든, 드로어를 다른 라우트로 옮겼다 "채팅 목록"으로 되돌아와 이
 //  View/@StateObject가 통째로 다시 생성되는 경우든) 첫 onAppear에서 또 fetchRooms()를 부르면 같은
 //  순간에 조회가 두 번 겹쳐 발사된다(레이스 — state.isLoading 토글 순서가 꼬일 수 있다). 반면 이
 //  화면 자신은 다시 만들어지지 않고 그 안에서 push한 ChatView만 pop되어 돌아오는 "진짜 재진입"에는
@@ -35,7 +35,7 @@ struct ChatListView: View {
     var body: some View {
         NavigationView {
             VStack(spacing: 0) {
-                AppToolbar(title: "채팅", navigationIcon: .menu, onNavigationClick: onMenuClick)
+                AppToolbar(title: "채팅 목록", navigationIcon: .menu, onNavigationClick: onMenuClick)
 
                 ZStack {
                     if viewModel.isChatAvailable {
@@ -103,7 +103,7 @@ struct ChatListView: View {
 }
 
 // 목록 한 행 — 이미지 48pt(1:1 원형/그룹 라운드) + 제목(15pt bold)/미리보기(13pt secondary, 1줄) +
-// 시각(caption2, MessageRow.timeStamp 재사용).
+// 시각(caption2, 알림 목록과 같은 경과 시간).
 private struct ChatRoomRow: View {
     let room: ChatRoomItem
 
@@ -117,18 +117,16 @@ private struct ChatRoomRow: View {
                     .foregroundColorCompat(Color.primary)
                     .lineLimit(1)
 
-                if let preview = room.preview {
-                    Text(preview)
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
-                        .lineLimit(1)
-                }
+                Text(room.preview ?? "아직 메시지가 없습니다.")
+                    .font(.system(size: 13))
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
             }
 
             Spacer()
 
             if let timestamp = room.timestamp {
-                Text(MessageRow.timeStamp(timestamp))
+                Text(DateUtil.relative(Date(timeIntervalSince1970: TimeInterval(timestamp) / 1000)))
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }

@@ -24,7 +24,7 @@
 //  않으므로 Tab1ViewModel/Tab2ViewModel/Tab3ViewModel/Tab4ViewModel은 이 화면이 직접 소유하는 별도
 //  StateObject다(탭 전환/collapse 같은 범용 UI 상태만 계속 GroupViewModel 몫). Tab2ViewModel은
 //  Tab1ViewModel/Tab3ViewModel/Tab4ViewModel과 달리 groupId/groupKey가 필요 없다 — Android Tab2Fragment
-//  처럼 그룹 데이터가 아니라 YU 학사일정(EndPoint.schedule) 전역 XML을 보여주기 때문에 groupItem과
+//  처럼 그룹 데이터가 아니라 YU 학사일정(EndPoint.schedule)을 보여주기 때문에 groupItem과
 //  무관하게 인자 없이 생성한다. Tab3ViewModel은 groupKey만 필요하다. Tab4ViewModel은 groupItem 전체(isAdmin/id/key)가
 //  필요해 Tab1ViewModel처럼 GroupItem을 그대로 받는다. 네 탭 모두 SecondTabScreen 예제와 동일하게
 //  ScrollView + CollapsingHeaderSpacer + coordinateSpace로 구성해, 활성 탭만 자신의 scrollOffset을

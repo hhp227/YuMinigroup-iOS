@@ -35,7 +35,6 @@ enum EndPoint {
     static let insertReply = baseURL + "/ilos/community/share_comment_insert.acl"
     static let deleteReply = baseURL + "/ilos/community/share_comment_delete.acl"
     static let modifyReply = baseURL + "/ilos/community/share_comment_update.acl"
-    static let schedule = "https://homep.yu.ac.kr/_app/calendarxml_u.php"
     static let shuttleBus = "https://hcms.yu.ac.kr/main/life/information-on-the-school-bus.do"
     static let yuNoticeList = "https://www.yu.ac.kr/main/intro/yu-news.do?mode=list"
     static let librarySeatRooms = "https://slib.yu.ac.kr/Clicker/GetClickerReadingRooms"
@@ -48,6 +47,9 @@ enum EndPoint {
     }
     static func yuNoticeView(articleNo: String) -> String {
         "https://www.yu.ac.kr/main/intro/yu-news.do?mode=view&articleNo=\(articleNo)"
+    }
+    static func schedule(year: Int) -> String {
+        "https://www.yu.ac.kr/main/bachelor/calendar.do?mode=table&srYear=\(year)"
     }
     static func librarySeatDetail(id: String) -> String {
         "https://slib.yu.ac.kr/clicker/UserSeat/\(id)"

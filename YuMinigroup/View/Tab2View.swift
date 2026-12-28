@@ -138,8 +138,7 @@ struct Tab2View: View {
     }
 
     // viewModel.schedules는 이미 displayedMonth로 필터된 목록이므로, 그 목록만 기준으로 밑점을
-    // 계산해 그리드-리스트 표시가 항상 일치하도록 한다(다른 달로 넘어간 기간 일정은 여기 밑점도
-    // 찍지 않음 — Android의 시작월 필터와 같은 결과).
+    // 계산해 그리드-리스트 표시가 항상 일치하도록 한다(기간 일정은 걸쳐 있는 달마다 밑점을 찍는다).
     private func hasSchedule(onDay day: Int) -> Bool {
         var components = calendar.dateComponents([.year, .month], from: viewModel.displayedMonth)
 

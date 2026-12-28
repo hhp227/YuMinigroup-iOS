@@ -21,7 +21,7 @@
 //  이는 inclusive라 재생분(afterKey 자신)이 다시 올 수 있다 — 호출부(Task 8, ChatViewModel)가 key로
 //  중복 제거한다(스펙 §3.5 "전송: ... childAdded 수신분과 key로 중복 제거").
 //
-//  Task 10: fetchChatRooms(ChatListView 전용, Android에 없는 신설 화면 — 스펙 §3.6)를 추가한다.
+//  Task 10: fetchChatRooms(ChatListView 전용, Android fetchChatRoomList 대응)를 추가한다.
 //  그룹채팅방(UserGroupList equalTo(true) 병합)과 1:1을 DispatchGroup fan-in으로 병합한다 —
 //  GroupRemoteDataSource.fetchGroups의 remaining 카운터 관례를 그대로
 //  재사용한다(파일 하단 "MARK: - 채팅방 목록" 참고). Task 12(3차): 1:1은 REST shallow(?shallow=true)로
@@ -132,11 +132,28 @@ final class ChatRemoteDataSource {
                            type: "text", seen: false, timestamp: timestamp)
     }
 
+    // 1:1 채팅방에서 내 쪽 대화만 지운다. 상대방 쪽(Messages/{상대}/{나})은 건드리지 않는다.
+    func leaveChatRoom(currentUid: String, receiver: String, completion: @escaping (Result<Void, Error>) -> Void) {
+        // 빈 경로로 지우면 상위 노드가 통째로 지워진다.
+        if !currentUid.isEmpty, !receiver.isEmpty,
+           let ref = threadRef(currentUid: currentUid, receiver: receiver, isGroupChat: false) {
+            ref.removeValue { error, _ in
+                if let error = error {
+                    completion(.failure(error))
+                } else {
+                    completion(.success(()))
+                }
+            }
+        } else {
+            completion(.failure(NSError(domain: "ChatRemoteDataSource", code: -1, userInfo: [NSLocalizedDescriptionKey: "채팅 대상 정보가 없습니다."])))
+        }
+    }
+
     // MARK: - 채팅방 목록 (Task 10, ChatListView 전용 조회 — 스펙 §3.6)
 
     // 그룹채팅방(UserGroupList equalTo(true) 병합)과 1:1(Messages/{uid} 1회 조회)을 DispatchGroup으로
-    // 병렬 조회한 뒤 정렬해 돌려준다. Firebase 미구성/uid 없음이면 조회 자체를 생략하고 .success([])
-    // (Android는 이 화면이 아예 없으므로 대응 원본 없음 — 스펙 §3.6이 원전).
+    // 병렬 조회한 뒤 정렬해 돌려준다. Firebase 미구성/uid 없음이면 조회 자체를 생략하고 .success([]).
+    // 가입한 그룹의 채팅방은 아직 메시지가 없어도 목록에 넣는다.
     func fetchChatRooms(currentUid: String, completion: @escaping (Result<[ChatRoomItem], Error>) -> Void) {
         guard let root = FirebaseRef.database() else {
             completion(.success([]))
@@ -154,14 +171,28 @@ final class ChatRemoteDataSource {
 
         group.enter()
         ChatRemoteDataSource.fetchDirectChatRooms(root: root, currentUid: currentUid) { rooms in
-            directRooms = rooms
-            group.leave()
+            ChatRemoteDataSource.fillMissingNames(root: root, rooms: rooms) { rooms in
+                directRooms = rooms
+                group.leave()
+            }
         }
 
         // 두 갈래 콜백 모두 정확히 한 번씩만 group.leave()를 호출하므로(각 하위 헬퍼가 성공/취소
         // 경로 모두에서 completion을 정확히 1회 호출하도록 짜여 있다) notify는 정확히 한 번만 실행된다.
         group.notify(queue: .main) {
             completion(.success(ChatRemoteDataSource.sortRooms(groupRooms + directRooms)))
+        }
+    }
+
+    // 최근 메시지가 전부 내가 보낸 것이라 이름을 못 찾은 방(title == uid)은 Users에서 이름을 읽어 채운다.
+    private static func fillMissingNames(root: DatabaseReference, rooms: [ChatRoomItem], completion: @escaping ([ChatRoomItem]) -> Void) {
+        let uids = rooms.filter { $0.title == $0.receiver }.map { $0.receiver }
+
+        UserRemoteDataSource.fetchProfiles(uids: uids, root: root) { profiles in
+            completion(rooms.map { room in
+                ChatRoomItem(receiver: room.receiver, isGroupChat: room.isGroupChat, title: profiles[room.receiver]?.name ?? room.title,
+                             imageURL: room.imageURL, preview: room.preview, timestamp: room.timestamp)
+            })
         }
     }
 
@@ -202,28 +233,25 @@ final class ChatRemoteDataSource {
     }
 
     // 한 그룹 key에 대해 이름/이미지(Groups/{key})와 마지막 메시지(Messages/{key} limitToLast(1))를
-    // 채운 ChatRoomItem 하나를 만든다. 두 단계 모두 성공/취소 경로에서 정확히 한 번만 completion을
-    // 부른다(Groups 조회 실패 시 이름은 key로 강등, Messages 조회 실패/없음 시 preview/timestamp는 nil).
-    private static func fetchGroupRoom(root: DatabaseReference, key: String, completion: @escaping (ChatRoomItem) -> Void) {
-        root.child("Groups").child(key).observeSingleEvent(of: .value, with: { groupSnapshot in
-            let name = groupSnapshot.childSnapshot(forPath: "name").value as? String ?? key
-            let image = groupSnapshot.childSnapshot(forPath: "image").value as? String
+    // 채운 ChatRoomItem 하나를 만든다. 메시지가 없으면 preview/timestamp가 nil이고, 폐쇄된 그룹이면 방 자체를 nil로 넘긴다. 두 단계 모두 성공/취소 경로에서 정확히 한 번만 completion을
+    // 부른다(어느 쪽이든 조회에 실패한 방도 nil).
+    private static func fetchGroupRoom(root: DatabaseReference, key: String, completion: @escaping (ChatRoomItem?) -> Void) {
+        root.child("Messages").child(key).queryOrderedByKey().queryLimited(toLast: 1).observeSingleEvent(of: .value, with: { messagesSnapshot in
+            let lastMessage = messagesSnapshot.children.allObjects.last as? DataSnapshot
+            let preview = lastMessage?.childSnapshot(forPath: "message").value as? String
+            let timestamp = (lastMessage?.childSnapshot(forPath: "timestamp").value as? NSNumber)?.int64Value
 
-            root.child("Messages").child(key).queryOrderedByKey().queryLimited(toLast: 1)
-                .observeSingleEvent(of: .value, with: { messagesSnapshot in
-                    var preview: String?
-                    var timestamp: Int64?
+            root.child("Groups").child(key).observeSingleEvent(of: .value, with: { groupSnapshot in
+                let image = groupSnapshot.childSnapshot(forPath: "image").value as? String
 
-                    for case let child as DataSnapshot in messagesSnapshot.children {
-                        preview = child.childSnapshot(forPath: "message").value as? String
-                        timestamp = (child.childSnapshot(forPath: "timestamp").value as? NSNumber)?.int64Value
-                    }
-                    completion(ChatRoomItem(receiver: key, isGroupChat: true, title: name, imageURL: image, preview: preview, timestamp: timestamp))
-                }, withCancel: { _ in
-                    completion(ChatRoomItem(receiver: key, isGroupChat: true, title: name, imageURL: image, preview: nil, timestamp: nil))
+                completion((groupSnapshot.childSnapshot(forPath: "name").value as? String).map { name in
+                    ChatRoomItem(receiver: key, isGroupChat: true, title: name, imageURL: image, preview: preview, timestamp: timestamp)
                 })
+            }, withCancel: { _ in
+                completion(nil)
+            })
         }, withCancel: { _ in
-            completion(ChatRoomItem(receiver: key, isGroupChat: true, title: key, imageURL: nil, preview: nil, timestamp: nil))
+            completion(nil)
         })
     }
 
@@ -391,7 +419,7 @@ final class ChatRemoteDataSource {
         }, withCancel: { _ in completion([]) })
     }
 
-    // 정렬: timestamp 내림차순, nil(마지막 메시지 없는 그룹채팅방)은 뒤로 보내되 이름 오름차순(스펙 §3.6).
+    // 정렬: timestamp 내림차순, nil(아직 메시지가 없는 그룹채팅방)은 뒤로 보내되 이름 오름차순(스펙 §3.6).
     // 동일 timestamp를 가진 항목끼리도 이름 오름차순으로 묶어 정렬 결과가 매 호출 안정적이게 한다.
     private static func sortRooms(_ rooms: [ChatRoomItem]) -> [ChatRoomItem] {
         rooms.sorted { lhs, rhs in

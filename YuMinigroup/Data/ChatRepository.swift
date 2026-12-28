@@ -43,6 +43,10 @@ final class ChatRepository {
         remote.sendMessage(user: user, receiver: receiver, isGroupChat: isGroupChat, text: text)
     }
 
+    func leaveChatRoom(currentUid: String, receiver: String, completion: @escaping (Result<Void, Error>) -> Void) {
+        remote.leaveChatRoom(currentUid: currentUid, receiver: receiver, completion: completion)
+    }
+
     func fetchChatRooms(currentUid: String, completion: @escaping (Result<[ChatRoomItem], Error>) -> Void) {
         remote.fetchChatRooms(currentUid: currentUid, completion: completion)
     }

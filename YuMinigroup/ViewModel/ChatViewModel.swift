@@ -53,6 +53,7 @@ final class ChatViewModel: ObservableObject {
         var messages: [MessageItem] = []
         var message: String?             // 토스트
         var scrollCommand: ScrollCommand?
+        var isLeft = false               // 채팅방 나가기 완료 — 화면을 닫는다
     }
 
     @Published var state = State()
@@ -179,6 +180,18 @@ final class ChatViewModel: ObservableObject {
             NotificationHelper.shared.leaveChatRoom(receiver)
         }
         notificationRepository.removeObserver()
+    }
+
+    // 1:1 채팅방 나가기 — 화면을 벗어날 때 부르는 leaveChatRoom()과 달리 내 대화 내용을 지운다.
+    func deleteChatRoom() {
+        repository.leaveChatRoom(currentUid: PreferenceManager.shared.user?.uid ?? "", receiver: receiver ?? "") { [weak self] result in
+            switch result {
+            case .success:
+                self?.state.isLeft = true
+            case .failure:
+                self?.state.message = "채팅방을 나가지 못했습니다."
+            }
+        }
     }
 
     private func attachObserverIfNeeded() {

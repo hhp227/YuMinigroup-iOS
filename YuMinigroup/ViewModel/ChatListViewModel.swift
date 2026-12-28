@@ -2,8 +2,7 @@
 //  ChatListViewModel.swift
 //  YuMinigroup
 //
-//  Task 10: 채팅방 목록(신설, Android에 없는 화면) — ChatListView 전용 상태. Android 원본이 없어
-//  대응 파일도 없다(스펙 §4.5가 원전). ChatRoomItem은 이 화면 전용 표시 모델이라 여기 선언한다
+//  Task 10: 채팅방 목록 — ChatListView 전용 상태(Android ChatListViewModel 대응). ChatRoomItem은 이 화면 전용 표시 모델이라 여기 선언한다
 //  (GroupItem/MessageItem처럼 Dto/에 두지 않는다 — 브리프 지시).
 //
 //  init()이 즉시 fetchRooms()를 호출하고, ChatListView.onAppear도 재진입 새로고침을 위해 fetchRooms()를

@@ -76,7 +76,7 @@ final class UserRemoteDataSource {
     }
 
     // Users/{uid}를 하나씩 읽고, 모두 끝나면 한 번만 부른다. 읽지 못한 사용자는 결과에서 빠진다.
-    private static func fetchProfiles(uids: [String],
+    static func fetchProfiles(uids: [String],
                                       root: DatabaseReference,
                                       completion: @escaping ([String: (name: String, email: String?)]) -> Void) {
         guard !uids.isEmpty else {

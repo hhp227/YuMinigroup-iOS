@@ -24,6 +24,9 @@ import SwiftUI
 struct ChatView: View {
     @StateObject private var viewModel: ChatViewModel
 
+    @Environment(\.presentationMode) private var presentationMode
+
+    @State private var showsLeaveAlert = false
     @State private var isNearBottom = true
     @State private var didPerformInitialScroll = false
     @State private var visibleMessageKeys: Set<String> = []
@@ -70,9 +73,28 @@ struct ChatView: View {
                     Button("신고하기", role: .destructive) {
                         reportChat()
                     }
+                    // 그룹 채팅방은 그룹을 탈퇴하면 목록에서 빠지므로 1:1 채팅방에만 둔다
+                    if !viewModel.isGroupChat {
+                        Button("채팅방 나가기", role: .destructive) {
+                            showsLeaveAlert = true
+                        }
+                    }
                 } label: {
                     Image(systemName: "ellipsis")
                 }
+            }
+        }
+        .alert("채팅방 나가기", isPresented: $showsLeaveAlert) {
+            Button("취소", role: .cancel) {}
+            Button("나가기", role: .destructive) {
+                viewModel.deleteChatRoom()
+            }
+        } message: {
+            Text("채팅방을 나가면 내 대화 내용이 모두 삭제되고 되돌릴 수 없습니다. 상대방의 대화 내용은 그대로 남습니다.")
+        }
+        .onChange(of: viewModel.state.isLeft) { isLeft in
+            if isLeft {
+                presentationMode.wrappedValue.dismiss()
             }
         }
         .onAppear {
