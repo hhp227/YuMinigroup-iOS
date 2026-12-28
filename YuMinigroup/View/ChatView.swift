@@ -156,7 +156,8 @@ struct ChatView: View {
                                 item: message,
                                 isMine: message.from == PreferenceManager.shared.user?.uid,
                                 separated: isSeparated(at: index),
-                                showsTimestamp: showsTimestamp(at: index)
+                                showsTimestamp: showsTimestamp(at: index),
+                                unreadCount: viewModel.unreadCount(for: message)
                             )
                         }
                         .id(message.key)

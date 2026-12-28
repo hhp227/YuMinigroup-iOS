@@ -23,6 +23,7 @@ struct MessageRow: View {
     let isMine: Bool
     let separated: Bool
     let showsTimestamp: Bool
+    let unreadCount: Int
 
     private static let timeFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -39,7 +40,7 @@ struct MessageRow: View {
         HStack(alignment: .bottom, spacing: 4) {
             if isMine {
                 Spacer(minLength: 40)
-                timestampText
+                messageStatus
                 bubble(background: Color.accentColor, foreground: .white)
             } else {
                 profileImage
@@ -53,7 +54,7 @@ struct MessageRow: View {
 
                     HStack(alignment: .bottom, spacing: 4) {
                         bubble(background: .white, foreground: Color(red: 0.263, green: 0.263, blue: 0.263))
-                        timestampText
+                        messageStatus
                     }
                 }
 
@@ -82,6 +83,18 @@ struct MessageRow: View {
             .padding(9)
             .background(background)
             .cornerRadius(8)
+    }
+
+    // 시간 위에 안 읽은 사람 수를 보여준다. 모두 읽었으면 숨긴다(Android tv_unread_count 대응).
+    private var messageStatus: some View {
+        VStack(alignment: isMine ? .trailing : .leading, spacing: 0) {
+            if unreadCount > 0 {
+                Text("\(unreadCount)")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundColor(.accentColor)
+            }
+            timestampText
+        }
     }
 
     // Android tv_timestamp(timestampVisible → INVISIBLE) 대응 — 자리 유지를 위해 opacity(0)만 쓴다.

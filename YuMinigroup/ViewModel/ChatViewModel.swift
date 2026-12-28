@@ -58,6 +58,7 @@ final class ChatViewModel: ObservableObject {
 
     @Published var state = State()
     @Published var inputMessage = ""
+    @Published private var readStatus: ReadStatus?
 
     let receiver: String?
     let isGroupChat: Bool
@@ -73,6 +74,8 @@ final class ChatViewModel: ObservableObject {
     private var isInitialLoadComplete = false  // 초기 로드 완료 전 observeNewMessages 지연(위 헤더 코멘트)
     private var isInitialLoading = false
     private var isObservingRequested = false
+    private var isReading = false              // 채팅방이 화면에 보이는 동안에만 읽은 것으로 처리한다
+    private var lastReadKey: String?
 
     private let repository: ChatRepository
     private let notificationRepository = NotificationRepository()
@@ -83,10 +86,17 @@ final class ChatViewModel: ObservableObject {
         self.chatName = chatName
         self.repository = repository
         if isChatAvailable {
+            repository.observeReadStatus(currentUid: PreferenceManager.shared.user?.uid ?? "", receiver: receiver ?? "", isGroupChat: isGroupChat) { [weak self] readStatus in
+                self?.readStatus = readStatus
+            }
             fetchMessages(previousCount: 0, previousCursor: nil)
         } else {
             isInitialLoadComplete = true   // 애초에 로드할 게 없으니 지연 없이 바로 완료 처리
         }
+    }
+
+    deinit {
+        repository.removeReadStatusObserver()
     }
 
     // Android "mReceiver != null" 대응 확장 — Firebase 미구성/로그인 사용자 없음도 함께 막는다.
@@ -130,6 +140,7 @@ final class ChatViewModel: ObservableObject {
         }
         knownKeys.insert(sent.key)
         state.messages.append(sent)
+        markAsRead()
         state.scrollCommand = ScrollCommand(kind: .forceBottom, key: sent.key, token: UUID())
         inputMessage = ""
     }
@@ -168,6 +179,8 @@ final class ChatViewModel: ObservableObject {
 
     // 채팅방이 보이는 동안 이 방의 알림을 읽음으로 유지하고 푸시를 표시하지 않는다.
     private func enterChatRoom() {
+        isReading = true
+        markAsRead()
         if let receiver = receiver, let uid = PreferenceManager.shared.user?.uid {
             NotificationHelper.shared.enterChatRoom(receiver)
             notificationRepository.keepAsRead(uid: uid, key: NotificationHelper.chatKey(receiver: receiver))
@@ -176,6 +189,7 @@ final class ChatViewModel: ObservableObject {
 
     // 화면을 벗어나거나 앱이 백그라운드로 갈 때 — 다시 보이면 startObserving이 enterChatRoom을 부른다.
     func leaveChatRoom() {
+        isReading = false
         if let receiver = receiver {
             NotificationHelper.shared.leaveChatRoom(receiver)
         }
@@ -194,6 +208,19 @@ final class ChatViewModel: ObservableObject {
         }
     }
 
+    // 안 읽은 사람 수. 읽음 기록을 받지 못했으면 0
+    func unreadCount(for item: MessageItem) -> Int {
+        return readStatus?.unreadCount(key: item.key, from: item.from, timestamp: item.timestamp, currentUserUid: PreferenceManager.shared.user?.uid) ?? 0
+    }
+
+    // 마지막 메시지까지 읽었다고 기록한다. 이미 기록한 위치보다 뒤로 돌아가지 않는다
+    private func markAsRead() {
+        if isReading, let uid = PreferenceManager.shared.user?.uid, let receiver = receiver, let key = state.messages.last?.key, key > (lastReadKey ?? "") {
+            lastReadKey = key
+            repository.markAsRead(currentUid: uid, receiver: receiver, isGroupChat: isGroupChat, messageKey: key)
+        }
+    }
+
     private func attachObserverIfNeeded() {
         guard isObservingRequested, isInitialLoadComplete, observerHandle == nil,
               let receiver = receiver,
@@ -206,6 +233,7 @@ final class ChatViewModel: ObservableObject {
             }
             self.knownKeys.insert(item.key)
             self.state.messages.append(item)
+            self.markAsRead()
             self.state.scrollCommand = ScrollCommand(kind: .softBottom, key: item.key, token: UUID())
         }
     }
@@ -230,6 +258,7 @@ final class ChatViewModel: ObservableObject {
             switch result {
             case .success(let fetched):
                 self.onFetchSuccess(fetched, previousCount: previousCount, previousCursor: previousCursor)
+                self.markAsRead()
                 // Task 12(3차) — 초기 로드 성공 시에만 관찰을 시작한다. 실패 시에도 무조건 완료
                 // 처리하면 messages가 비어 있어(fetch 실패로 아무것도 안 들어옴) afterKey가 nil이
                 // 되고, ChatRemoteDataSource가 필터 없는 bare reference로 childAdded를 붙여 대화방

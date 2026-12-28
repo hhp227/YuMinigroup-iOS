@@ -34,6 +34,11 @@ import FirebaseAuth
 import FirebaseDatabase
 
 final class ChatRemoteDataSource {
+    // 채팅 목록에서 안 읽은 메시지를 세는 범위. 화면에는 99+까지만 표시한다
+    private static let unreadLimit: UInt = 100
+
+    private var readStatusObservers = [(reference: DatabaseReference, handle: DatabaseHandle)]()
+
     var isAvailable: Bool {
         FirebaseRef.isConfigured
     }
@@ -100,6 +105,74 @@ final class ChatRemoteDataSource {
             return
         }
         ref.removeObserver(withHandle: handle)
+    }
+
+    // 참여자들이 어디까지 읽었는지 실시간 수신한다. 읽지 못하면 알리지 않아 안 읽은 사람 수만 표시되지 않는다
+    func observeReadStatus(currentUid: String, receiver: String, isGroupChat: Bool, onChange: @escaping (ReadStatus) -> Void) {
+        removeReadStatusObserver()
+        if let root = FirebaseRef.database(), !currentUid.isEmpty, !receiver.isEmpty {
+            let readReference = root.child("Messages").child("reads").child(receiver)
+
+            if isGroupChat {
+                // 멤버와 읽은 위치를 모두 받은 뒤부터 알린다
+                var joinTimes: [String: Int64]?
+                var lastReadKeys: [String: String]?
+                let notify = {
+                    if let joinTimes = joinTimes, let lastReadKeys = lastReadKeys {
+                        onChange(ReadStatus(joinTimes: joinTimes, lastReadKeys: lastReadKeys))
+                    }
+                }
+
+                addReadStatusObserver(root.child("Groups").child(receiver)) { dataSnapshot in
+                    var newJoinTimes = [String: Int64]()
+
+                    for case let snapshot as DataSnapshot in dataSnapshot.childSnapshot(forPath: "members").children {
+                        // 값이 false면 아직 가입 승인을 기다리는 사람이다
+                        if snapshot.value as? Bool == true {
+                            let joinTime = dataSnapshot.childSnapshot(forPath: "joinTimes/\(snapshot.key)").value as? NSNumber
+
+                            newJoinTimes[snapshot.key] = joinTime?.int64Value ?? 0
+                        }
+                    }
+                    joinTimes = newJoinTimes
+                    notify()
+                }
+                addReadStatusObserver(readReference) { dataSnapshot in
+                    var newLastReadKeys = [String: String]()
+
+                    for case let snapshot as DataSnapshot in dataSnapshot.children {
+                        newLastReadKeys[snapshot.key] = snapshot.value as? String
+                    }
+                    lastReadKeys = newLastReadKeys
+                    notify()
+                }
+            } else {
+                addReadStatusObserver(readReference.child(currentUid)) { dataSnapshot in
+                    let lastReadKeys = (dataSnapshot.value as? String).map { [receiver: $0] } ?? [:]
+
+                    onChange(ReadStatus(joinTimes: [receiver: 0], lastReadKeys: lastReadKeys))
+                }
+            }
+        }
+    }
+
+    private func addReadStatusObserver(_ reference: DatabaseReference, onValue: @escaping (DataSnapshot) -> Void) {
+        readStatusObservers.append((reference, reference.observe(.value, with: onValue)))
+    }
+
+    func removeReadStatusObserver() {
+        readStatusObservers.forEach { $0.reference.removeObserver(withHandle: $0.handle) }
+        readStatusObservers.removeAll()
+    }
+
+    // messageKey까지 읽었다고 기록한다. reads는 채팅방이 아니라 읽음 기록을 모아 둔 칸이다.
+    // 그 아래는 메시지와 같은 방식으로 그룹은 {그룹 key}/{읽은 사람}, 1:1은 {읽은 사람}/{상대}다
+    func markAsRead(currentUid: String, receiver: String, isGroupChat: Bool, messageKey: String) {
+        if let root = FirebaseRef.database(), !currentUid.isEmpty, !receiver.isEmpty {
+            let reference = root.child("Messages").child("reads")
+
+            (isGroupChat ? reference.child(receiver).child(currentUid) : reference.child(currentUid).child(receiver)).setValue(messageKey)
+        }
     }
 
     // push 선발급 key로 만든 로컬 MessageItem 반환(미구성/uid 없음 → nil). 1:1은 양쪽 경로 원자 미러 기록.
@@ -170,10 +243,12 @@ final class ChatRemoteDataSource {
         }
 
         group.enter()
-        ChatRemoteDataSource.fetchDirectChatRooms(root: root, currentUid: currentUid) { rooms in
-            ChatRemoteDataSource.fillMissingNames(root: root, rooms: rooms) { rooms in
-                directRooms = rooms
-                group.leave()
+        ChatRemoteDataSource.fetchLastReadKeys(root: root, currentUid: currentUid) { lastReadKeys in
+            ChatRemoteDataSource.fetchDirectChatRooms(root: root, currentUid: currentUid, lastReadKeys: lastReadKeys) { rooms in
+                ChatRemoteDataSource.fillMissingNames(root: root, rooms: rooms) { rooms in
+                    directRooms = rooms
+                    group.leave()
+                }
             }
         }
 
@@ -184,6 +259,28 @@ final class ChatRemoteDataSource {
         }
     }
 
+    // 1:1 상대별로 내가 마지막으로 읽은 메시지 key. 읽지 못하면 nil을 넘기고, 이때는 안 읽은 메시지 수를 표시하지 않는다.
+    private static func fetchLastReadKeys(root: DatabaseReference, currentUid: String, completion: @escaping ([String: String]?) -> Void) {
+        root.child("Messages").child("reads").child(currentUid).observeSingleEvent(of: .value, with: { snapshot in
+            var lastReadKeys: [String: String] = [:]
+
+            for case let child as DataSnapshot in snapshot.children {
+                lastReadKeys[child.key] = child.value as? String
+            }
+            completion(lastReadKeys)
+        }, withCancel: { _ in completion(nil) })
+    }
+
+    private static func countUnread(_ messages: [DataSnapshot], currentUid: String, lastReadKeys: [String: String]?, room: String, joinTime: Int64 = 0) -> Int {
+        if let lastReadKeys = lastReadKeys {
+            return messages.compactMap(decode).filter {
+                ReadStatus.isUnread(key: $0.key, from: $0.from, timestamp: $0.timestamp, uid: currentUid, joinTime: joinTime, lastReadKey: lastReadKeys[room])
+            }.count
+        } else {
+            return 0
+        }
+    }
+
     // 최근 메시지가 전부 내가 보낸 것이라 이름을 못 찾은 방(title == uid)은 Users에서 이름을 읽어 채운다.
     private static func fillMissingNames(root: DatabaseReference, rooms: [ChatRoomItem], completion: @escaping ([ChatRoomItem]) -> Void) {
         let uids = rooms.filter { $0.title == $0.receiver }.map { $0.receiver }
@@ -191,13 +288,13 @@ final class ChatRemoteDataSource {
         UserRemoteDataSource.fetchProfiles(uids: uids, root: root) { profiles in
             completion(rooms.map { room in
                 ChatRoomItem(receiver: room.receiver, isGroupChat: room.isGroupChat, title: profiles[room.receiver]?.name ?? room.title,
-                             imageURL: room.imageURL, preview: room.preview, timestamp: room.timestamp)
+                             imageURL: room.imageURL, preview: room.preview, timestamp: room.timestamp, unreadCount: room.unreadCount)
             })
         }
     }
 
     // UserGroupList/{uid}에서 value==true인 key들 → 각 key마다 Groups/{key}(이름·이미지)와
-    // Messages/{key}의 마지막 메시지(limitToLast(1))를 순차 조회해 합친다. 순서는 입력 keys 순서를
+    // Messages/{key}의 최근 메시지(limitToLast(unreadLimit))를 순차 조회해 합친다. 순서는 입력 keys 순서를
     // 유지한다(fan-in 완료 순서가 아니라 dictionary에 key로 적재 후 keys 순회로 복원 — 정렬은
     // sortRooms가 최종적으로 다시 하므로 이 순서 자체는 결과에 영향 없다).
     private static func fetchGroupChatRooms(root: DatabaseReference,
@@ -224,7 +321,7 @@ final class ChatRemoteDataSource {
                 }
 
                 for key in keys {
-                    ChatRemoteDataSource.fetchGroupRoom(root: root, key: key) { room in
+                    ChatRemoteDataSource.fetchGroupRoom(root: root, currentUid: currentUid, key: key) { room in
                         rooms[key] = room
                         finish()
                     }
@@ -232,21 +329,34 @@ final class ChatRemoteDataSource {
             }, withCancel: { _ in completion([]) })
     }
 
-    // 한 그룹 key에 대해 이름/이미지(Groups/{key})와 마지막 메시지(Messages/{key} limitToLast(1))를
-    // 채운 ChatRoomItem 하나를 만든다. 메시지가 없으면 preview/timestamp가 nil이고, 폐쇄된 그룹이면 방 자체를 nil로 넘긴다. 두 단계 모두 성공/취소 경로에서 정확히 한 번만 completion을
-    // 부른다(어느 쪽이든 조회에 실패한 방도 nil).
-    private static func fetchGroupRoom(root: DatabaseReference, key: String, completion: @escaping (ChatRoomItem?) -> Void) {
-        root.child("Messages").child(key).queryOrderedByKey().queryLimited(toLast: 1).observeSingleEvent(of: .value, with: { messagesSnapshot in
-            let lastMessage = messagesSnapshot.children.allObjects.last as? DataSnapshot
+    // 한 그룹 key에 대해 이름/이미지(Groups/{key})와 최근 메시지(Messages/{key} limitToLast(unreadLimit))를
+    // 채운 ChatRoomItem 하나를 만든다. 메시지가 없으면 preview/timestamp가 nil이고, 폐쇄된 그룹이면 방 자체를 nil로 넘긴다. 모든 단계가 성공/취소 경로에서 정확히 한 번만 completion을
+    // 부른다(그룹이나 메시지 조회에 실패한 방도 nil, 읽음 기록만 실패하면 안 읽은 수 0).
+    private static func fetchGroupRoom(root: DatabaseReference, currentUid: String, key: String, completion: @escaping (ChatRoomItem?) -> Void) {
+        root.child("Messages").child(key).queryOrderedByKey().queryLimited(toLast: unreadLimit).observeSingleEvent(of: .value, with: { messagesSnapshot in
+            let messages = messagesSnapshot.children.compactMap { $0 as? DataSnapshot }
+            let lastMessage = messages.last
             let preview = lastMessage?.childSnapshot(forPath: "message").value as? String
             let timestamp = (lastMessage?.childSnapshot(forPath: "timestamp").value as? NSNumber)?.int64Value
 
             root.child("Groups").child(key).observeSingleEvent(of: .value, with: { groupSnapshot in
                 let image = groupSnapshot.childSnapshot(forPath: "image").value as? String
 
-                completion((groupSnapshot.childSnapshot(forPath: "name").value as? String).map { name in
-                    ChatRoomItem(receiver: key, isGroupChat: true, title: name, imageURL: image, preview: preview, timestamp: timestamp)
-                })
+                if let name = groupSnapshot.childSnapshot(forPath: "name").value as? String {
+                    let joinTime = (groupSnapshot.childSnapshot(forPath: "joinTimes/\(currentUid)").value as? NSNumber)?.int64Value ?? 0
+                    var room = ChatRoomItem(receiver: key, isGroupChat: true, title: name, imageURL: image, preview: preview, timestamp: timestamp)
+
+                    root.child("Messages").child("reads").child(key).child(currentUid).observeSingleEvent(of: .value, with: { readSnapshot in
+                        let lastReadKeys = (readSnapshot.value as? String).map { [key: $0] } ?? [:]
+
+                        room.unreadCount = countUnread(messages, currentUid: currentUid, lastReadKeys: lastReadKeys, room: key, joinTime: joinTime)
+                        completion(room)
+                    }, withCancel: { _ in
+                        completion(room)
+                    })
+                } else {
+                    completion(nil)
+                }
             }, withCancel: { _ in
                 completion(nil)
             })
@@ -258,8 +368,8 @@ final class ChatRemoteDataSource {
     // Task 12(3차) — ① REST shallow(?shallow=true)로 Messages/{uid}의 자식 key(=상대 uid)만 얕게
     // 열거한다(Firebase iOS SDK에 얕은 조회 API가 없어 URLSession 직접 호출). 기존처럼 전체 스레드를
     // 한 번에 내려받지 않으므로 대화 상대가 많고 스레드가 길수록 절감 폭이 크다(스펙 §3.6 개선).
-    // ② 얕은 열거로 얻은 상대 uid마다 Messages/{uid}/{상대}를 queryLimited(toLast: 10)으로 개별
-    // 조회해 마지막 메시지 preview/timestamp와, 역순 최대 10건 중 from != uid인 첫 메시지의 name을
+    // ② 얕은 열거로 얻은 상대 uid마다 Messages/{uid}/{상대}를 queryLimited(toLast: unreadLimit)으로 개별
+    // 조회해 마지막 메시지 preview/timestamp와, 역순으로 from != uid인 첫 메시지의 name을
     // 뽑는다(fallbackFullRead와 동일 로직 범위, fan-in은 fetchGroupChatRooms와 동일한 remaining
     // 카운터 관례). REST 열기 자체가 실패(규칙 거부·비2xx·네트워크 오류·비JSON 등)하면 기능 무손실로
     // fallbackFullRead(아래, 구 fetchDirectChatRooms 본문)로 강등한다.
@@ -268,6 +378,7 @@ final class ChatRemoteDataSource {
     // 시도하고, 아래 performShallowFetch의 상태코드/`error` 필드 검사로 거부되면 fallbackFullRead로 강등한다.
     private static func fetchDirectChatRooms(root: DatabaseReference,
                                               currentUid: String,
+                                              lastReadKeys: [String: String]?,
                                               completion: @escaping ([ChatRoomItem]) -> Void) {
         // DatabaseReference.url(Firebase iOS SDK) — root(루트 DatabaseReference)가 가리키는 위치의
         // 데이터베이스 URL 문자열. root는 항상 루트 ref로 호출되므로 이 값이 곧 DB 루트 URL이다.
@@ -279,14 +390,14 @@ final class ChatRemoteDataSource {
             user.getIDToken { token, error in
                 guard let token = token, error == nil else {
                     // 토큰 조회 자체가 실패 — REST를 시도하지 않고 바로 폴백(기능 무손실).
-                    fallbackFullRead(root: root, currentUid: currentUid, completion: completion)
+                    fallbackFullRead(root: root, currentUid: currentUid, lastReadKeys: lastReadKeys, completion: completion)
                     return
                 }
-                ChatRemoteDataSource.performShallowFetch(databaseURL: databaseURL, root: root, currentUid: currentUid,
+                ChatRemoteDataSource.performShallowFetch(databaseURL: databaseURL, root: root, currentUid: currentUid, lastReadKeys: lastReadKeys,
                                                           authToken: token, completion: completion)
             }
         } else {
-            ChatRemoteDataSource.performShallowFetch(databaseURL: databaseURL, root: root, currentUid: currentUid, authToken: nil, completion: completion)
+            ChatRemoteDataSource.performShallowFetch(databaseURL: databaseURL, root: root, currentUid: currentUid, lastReadKeys: lastReadKeys, authToken: nil, completion: completion)
         }
     }
 
@@ -295,6 +406,7 @@ final class ChatRemoteDataSource {
     private static func performShallowFetch(databaseURL: String,
                                              root: DatabaseReference,
                                              currentUid: String,
+                                             lastReadKeys: [String: String]?,
                                              authToken: String?,
                                              completion: @escaping ([ChatRoomItem]) -> Void) {
         var urlString = "\(databaseURL)/Messages/\(currentUid).json?shallow=true"
@@ -303,7 +415,7 @@ final class ChatRemoteDataSource {
             urlString += "&auth=\(authToken)"
         }
         guard let url = URL(string: urlString) else {
-            fallbackFullRead(root: root, currentUid: currentUid, completion: completion)
+            fallbackFullRead(root: root, currentUid: currentUid, lastReadKeys: lastReadKeys, completion: completion)
             return
         }
         URLSession.shared.dataTask(with: url) { data, response, error in
@@ -319,7 +431,7 @@ final class ChatRemoteDataSource {
                       let data = data,
                       let keys = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
                       keys["error"] == nil else {
-                    fallbackFullRead(root: root, currentUid: currentUid, completion: completion)   // 규칙 거부·비2xx·비JSON 등 — 현행 전체 조회로 강등(기능 무손실)
+                    fallbackFullRead(root: root, currentUid: currentUid, lastReadKeys: lastReadKeys, completion: completion)   // 규칙 거부·비2xx·비JSON 등 — 현행 전체 조회로 강등(기능 무손실)
                     return
                 }
                 guard !keys.isEmpty else {
@@ -338,7 +450,7 @@ final class ChatRemoteDataSource {
 
                 for otherUid in otherUids {
                     root.child("Messages").child(currentUid).child(otherUid)
-                        .queryOrderedByKey().queryLimited(toLast: 10)
+                        .queryOrderedByKey().queryLimited(toLast: ChatRemoteDataSource.unreadLimit)
                         .observeSingleEvent(of: .value, with: { snapshot in
                             var messages: [DataSnapshot] = []
 
@@ -352,10 +464,8 @@ final class ChatRemoteDataSource {
                             let preview = lastMessage.childSnapshot(forPath: "message").value as? String
                             let timestamp = (lastMessage.childSnapshot(forPath: "timestamp").value as? NSNumber)?.int64Value
 
-                            // 조회 범위 자체가 이미 최근 10건(queryLimited(toLast: 10))이므로 그 안을
-                            // 역순 탐색해 from != currentUid(상대가 보낸)인 첫 메시지의 name을 상대
-                            // 이름으로 삼는다 — 없으면(10건 전부 내가 보낸 메시지) uid로 강등(기존 로직
-                            // 그대로 10건 범위).
+                            // 조회한 범위 안을 역순 탐색해 from != currentUid(상대가 보낸)인 첫 메시지의 name을 상대
+                            // 이름으로 삼는다 — 없으면(전부 내가 보낸 메시지) uid로 강등.
                             var title = otherUid
 
                             for index in stride(from: messages.count - 1, through: 0, by: -1) {
@@ -366,7 +476,8 @@ final class ChatRemoteDataSource {
                                 break
                             }
                             rooms[otherUid] = ChatRoomItem(receiver: otherUid, isGroupChat: false, title: title,
-                                                            imageURL: EndPoint.userImage(uid: otherUid), preview: preview, timestamp: timestamp)
+                                                            imageURL: EndPoint.userImage(uid: otherUid), preview: preview, timestamp: timestamp,
+                                                            unreadCount: ChatRemoteDataSource.countUnread(messages, currentUid: currentUid, lastReadKeys: lastReadKeys, room: otherUid))
                             finish()
                         }, withCancel: { _ in
                             finish()
@@ -383,6 +494,7 @@ final class ChatRemoteDataSource {
     // 폴백으로 쓰인다(위 fetchDirectChatRooms 참고) — 결과는 항상 완전하다.
     private static func fallbackFullRead(root: DatabaseReference,
                                           currentUid: String,
+                                          lastReadKeys: [String: String]?,
                                           completion: @escaping ([ChatRoomItem]) -> Void) {
         root.child("Messages").child(currentUid).observeSingleEvent(of: .value, with: { snapshot in
             var rooms: [ChatRoomItem] = []
@@ -413,7 +525,8 @@ final class ChatRemoteDataSource {
                     break
                 }
                 rooms.append(ChatRoomItem(receiver: otherUid, isGroupChat: false, title: title,
-                                           imageURL: EndPoint.userImage(uid: otherUid), preview: preview, timestamp: timestamp))
+                                           imageURL: EndPoint.userImage(uid: otherUid), preview: preview, timestamp: timestamp,
+                                           unreadCount: ChatRemoteDataSource.countUnread(messages, currentUid: currentUid, lastReadKeys: lastReadKeys, room: otherUid)))
             }
             completion(rooms)
         }, withCancel: { _ in completion([]) })

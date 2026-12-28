@@ -120,6 +120,7 @@
 		YU0000000000000000000167 /* CreateGroupViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000166 /* CreateGroupViewModel.swift */; };
 		YU0000000000000000000169 /* CreateGroupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000168 /* CreateGroupView.swift */; };
 		YU0000000000000000000171 /* MessageItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000170 /* MessageItem.swift */; };
+		YU0000000000000000000299 /* ReadStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000298 /* ReadStatus.swift */; };
 		YU0000000000000000000173 /* ChatRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000172 /* ChatRemoteDataSource.swift */; };
 		YU0000000000000000000175 /* ChatRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000174 /* ChatRepository.swift */; };
 		YU0000000000000000000177 /* ChatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000176 /* ChatViewModel.swift */; };
@@ -263,6 +264,7 @@
 		YU0000000000000000000166 /* CreateGroupViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateGroupViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000168 /* CreateGroupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateGroupView.swift; sourceTree = "<group>"; };
 		YU0000000000000000000170 /* MessageItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageItem.swift; sourceTree = "<group>"; };
+		YU0000000000000000000298 /* ReadStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadStatus.swift; sourceTree = "<group>"; };
 		YU0000000000000000000172 /* ChatRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000174 /* ChatRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000176 /* ChatViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatViewModel.swift; sourceTree = "<group>"; };
@@ -518,6 +520,7 @@
 				YU0000000000000000000277 /* RecentArticleItem.swift */,
 				YU0000000000000000000050 /* MemberItem.swift */,
 				YU0000000000000000000170 /* MessageItem.swift */,
+				YU0000000000000000000298 /* ReadStatus.swift */,
 				YU0000000000000000000188 /* BbsItem.swift */,
 				YU0000000000000000000198 /* SeatItem.swift */,
 				YU0000000000000000000216 /* TimetableItem.swift */,
@@ -727,6 +730,7 @@
 				YU0000000000000000000167 /* CreateGroupViewModel.swift in Sources */,
 				YU0000000000000000000169 /* CreateGroupView.swift in Sources */,
 				YU0000000000000000000171 /* MessageItem.swift in Sources */,
+				YU0000000000000000000299 /* ReadStatus.swift in Sources */,
 				YU0000000000000000000173 /* ChatRemoteDataSource.swift in Sources */,
 				YU0000000000000000000175 /* ChatRepository.swift in Sources */,
 				YU0000000000000000000177 /* ChatViewModel.swift in Sources */,

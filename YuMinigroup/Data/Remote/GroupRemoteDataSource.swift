@@ -567,6 +567,7 @@ final class GroupRemoteDataSource {
                     if case .success = resource {
                         imageURLs.forEach { StorageCleaner.delete($0) }
                         root.child("Schedules").child(key).removeValue()
+                        root.child("Messages").child("reads").child(key).removeValue()
                     }
                     completion(resource)
                 }

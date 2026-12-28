@@ -23,6 +23,7 @@ struct ChatRoomItem: Identifiable, Hashable {
     let imageURL: String?       // 그룹 이미지 or EndPoint.userImage(uid:)
     let preview: String?        // 마지막 메시지
     let timestamp: Int64?       // 마지막 메시지 시각(millis)
+    var unreadCount = 0         // 내가 아직 읽지 않은 메시지 수
 }
 
 final class ChatListViewModel: ObservableObject {

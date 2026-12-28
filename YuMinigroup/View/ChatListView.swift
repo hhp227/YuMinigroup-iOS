@@ -103,7 +103,7 @@ struct ChatListView: View {
 }
 
 // 목록 한 행 — 이미지 48pt(1:1 원형/그룹 라운드) + 제목(15pt bold)/미리보기(13pt secondary, 1줄) +
-// 시각(caption2, 알림 목록과 같은 경과 시간).
+// 시각(caption2, 알림 목록과 같은 경과 시간) + 안 읽은 메시지 수(99+까지).
 private struct ChatRoomRow: View {
     let room: ChatRoomItem
 
@@ -125,10 +125,20 @@ private struct ChatRoomRow: View {
 
             Spacer()
 
-            if let timestamp = room.timestamp {
-                Text(DateUtil.relative(Date(timeIntervalSince1970: TimeInterval(timestamp) / 1000)))
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
+            VStack(alignment: .trailing, spacing: 4) {
+                if let timestamp = room.timestamp {
+                    Text(DateUtil.relative(Date(timeIntervalSince1970: TimeInterval(timestamp) / 1000)))
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                }
+                if room.unreadCount > 0 {
+                    Text(room.unreadCount > 99 ? "99+" : "\(room.unreadCount)")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 6)
+                        .frame(minWidth: 20, minHeight: 20)
+                        .background(Capsule().fill(Color.accentColor))
+                }
             }
         }
         .padding(.horizontal, 16)
