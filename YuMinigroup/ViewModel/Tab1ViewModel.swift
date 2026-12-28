@@ -6,16 +6,8 @@
 //  자신의 StateObject로 이 VM을 소유하고 Tab1View에 주입한다(GroupViewModel은 브리프 지시대로
 //  건드리지 않는다 — 탭 전환/collapse 같은 범용 UI 상태만 계속 GroupViewModel 몫이다).
 //
-//  offset은 Android Tab1ViewModel의 SavedStateHandle OFFSET(startL=1부터 시작, LIMIT=10씩 증가) 그대로
-//  로컬 프로퍼티로 옮겼다(SavedStateHandle 자체는 프로세스 종료 후 복원용이라 이번 마이그레이션 범위 밖).
-//  ArticleRemoteDataSource.fetchArticles(offset:)가 offset<=1일 때 내부적으로 minId/stopRequestMore를
-//  리셋하므로, refresh()는 Android의 명시적 setMinId(0) 호출 없이 offset을 1로 되돌리는 것만으로 충분하다.
-//
-//  endReached는 Android의 "articleItemList.isEmpty()"와 "articleRepository.isStopRequestMore()" 두
-//  신호를 합친 것이다 — 둘 중 하나만 봐서는 안 되는 이유: 마지막 페이지가 정확히 10개로 끝나면 그
-//  응답 자체는 비어있지 않지만 다음 페이지 요청은 빈 배열을 돌려주므로 isEmpty만으로는 한 번의 헛된
-//  추가 요청이 남는다(Android도 이 한계를 그대로 갖고 있다 — 실질적 체감 차이는 없지만, stopRequestMore도
-//  함께 보면 중복 감지가 걸린 마지막 응답에서 한 템포 더 빨리 멈출 수 있어 함께 반영했다).
+//  페이지 위치(마지막으로 읽은 글의 key)와 끝 도달 여부(stopRequestMore)는 ArticleRemoteDataSource가
+//  관리하고, 이 VM은 refresh()에서 resetPaging()으로 처음부터 다시 읽게만 한다.
 //
 
 import Foundation
@@ -37,16 +29,14 @@ final class Tab1ViewModel: ObservableObject {
     let groupId: String
     let groupKey: String?
 
-    private static let initialOffset = 1
     private static let pageSize = 10
 
     private let articleRepository: ArticleRepository
-    private var offset = Tab1ViewModel.initialOffset
 
     init(groupId: String, groupKey: String?, articleRepository: ArticleRepository? = nil) {
         self.groupId = groupId
         self.groupKey = groupKey
-        self.articleRepository = articleRepository ?? ArticleRepository(groupId: groupId, groupKey: groupKey)
+        self.articleRepository = articleRepository ?? ArticleRepository(groupKey: groupKey)
         fetchNextPage()
     }
 
@@ -59,12 +49,12 @@ final class Tab1ViewModel: ObservableObject {
         fetchNextPage()
     }
 
-    // Android Tab1ViewModel.refresh() 대응 — 목록/오프셋/종료 상태를 초기화하고 첫 페이지를 다시 요청한다.
+    // Android Tab1ViewModel.refresh() 대응 — 목록/페이지 위치/종료 상태를 초기화하고 첫 페이지를 다시 요청한다.
     func refresh() {
         state.isRefreshing = true
         state.articles = []
         state.endReached = false
-        offset = Tab1ViewModel.initialOffset
+        articleRepository.resetPaging()
         fetchNextPage()
     }
 
@@ -94,7 +84,7 @@ final class Tab1ViewModel: ObservableObject {
 
     private func fetchNextPage() {
         state.isLoading = true
-        articleRepository.fetchArticles(offset: offset) { [weak self] resource in
+        articleRepository.fetchArticles(limit: Tab1ViewModel.pageSize) { [weak self] resource in
             guard let self = self else {
                 return
             }
@@ -104,8 +94,10 @@ final class Tab1ViewModel: ObservableObject {
             case .success(let articles):
                 self.state.isLoading = false
                 self.state.isRefreshing = false
-                self.state.articles.append(contentsOf: articles)
-                self.offset += Tab1ViewModel.pageSize
+                // 첫 페이지를 읽는 사이 방금 쓴 글이 upsert로 먼저 들어왔을 수 있으므로 겹치는 글은 뺀다.
+                let loadedIds = Set(self.state.articles.map { $0.id })
+
+                self.state.articles.append(contentsOf: articles.filter { !loadedIds.contains($0.id) })
                 self.state.endReached = articles.isEmpty || self.articleRepository.stopRequestMore
             case .error(let message, let articles):
                 self.state.isLoading = false

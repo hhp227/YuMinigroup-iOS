@@ -20,6 +20,11 @@ final class GroupRepository {
         remote.fetchNotJoinedGroups(limit: limit, completion: completion)
     }
 
+    // 메인화면의 추천 모임(GroupMainView).
+    func fetchRecommendedGroups(joinedCount: Int, completion: @escaping (Resource<[GroupItem]>) -> Void) {
+        remote.fetchRecommendedGroups(joinedCount: joinedCount, completion: completion)
+    }
+
     // 가입신청중(RequestView) 목록.
     func fetchJoinRequestGroups(completion: @escaping (Resource<[GroupItem]>) -> Void) {
         remote.fetchJoinRequestGroups(completion: completion)
@@ -33,10 +38,6 @@ final class GroupRepository {
     // 새로고침 시 그룹찾기 페이징을 처음으로 되돌린다.
     func resetGroupPaging() {
         remote.resetGroupPaging()
-    }
-
-    func fetchMembers(groupId: String, offset: Int, completion: @escaping (Resource<[MemberItem]>) -> Void) {
-        remote.fetchMembers(groupId: groupId, offset: offset, completion: completion)
     }
 
     // 가입신청(GroupInfoDialogView, TYPE_REQUEST).

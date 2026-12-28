@@ -16,6 +16,13 @@ struct RemoteImage: View {
     @State private var uiImage: UIImage?
 
     private static let cache = NSCache<NSString, UIImage>()
+    private static let didReplaceImage = Notification.Name("RemoteImage.didReplaceImage")
+
+    // 주소는 그대로인데 내용만 바뀐 이미지(프로필 사진)를 캐시와 이미 떠 있는 화면에 바로 반영한다.
+    static func replace(_ image: UIImage, for urlString: String) {
+        cache.setObject(image, forKey: urlString as NSString)
+        NotificationCenter.default.post(name: didReplaceImage, object: nil, userInfo: ["url": urlString, "image": image])
+    }
 
     // placeholder는 로딩중·로딩 실패 시 보인다. 프로필 사진은 호출부에서 사람 아이콘을 따로 넘긴다.
     init(urlString: String?, placeholder: Image = Image("image_placeholder")) {
@@ -39,6 +46,11 @@ struct RemoteImage: View {
             // 불리지 않으므로, 값이 바뀔 때 캐시된 이미지를 비우고 새로 로드한다(리뷰 IMPORTANT 5).
             uiImage = nil
             load()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: RemoteImage.didReplaceImage)) { notification in
+            if let url = notification.userInfo?["url"] as? String, url == urlString {
+                uiImage = notification.userInfo?["image"] as? UIImage
+            }
         }
     }
 

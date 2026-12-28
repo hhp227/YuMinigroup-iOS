@@ -2,7 +2,7 @@
 //  ProfileView.swift
 //  YuMinigroup
 //
-//  Android activity_profile.xml + ProfileActivity 대응 — LMS 프로필 화면. 드로어 헤더(MainView, Task 9)
+//  Android activity_profile.xml + ProfileActivity 대응 — 프로필 화면. 드로어 헤더(MainView, Task 9)
 //  탭과 Tab4View "프로필" 행(Task 15) 두 진입점이 모두 이 화면을 .fullScreenCover로 띄운다(자체
 //  NavigationView + 좌상단 닫기(X) 버튼을 갖는 자기완결형 모달 — CreateArticleView/PictureView와 같은
 //  패턴). 드로어 헤더는 DrawerScaffold 바깥에 있어 NavigationLink push 컨텍스트가 없고, Tab4View의
@@ -84,18 +84,11 @@ struct ProfileView: View {
         .buttonStyle(.plain)
     }
 
-    // pickedImage(적용 대기 미리보기)가 있으면 그것을, 없으면 appliedImage(이 화면에서 방금 적용에
-    // 성공한 사진 — RemoteImage의 uid 고정 URL 캐시가 최신화되지 않아도 서버 재조회 없이 곧바로 보여줄
-    // 수 있다, ProfileViewModel.applyPhoto() 코멘트 참고)를, 둘 다 없으면 서버 아바타
-    // (EndPoint.userImage(uid:))를 보여준다.
+    // 적용 전에는 고른 사진(pickedImage)을, 그 외에는 저장된 사진을 보여준다.
     @ViewBuilder
     private var avatarImage: some View {
         if let pickedImage = viewModel.state.pickedImage {
             Image(uiImage: pickedImage)
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-        } else if let appliedImage = viewModel.state.appliedImage {
-            Image(uiImage: appliedImage)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
         } else {
@@ -152,24 +145,16 @@ struct ProfileView: View {
         return value
     }
 
+    @ViewBuilder
     private var actionButtons: some View {
-        VStack(spacing: 10) {
-            if viewModel.state.pickedImage != nil {
-                Button(action: viewModel.applyPhoto) {
-                    Text("적용")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(viewModel.state.isLoading)
-            }
-
-            Button(action: viewModel.sync) {
-                Text("LMS 동기화")
+        if viewModel.state.pickedImage != nil {
+            Button(action: viewModel.applyPhoto) {
+                Text("적용")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedProminent)
             .disabled(viewModel.state.isLoading)
+            .padding(.horizontal, 16)
         }
-        .padding(.horizontal, 16)
     }
 }

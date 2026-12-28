@@ -11,16 +11,25 @@ import Foundation
 final class UserRepository {
     private let remote = UserRemoteDataSource()
 
-    func syncProfile(completion: @escaping (Resource<String>) -> Void) {
-        remote.syncProfile(completion: completion)
+    // 맴버 탭(Tab3View) 페이징이 끝에 닿았는지 여부.
+    var isMemberPagingStopped: Bool {
+        remote.stopRequestMore
+    }
+
+    func resetMemberPaging() {
+        remote.resetMemberPaging()
+    }
+
+    func fetchMembers(groupKey: String?, limit: Int, completion: @escaping (Resource<[MemberItem]>) -> Void) {
+        remote.fetchMembers(groupKey: groupKey, limit: limit, completion: completion)
+    }
+
+    // 그룹 설정 회원관리 탭(MemberManagementView).
+    func fetchManagedMembers(groupKey: String?, completion: @escaping (Resource<[MemberItem]>) -> Void) {
+        remote.fetchManagedMembers(groupKey: groupKey, completion: completion)
     }
 
     func updateProfileImage(imageData: Data, completion: @escaping (Resource<String>) -> Void) {
         remote.updateProfileImage(imageData: imageData, completion: completion)
-    }
-
-    // Task 7(3차): 그룹 설정 회원관리 탭(MemberManagementView).
-    func fetchManagedMembers(groupId: String, completion: @escaping (Resource<[MemberItem]>) -> Void) {
-        remote.fetchManagedMembers(groupId: groupId, completion: completion)
     }
 }

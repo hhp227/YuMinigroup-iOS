@@ -9,7 +9,7 @@
 //  fragment_user.xml은 학번/학과 TextView 두 칸을 레이아웃에만 두고 실제로 데이터 바인딩을 걸지 않는다
 //  (android:text가 비어 있음 — Android 자체가 이 화면에서 학번/학과를 그리지 않는, 즉 죽은 마크업이다).
 //  MemberItem.stuNum/dept는 이 화면이 실제로 쓰는 fetchMembers 경로에서 애초에 nil로만 채워지므로
-//  (GroupRemoteDataSource.parseMembers 참고), 아래 학번/학과 줄은 값이 있을 때만 그리는 nil-safe
+//  (UserRemoteDataSource.fetchMembers 참고), 아래 학번/학과 줄은 값이 있을 때만 그리는 nil-safe
 //  방어로 남겨둔다(향후 멤버 상세 API가 두 필드를 채우게 되면 자동으로 나타난다).
 //
 //  "메시지 보내기" 버튼은 Android UserDialogFragment.onSendClick가 ChatActivity로 바로 연결하는 것과

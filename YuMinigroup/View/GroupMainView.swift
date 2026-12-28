@@ -29,6 +29,11 @@
 //  createdGroup/isCreatedGroupActive를 이 화면이 들고 있다가 지연 후 활성화하는 방식이다.
 //
 
+//  가입한 그룹이 있으면 그리드 아래에 "새로운 소식"(가입한 그룹들의 최근 글)과 "이런 모임은 어때요?"(추천
+//  모임)를 보인다. 추천 모임을 누르면 FindGroupView와 같은 GroupInfoDialogView를 이 화면 위에 띄운다 —
+//  GroupInfoViewModel을 @State로 들고 있는 이유는 FindGroupView.swift 헤더 코멘트 참고.
+//
+
 import SwiftUI
 
 struct GroupMainView: View {
@@ -39,6 +44,7 @@ struct GroupMainView: View {
 
     @State private var createdGroup: GroupItem?
     @State private var isCreatedGroupActive = false
+    @State private var selectedInfoViewModel: GroupInfoViewModel?
 
     private static let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
 
@@ -55,6 +61,11 @@ struct GroupMainView: View {
                             if viewModel.state.groups.isEmpty && !viewModel.state.isLoading {
                                 emptyBanner
                             } else {
+                                if !viewModel.state.groups.isEmpty {
+                                    sectionTitle("가입중인 그룹")
+                                        .padding(.top, 14)
+                                }
+
                                 LazyVGrid(columns: GroupMainView.columns, spacing: 14) {
                                     ForEach(viewModel.state.groups, id: \.key) { group in
                                         NavigationLink(destination: GroupView(groupItem: group, onExited: handleExited)) {
@@ -64,6 +75,11 @@ struct GroupMainView: View {
                                     }
                                 }
                                 .padding(14)
+
+                                if !viewModel.state.groups.isEmpty {
+                                    recentArticleSection
+                                    recommendedGroupSection
+                                }
                             }
                         }
                         .refreshable {
@@ -85,11 +101,124 @@ struct GroupMainView: View {
                     EmptyView()
                 }
                 .hidden()
+
+                if let infoViewModel = selectedInfoViewModel {
+                    groupInfoDialog(infoViewModel)
+                }
             }
             .navigationBarHiddenCompat()
+            .onAppear {
+                // 그룹/게시글 화면에서 돌아왔을 때 새 글과 댓글 수를 반영한다. 첫 진입에는 그룹이 비어 있어 아무것도 하지 않는다.
+                viewModel.fetchRecentArticles()
+            }
         }
         .navigationViewStyle(StackNavigationViewStyle())
         .toast(message: $viewModel.state.message)
+    }
+
+    private func sectionTitle(_ title: String) -> some View {
+        Text(title)
+            .font(.system(size: 16, weight: .bold))
+            .foregroundColor(.accentColor)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, 15)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    // Android group_grid_feed.xml 대응.
+    @ViewBuilder
+    private var recentArticleSection: some View {
+        if let items = viewModel.state.recentArticles, !items.isEmpty {
+            VStack(spacing: 10) {
+                sectionTitle("새로운 소식")
+
+                VStack(spacing: 0) {
+                    ForEach(items) { item in
+                        // 변경 사항은 돌아올 때 onAppear가 다시 읽으므로 콜백은 비워 둔다.
+                        NavigationLink(destination: ArticleView(
+                            article: item.article,
+                            groupId: item.group.id,
+                            groupKey: item.group.key,
+                            onDeleted: { _ in },
+                            onUpdated: { _ in }
+                        )) {
+                            RecentArticleRow(item: item)
+                        }
+                        .buttonStyle(.plain)
+
+                        if item.id != items.last?.id {
+                            Divider()
+                        }
+                    }
+                }
+                .background(Color(uiColor: .systemBackground))
+                .cornerRadius(4)
+                .shadow(color: .black.opacity(0.15), radius: 3, y: 1)
+                .padding(.horizontal, 14)
+            }
+            .padding(.bottom, 8)
+        }
+    }
+
+    // Android group_grid_recommend.xml 대응.
+    @ViewBuilder
+    private var recommendedGroupSection: some View {
+        if !viewModel.state.recommendedGroups.isEmpty {
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    sectionTitle("이런 모임은 어때요?")
+
+                    NavigationLink(destination: FindGroupView(onJoined: viewModel.fetchGroups)) {
+                        Text("더보기")
+                            .font(.system(size: 13))
+                            .foregroundColor(.secondary)
+                            .padding(.horizontal, 15)
+                            .frame(height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                // 다음 카드가 살짝 보이도록 화면보다 좁은 카드를 가로로 넘긴다.
+                GeometryReader { proxy in
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 10) {
+                            ForEach(viewModel.state.recommendedGroups, id: \.key) { group in
+                                Button(action: {
+                                    selectedInfoViewModel = GroupInfoViewModel(group: group, buttonType: .request)
+                                }) {
+                                    RecommendedGroupCell(group: group, width: max(0, proxy.size.width - 80))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(.horizontal, 40)
+                        .padding(.vertical, 10)
+                    }
+                }
+                .frame(height: RecommendedGroupCell.height + 20)
+                .padding(.bottom, 14)
+            }
+        }
+    }
+
+    private func groupInfoDialog(_ infoViewModel: GroupInfoViewModel) -> some View {
+        ZStack {
+            Color.black.opacity(0.5)
+                .ignoresSafeArea()
+                .onTapGesture { selectedInfoViewModel = nil }
+
+            GroupInfoDialogView(
+                viewModel: infoViewModel,
+                onClose: { selectedInfoViewModel = nil },
+                onMessage: { message in viewModel.state.message = message },
+                onCompleted: { _ in
+                    selectedInfoViewModel = nil
+                    viewModel.fetchGroups()
+                }
+            )
+            .padding(.horizontal, 32)
+        }
     }
 
     // Android 툴바 우측 알림 아이콘(notification_action_view.xml) 대응 — 안 읽은 알림이 있으면 채운 종 + 점.
@@ -206,8 +335,19 @@ private struct GroupGridCell: View {
                 .font(.system(size: 15))
                 .foregroundColor(Color(red: 0.3, green: 0.3, blue: 0.3))
                 .lineLimit(1)
-                .padding(10)
+                .padding(.horizontal, 10)
+                .padding(.top, 10)
                 .frame(maxWidth: .infinity, alignment: .leading)
+
+            // 멤버 수를 모르면 자리만 유지해 같은 줄 카드의 높이를 맞춘다.
+            Text("멤버 \(group.memberCount)명")
+                .font(.system(size: 12))
+                .foregroundColor(.secondary)
+                .padding(.horizontal, 10)
+                .padding(.top, 2)
+                .padding(.bottom, 10)
+                .opacity(group.memberCount > 0 ? 1 : 0)
+                .accessibilityHidden(group.memberCount <= 0)
         }
         .background(Color(uiColor: .systemBackground))
         .cornerRadius(4)

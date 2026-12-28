@@ -12,10 +12,8 @@
 //  onDeleted를, 상세 재조회/댓글 작성으로 replyCount가 바뀔 때마다 onUpdated를 호출해 Tab1 목록이
 //  뒤로가기 후에도 최신 상태를 보여주게 한다.
 //
-//  fetchAll()은 Android ArticleViewModel 생성자의 fetchArticleData(mArticleId, false) 호출과 대응하되,
-//  Android가 한 번의 HTTP 응답에서 상세+댓글을 함께 얻는 것과 달리(파일 상단 ReplyRemoteDataSource.swift
-//  코멘트 참고) 이 포팅은 ArticleRepository.fetchArticle과 ReplyRepository.fetchReplys를 각각 독립
-//  호출한다.
+//  fetchAll()은 상세(ArticleRepository.fetchArticle)와 댓글(ReplyRepository.fetchReplys)을 각각 독립
+//  호출한다. 댓글 수는 게시글에 저장되지 않으므로 상세 응답이 아니라 댓글 목록에서 얻는다.
 //
 
 import Foundation
@@ -39,7 +37,6 @@ final class ArticleViewModel: ObservableObject {
     private let replyRepository: ReplyRepository
 
     init(article: ArticleItem,
-         groupId: String,
          groupKey: String?,
          onDeleted: @escaping (ArticleItem) -> Void,
          onUpdated: @escaping (ArticleItem) -> Void,
@@ -48,7 +45,7 @@ final class ArticleViewModel: ObservableObject {
         self.state = State(article: article)
         self.onDeleted = onDeleted
         self.onUpdated = onUpdated
-        self.articleRepository = articleRepository ?? ArticleRepository(groupId: groupId, groupKey: groupKey)
+        self.articleRepository = articleRepository ?? ArticleRepository(groupKey: groupKey)
         self.replyRepository = replyRepository ?? ReplyRepository(articleKey: article.key)
         fetchAll()
     }
@@ -67,14 +64,15 @@ final class ArticleViewModel: ObservableObject {
 
     func fetchArticle() {
         state.isLoading = true
-        let completion: (Resource<ArticleItem>) -> Void = { [weak self] resource in
+        articleRepository.fetchArticle(articleKey: state.article.key) { [weak self] resource in
             guard let self = self else {
                 return
             }
             switch resource {
             case .loading:
                 break
-            case .success(let article):
+            case .success(var article):
+                article.replyCount = self.state.article.replyCount
                 self.state.isLoading = false
                 self.state.article = article
             case .error(let message, let article):
@@ -84,12 +82,6 @@ final class ArticleViewModel: ObservableObject {
                     self.state.article = article
                 }
             }
-        }
-
-        if let key = state.article.key {
-            articleRepository.fetchArticle(articleKey: key, completion: completion)
-        } else {
-            articleRepository.fetchArticle(articleId: state.article.id, completion: completion)
         }
     }
 
@@ -103,6 +95,7 @@ final class ArticleViewModel: ObservableObject {
                 break
             case .success(let replys):
                 self.state.replys = replys
+                self.state.article.replyCount = replys.count
             case .error(let message, let replys):
                 self.state.message = message
                 if let replys = replys {
@@ -147,7 +140,7 @@ final class ArticleViewModel: ObservableObject {
     // didDelete를 true로 바꿔 ArticleView가 자신을 pop하도록 신호한다(Tab4View의 didExit와 같은 패턴).
     func deleteArticle() {
         state.isLoading = true
-        articleRepository.deleteArticle(articleId: state.article.id, articleKey: state.article.key) { [weak self] resource in
+        articleRepository.deleteArticle(articleKey: state.article.key) { [weak self] resource in
             guard let self = self else {
                 return
             }

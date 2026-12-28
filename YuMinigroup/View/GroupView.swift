@@ -25,8 +25,7 @@
 //  StateObject다(탭 전환/collapse 같은 범용 UI 상태만 계속 GroupViewModel 몫). Tab2ViewModel은
 //  Tab1ViewModel/Tab3ViewModel/Tab4ViewModel과 달리 groupId/groupKey가 필요 없다 — Android Tab2Fragment
 //  처럼 그룹 데이터가 아니라 YU 학사일정(EndPoint.schedule) 전역 XML을 보여주기 때문에 groupItem과
-//  무관하게 인자 없이 생성한다. Tab3ViewModel은 Tab1ViewModel과 같은 groupId만 필요하다(멤버 목록에는
-//  Firebase key 매핑이 없어 groupKey는 불필요). Tab4ViewModel은 groupItem 전체(isAdmin/id/key)가
+//  무관하게 인자 없이 생성한다. Tab3ViewModel은 groupKey만 필요하다. Tab4ViewModel은 groupItem 전체(isAdmin/id/key)가
 //  필요해 Tab1ViewModel처럼 GroupItem을 그대로 받는다. 네 탭 모두 SecondTabScreen 예제와 동일하게
 //  ScrollView + CollapsingHeaderSpacer + coordinateSpace로 구성해, 활성 탭만 자신의 scrollOffset을
 //  GroupViewModel에 보고하도록 한다(비활성 탭은 isScrollTrackingEnabled: false라 preference를 아예
@@ -77,8 +76,7 @@ struct GroupView: View {
     // 탭 1(일정) 전용 — groupItem 의존이 없어 커스텀 init(groupItem:) 밖에서 바로 기본값으로 생성한다.
     @StateObject private var tab2ViewModel = Tab2ViewModel()
 
-    // 탭 2(맴버) 전용 — groupId만 필요하다(Android Tab3Fragment.newInstance(grpId)와 동일. groupKey는
-    // Firebase 매핑이 없는 이 화면에 불필요).
+    // 탭 2(맴버) 전용 — 멤버는 Groups/{groupKey}/members에 있으므로 groupKey만 필요하다.
     @StateObject private var tab3ViewModel: Tab3ViewModel
 
     // 탭 3(설정) 전용 — groupItem 전체(isAdmin/id/key)가 필요하다(Android Tab4Fragment.newInstance의
@@ -108,7 +106,7 @@ struct GroupView: View {
         self.onExited = onExited
         _viewModel = StateObject(wrappedValue: GroupViewModel(groupItem: groupItem))
         _tab1ViewModel = StateObject(wrappedValue: Tab1ViewModel(groupId: groupItem.id, groupKey: groupItem.key))
-        _tab3ViewModel = StateObject(wrappedValue: Tab3ViewModel(groupId: groupItem.id))
+        _tab3ViewModel = StateObject(wrappedValue: Tab3ViewModel(groupKey: groupItem.key))
         _tab4ViewModel = StateObject(wrappedValue: Tab4ViewModel(groupItem: groupItem))
     }
 

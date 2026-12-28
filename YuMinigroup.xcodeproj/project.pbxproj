@@ -27,11 +27,13 @@
 		YU0000000000000000000033 /* BitmapUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000032 /* BitmapUtil.swift */; };
 		YU0000000000000000000035 /* Toast.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000034 /* Toast.swift */; };
 		YU0000000000000000000259 /* NotificationItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000258 /* NotificationItem.swift */; };
+		YU0000000000000000000278 /* RecentArticleItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000277 /* RecentArticleItem.swift */; };
 		YU0000000000000000000261 /* NotificationRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000260 /* NotificationRemoteDataSource.swift */; };
 		YU0000000000000000000263 /* NotificationRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000262 /* NotificationRepository.swift */; };
 		YU0000000000000000000265 /* NotificationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000264 /* NotificationViewModel.swift */; };
 		YU0000000000000000000267 /* NotificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000266 /* NotificationView.swift */; };
 		YU0000000000000000000269 /* NotificationRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000268 /* NotificationRow.swift */; };
+		YU0000000000000000000284 /* MainFeedCells.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000283 /* MainFeedCells.swift */; };
 		YU0000000000000000000271 /* NotificationHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000270 /* NotificationHelper.swift */; };
 		YU0000000000000000000273 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000272 /* AppDelegate.swift */; };
 		YU0000000000000000000257 /* NetworkStatusBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000256 /* NetworkStatusBanner.swift */; };
@@ -167,11 +169,13 @@
 		YU0000000000000000000032 /* BitmapUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BitmapUtil.swift; sourceTree = "<group>"; };
 		YU0000000000000000000034 /* Toast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Toast.swift; sourceTree = "<group>"; };
 		YU0000000000000000000258 /* NotificationItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationItem.swift; sourceTree = "<group>"; };
+		YU0000000000000000000277 /* RecentArticleItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentArticleItem.swift; sourceTree = "<group>"; };
 		YU0000000000000000000260 /* NotificationRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000262 /* NotificationRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000264 /* NotificationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000266 /* NotificationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationView.swift; sourceTree = "<group>"; };
 		YU0000000000000000000268 /* NotificationRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationRow.swift; sourceTree = "<group>"; };
+		YU0000000000000000000283 /* MainFeedCells.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainFeedCells.swift; sourceTree = "<group>"; };
 		YU0000000000000000000270 /* NotificationHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationHelper.swift; sourceTree = "<group>"; };
 		YU0000000000000000000272 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		YU0000000000000000000274 /* YuMinigroup.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = YuMinigroup.entitlements; sourceTree = "<group>"; };
@@ -437,6 +441,7 @@
 				YU0000000000000000000130 /* ReplyListCell.swift */,
 				YU0000000000000000000180 /* MessageRow.swift */,
 				YU0000000000000000000268 /* NotificationRow.swift */,
+				YU0000000000000000000283 /* MainFeedCells.swift */,
 			);
 			path = Cell;
 			sourceTree = "<group>";
@@ -498,6 +503,7 @@
 				YU0000000000000000000046 /* ArticleItem.swift */,
 				YU0000000000000000000048 /* ReplyItem.swift */,
 				YU0000000000000000000258 /* NotificationItem.swift */,
+				YU0000000000000000000277 /* RecentArticleItem.swift */,
 				YU0000000000000000000050 /* MemberItem.swift */,
 				YU0000000000000000000170 /* MessageItem.swift */,
 				YU0000000000000000000188 /* BbsItem.swift */,
@@ -635,11 +641,13 @@
 				YU0000000000000000000273 /* AppDelegate.swift in Sources */,
 				YU0000000000000000000271 /* NotificationHelper.swift in Sources */,
 				YU0000000000000000000269 /* NotificationRow.swift in Sources */,
+				YU0000000000000000000284 /* MainFeedCells.swift in Sources */,
 				YU0000000000000000000267 /* NotificationView.swift in Sources */,
 				YU0000000000000000000265 /* NotificationViewModel.swift in Sources */,
 				YU0000000000000000000263 /* NotificationRepository.swift in Sources */,
 				YU0000000000000000000261 /* NotificationRemoteDataSource.swift in Sources */,
 				YU0000000000000000000259 /* NotificationItem.swift in Sources */,
+				YU0000000000000000000278 /* RecentArticleItem.swift in Sources */,
 				YU0000000000000000000037 /* RemoteImage.swift in Sources */,
 				YU0000000000000000000039 /* EndPoint.swift in Sources */,
 				YU0000000000000000000041 /* FirebaseRef.swift in Sources */,

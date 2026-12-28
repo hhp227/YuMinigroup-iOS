@@ -4,10 +4,10 @@
 //
 //  Android data.remote.GroupRemoteDataSource 대응.
 //
-//  LMS 서버가 닫혀 멤버 목록(fetchMembers)을 뺀 모든 기능을 Android와 동일하게 Firebase로만 처리한다.
+//  LMS 서버가 닫혀 모든 기능을 Android와 동일하게 Firebase로만 처리한다. 멤버 목록은 UserRemoteDataSource가 맡는다.
 //   - Groups/{key}                  : 그룹 정보 + members({uid: true=가입, false=승인 대기}) + memberCount
 //   - UserGroupList/{uid}/{key}     : 내 그룹 목록(값의 의미는 members와 같다)
-//   - GroupJoinTimes/{key}/{uid}    : 가입(승인 대기 중이면 신청) 시각
+//   - Groups/{key}/joinTimes/{uid}  : 가입(승인 대기 중이면 신청) 시각
 //
 //  Android는 그룹을 하나 읽을 때마다 onSuccess를 부르지만, 여기서는 모두 읽은 뒤 completion을 한 번만 부른다.
 //
@@ -172,31 +172,33 @@ final class GroupRemoteDataSource {
         })
     }
 
-    // MARK: - 그룹 멤버 목록 (Task 14: Tab3View)
+    // MARK: - 추천 모임 (GroupMainView)
 
-    // Android는 이 요청만 유일하게 Repository/DataSource 계층 없이 viewmodel.Tab3ViewModel.fetchMemberList(offset)이
-    // 직접 Volley StringRequest(GET, EndPoint.MEMBER_LIST + "?CLUB_GRP_ID=..&startM=..&displayM=40")를 쏜다
-    // (1차분 GroupRemoteDataSource.java에는 멤버 목록 코드가 아예 없다 — Tab3ViewModel.java에서 직접 확인했다).
-    // 이 포팅은 브리프가 지시한 DataSource→Repository→ViewModel 계층 구조를 지켜 여기로 옮기되, 요청 방식은
-    // Android 그대로 GET+쿼리스트링을 쓴다(리뷰 조정: 이 태스크 브리프는 GET→POST 전환을 승인하지 않았고,
-    // share_member_list.acl 엔드포인트를 여기서 직접 검증할 수 없어 POST 수용 여부를 확인할 방법이 없다 —
-    // 이 코드베이스에 이미 GET+쿼리스트링 전례가 있다: UserRemoteDataSource.swift의 myInfo/getUserImage
-    // 요청이 같은 패턴이다). 파라미터 이름(CLUB_GRP_ID/startM/displayM)과 페이지 크기(LIMIT=40)는 Android
-    // Tab3ViewModel.java 그대로. groupId는 숫자형이 보통이지만 방어적으로 쿼리 퍼센트 인코딩을 거친다.
-    func fetchMembers(groupId: String, offset: Int, completion: @escaping (Resource<[MemberItem]>) -> Void) {
+    private static let recommendedGroupLimit = 10
+
+    // Android getRecommendedGroupList 대응 — 회원수가 많은 순이며 이미 가입했거나 신청중인 그룹은 뺀다.
+    // 빠질 그룹 수만큼 더 읽어 추천이 모자라지 않게 한다.
+    func fetchRecommendedGroups(joinedCount: Int, completion: @escaping (Resource<[GroupItem]>) -> Void) {
         completion(.loading)
-        let cookie = CookieStore.shared.cookieHeader ?? ""
-        let encodedGroupId = groupId.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? groupId
-        let url = "\(EndPoint.memberList)?CLUB_GRP_ID=\(encodedGroupId)&startM=\(offset)&displayM=40"
-
-        HttpClient.request(url, method: "GET", headers: ["Cookie": cookie]) { result in
-            switch result {
-            case .failure(let error):
-                completion(.error(error.localizedDescription))
-            case .success(let html):
-                completion(.success(GroupRemoteDataSource.parseMembers(from: html)))
-            }
+        guard let uid = PreferenceManager.shared.user?.uid, let root = FirebaseRef.database() else {
+            completion(.error(GroupRemoteDataSource.groupListFailureMessage))
+            return
         }
+        let limit = GroupRemoteDataSource.recommendedGroupLimit
+        let query = root.child("Groups").queryOrdered(byChild: "memberCount").queryLimited(toLast: UInt(limit + joinedCount))
+
+        query.observeSingleEvent(of: .value, with: { snapshot in
+            // 정렬 결과는 오름차순으로 오므로 뒤집는다.
+            let groups = snapshot.children
+                .compactMap { $0 as? DataSnapshot }
+                .compactMap { GroupRemoteDataSource.groupItem(from: $0, uid: uid) }
+                .filter { $0.members?[uid] == nil }
+                .reversed()
+
+            completion(.success(Array(groups.prefix(limit))))
+        }, withCancel: { error in
+            completion(.error(error.localizedDescription))
+        })
     }
 
     // MARK: - 그룹 설정 (Task 7: 3차 데이터층, SettingsView/DefaultSettingView)
@@ -328,7 +330,7 @@ final class GroupRemoteDataSource {
                 }
                 GroupRemoteDataSource.commit([
                     "UserGroupList/\(uid)/\(key)": isApproved,
-                    "GroupJoinTimes/\(key)/\(uid)": ServerValue.timestamp()
+                    "Groups/\(key)/joinTimes/\(uid)": ServerValue.timestamp()
                 ], root: root, completion: completion)
             }
         })
@@ -363,7 +365,7 @@ final class GroupRemoteDataSource {
             case .success:
                 commit([
                     "UserGroupList/\(uid)/\(key)": NSNull(),
-                    "GroupJoinTimes/\(key)/\(uid)": NSNull()
+                    "Groups/\(key)/joinTimes/\(uid)": NSNull()
                 ], root: root, completion: completion)
             }
         })
@@ -464,7 +466,7 @@ final class GroupRemoteDataSource {
         }
     }
 
-    // Android insertGroupToFirebase 대응 — Groups/{key}·UserGroupList/{uid}/{key}·GroupJoinTimes/{key}/{uid}를
+    // Android insertGroupToFirebase 대응 — Groups/{key}·UserGroupList/{uid}/{key}를
     // updateChildValues 하나로 원자 기록한다. LMS 그룹 번호가 없으므로 Android와 같이 push key를 id로도 쓴다.
     private static func insertGroupToFirebase(groupName: String,
                                               description: String,
@@ -491,6 +493,7 @@ final class GroupRemoteDataSource {
             "description": description,
             "joinType": joinType,
             "members": [uid: true],
+            "joinTimes": [uid: ServerValue.timestamp()],
             "memberCount": 1
         ]
 
@@ -500,8 +503,7 @@ final class GroupRemoteDataSource {
         }
         let updates: [String: Any] = [
             "Groups/\(key)": groupDict,
-            "UserGroupList/\(uid)/\(key)": true,
-            "GroupJoinTimes/\(key)/\(uid)": ServerValue.timestamp()
+            "UserGroupList/\(uid)/\(key)": true
         ]
 
         root.updateChildValues(updates) { error, _ in
@@ -532,7 +534,7 @@ final class GroupRemoteDataSource {
 
     // MARK: - 폐쇄 (Tab4View)
 
-    // Android removeGroup(isAdmin=true) 대응 — 멤버 전원의 목록 항목, 게시글, 댓글, 가입 시각, 그룹을 한 번에
+    // Android removeGroup(isAdmin=true) 대응 — 멤버 전원의 목록 항목, 게시글, 댓글, 그룹을 한 번에
     // 지운 뒤, 참조를 잃은 이미지를 정리한다.
     func deleteGroup(key: String?, completion: @escaping (Resource<Bool>) -> Void) {
         completion(.loading)
@@ -551,7 +553,6 @@ final class GroupRemoteDataSource {
                 var updates: [String: Any] = [
                     "Groups/\(key)": NSNull(),
                     "Articles/\(key)": NSNull(),
-                    "GroupJoinTimes/\(key)": NSNull(),
                     "UserGroupList/\(uid)/\(key)": NSNull()
                 ]
 
@@ -570,73 +571,5 @@ final class GroupRemoteDataSource {
                 }
             }, withCancel: cancel)
         }, withCancel: cancel)
-    }
-
-    // MARK: - 멤버 목록 HTML 파싱 (Android Tab3ViewModel.fetchMemberList try 블록 대응)
-
-    // Android는 id="member_list" 컨테이너 안에서 서로 다른 3개 셀렉터로 각각 배열을 얻은 뒤(체크박스
-    // input[name=memberIdCheck], img[title=프로필], 컨테이너 전체의 모든 span) "같은 인덱스 = 같은 멤버 행"
-    // 이라고 가정하고 zip한다(getAllElements(name, "memberIdCheck", false) / getAllElements(title, "프로필",
-    // false) / getAllElements(HTMLElementName.SPAN)). 세 배열의 길이가 어긋나면(예: 멤버 행과 무관한 span이
-    // 컨테이너 안에 더 있으면) 조용히 어긋난 데이터가 만들어지는 취약한 구조이지만, 이 포팅은 Android 파싱
-    // 로직을 그대로 미러하는 것이 브리프 목표이므로 동일한 인덱스 정렬 방식을 쓴다. 다만 Android는 인덱스
-    // 불일치 시 catch(NullPointerException)로도 못 잡는 IndexOutOfBoundsException으로 전체 파싱이 죽을 수
-    // 있는데, 여기서는 개별 인덱스만
-    // 건너뛴다. stuNum/dept/div/regDate는 Android도 이 경로에서는 채우지 않는(3-인자 MemberItem 생성자만
-    // 쓰는) 필드라 nil로 둔다 — UserDialogView가 옵셔널 nil-safe 처리해야 하는 이유이기도 하다.
-    //
-    // Android는 이 try 블록에서 getFirstElementByClass("paging")의 "현재 선택 목록" 타이틀도 함께 추출하지만
-    // (`page` 지역변수), 그 값을 이후 어디에도 쓰지 않는 죽은 코드다 — 여기서는 의도적으로 이식하지 않는다.
-    private static func parseMembers(from html: String) -> [MemberItem] {
-        guard let container = HtmlUtil.elementById("member_list", in: html) else {
-            return []
-        }
-        let inputTags = GroupRemoteDataSource.allTags(withAttribute: "name", equalTo: "memberIdCheck", in: container)
-        let imgTags = GroupRemoteDataSource.allTags(withAttribute: "title", equalTo: "프로필", in: container)
-        let names = HtmlUtil.cells(in: container, tag: "span")
-        var items: [MemberItem] = []
-
-        for i in 0..<inputTags.count {
-            guard i < imgTags.count, i < names.count,
-                  let rawSrc = HtmlUtil.attribute("src", in: imgTags[i]),
-                  let uid = GroupRemoteDataSource.extractUid(fromImageSrc: HtmlUtil.text(rawSrc)),
-                  let value = HtmlUtil.attribute("value", in: inputTags[i]) else {
-                continue
-            }
-            items.append(MemberItem(uid: uid, name: names[i], value: value, stuNum: nil, dept: nil, div: nil, regDate: nil))
-        }
-        return items
-    }
-
-    // Android "imageUrl.substring(imageUrl.indexOf("id=") + "id=".length(), imageUrl.lastIndexOf("&ext"))"
-    // 그대로 — LMS가 내려주는 "...user_image_view.acl?id={uid}&ext=.jpg" 형태를 역파싱한다.
-    // 3차 Task 7: UserRemoteDataSource.fetchManagedMembers도 동일한 src 형식(id=~&ext)을 역파싱해야 해서
-    // private을 걷어내 모듈 내부(같은 타깃)에서 재사용한다(브리프 "기존 extractUid(fromImageSrc:) 재사용").
-    static func extractUid(fromImageSrc src: String) -> String? {
-        guard let idRange = src.range(of: "id="),
-              let extRange = src.range(of: "&ext", options: .backwards),
-              idRange.upperBound <= extRange.lowerBound else {
-            return nil
-        }
-        return String(src[idRange.upperBound..<extRange.lowerBound])
-    }
-
-    // HtmlUtil에는 없는 "임의 태그 중 특정 속성=값을 가진 여는 태그 전부"를 찾는 로컬 헬퍼(HtmlUtil.blocks는
-    // 닫는 태그를 요구해 self-closing input에는 쓸 수 없고, attribute류는 이미 찾은 태그 문자열 안에서
-    // 속성값만 읽는다) — memberIdCheck 체크박스와 title=프로필 이미지 태그 조회에 함께 쓴다.
-    private static func allTags(withAttribute name: String, equalTo value: String, in html: String) -> [String] {
-        let pattern = "<[a-zA-Z0-9]+\\b[^>]*\\b\(name)=[\"']\(NSRegularExpression.escapedPattern(for: value))[\"'][^>]*>"
-
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
-            return []
-        }
-        let matches = regex.matches(in: html, range: NSRange(html.startIndex..., in: html))
-
-        return matches.compactMap { match in
-            guard let range = Range(match.range, in: html) else {
-                return nil
-            }
-            return String(html[range])
-        }
     }
 }

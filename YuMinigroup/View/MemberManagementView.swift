@@ -3,10 +3,10 @@
 //  YuMinigroup
 //
 //  Android fragment/MemberManagementFragment(fragment_member.xml: 회색 배경 + CardView(고정 헤더
-//  4열 + SwipeRefreshLayout+ListView)) 대응 — 그룹 설정 "회원관리" 탭. 읽기 전용(액션 없음) — Android
-//  앱에도 회원 승인/추방 기능이 없다(LMS 웹 전용, 스펙 §1 제외 목록).
+//  4열 + SwipeRefreshLayout+ListView)) 대응 — 그룹 설정 "회원관리" 탭. 읽기 전용(액션 없음) — Android의
+//  가입 승인/거절은 아직 옮기지 않았다.
 //
-//  헤더 4열(프로필/학부·학과/회원 구분/가입 일시)은 fragment_member.xml의 "1px 세로 구분선 +
+//  헤더 4열(프로필/이메일/회원 구분/가입 일시, Android는 이메일 칸 제목이 "학부/학과")은 fragment_member.xml의 "1px 세로 구분선 +
 //  균등폭(weight=1) 컬럼" 구조를 Divider()(HStack 안에서는 세로 hairline을 그린다)로 그대로 옮긴다 —
 //  컬럼 앞마다 구분선이 하나씩 있고(4개), 마지막 컬럼 뒤에는 없다(XML 그대로).
 //
@@ -24,7 +24,7 @@ import SwiftUI
 struct MemberManagementView: View {
     @ObservedObject var viewModel: MemberManagementViewModel
 
-    private static let columnTitles = ["프로필", "학부/학과", "회원 구분", "가입 일시"]
+    private static let columnTitles = ["프로필", "이메일", "회원 구분", "가입 일시"]
 
     var body: some View {
         ZStack {

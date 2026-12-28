@@ -12,7 +12,7 @@
 //  화면(콜랩싱 헤더 없음)엔 재사용할 수 없다는 동일한 이유다. 탭 순서는 Android TAB_NAMES 배열
 //  ["회원관리", "모임정보"] verbatim(SettingsActivity.java:25) — 반대로 두면 안 된다.
 //
-//  두 탭 VM(MemberManagementViewModel/DefaultSettingViewModel)은 groupItem.id/key/image로 이 화면
+//  두 탭 VM(MemberManagementViewModel/DefaultSettingViewModel)은 groupItem.key/image로 이 화면
 //  init에서 한 번만 만들어 @StateObject로 붙잡아 둔다(Android FragmentPagerAdapter의
 //  BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT가 두 프래그먼트를 모두 미리 만들어 두는 것과 동일하게, 탭을
 //  오가도 회원 목록/폼 입력이 유지된다 — TimetableView의 MockTimetableTab과 달리 탭 전환 시 뷰 자체가
@@ -37,7 +37,7 @@ struct SettingsView: View {
     private static let tabTitles = ["회원관리", "모임정보"]
 
     init(groupItem: GroupItem, onUpdated: @escaping (_ name: String, _ description: String, _ joinType: String, _ imageURL: String?) -> Void) {
-        _memberManagementViewModel = StateObject(wrappedValue: MemberManagementViewModel(groupId: groupItem.id))
+        _memberManagementViewModel = StateObject(wrappedValue: MemberManagementViewModel(groupKey: groupItem.key))
         _defaultSettingViewModel = StateObject(wrappedValue: DefaultSettingViewModel(groupKey: groupItem.key,
                                                                                       existingImageURL: groupItem.image))
         self.onUpdated = onUpdated

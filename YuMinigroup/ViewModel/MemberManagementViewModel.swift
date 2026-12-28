@@ -23,11 +23,11 @@ final class MemberManagementViewModel: ObservableObject {
 
     @Published var state = State()
 
-    private let groupId: String
+    private let groupKey: String?
     private let userRepository: UserRepository
 
-    init(groupId: String, userRepository: UserRepository = UserRepository()) {
-        self.groupId = groupId
+    init(groupKey: String?, userRepository: UserRepository = UserRepository()) {
+        self.groupKey = groupKey
         self.userRepository = userRepository
         fetchMembers()
     }
@@ -38,7 +38,7 @@ final class MemberManagementViewModel: ObservableObject {
     }
 
     private func fetchMembers() {
-        userRepository.fetchManagedMembers(groupId: groupId) { [weak self] resource in
+        userRepository.fetchManagedMembers(groupKey: groupKey) { [weak self] resource in
             guard let self = self else {
                 return
             }

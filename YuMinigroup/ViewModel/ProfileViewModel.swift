@@ -2,27 +2,11 @@
 //  ProfileViewModel.swift
 //  YuMinigroup
 //
-//  Android activity.ProfileActivity + viewmodel.ProfileViewModel 대응 — LMS 프로필 조회/동기화/사진
-//  변경 상태.
+//  Android activity.ProfileActivity + viewmodel.ProfileViewModel 대응 — 프로필 조회/사진 변경 상태.
+//  LMS가 폐쇄되어 학사정보 동기화(sync)는 없앴다.
 //
-//  sync()는 Android ProfileViewModel.sync()(myinfo_sync.acl 호출 후 mUser를
-//  PreferenceManager.getUser()로 재대입 — PreferenceManager 자체는 그 사이 갱신되지 않으므로 실질적으로
-//  no-op 재대입이다)와 달리, 브리프가 명시한 "재로드"를 그대로 따른다: 성공 메시지를 띄운 뒤 load()를
-//  다시 호출해 서버가 갱신한 학사정보를 실제로 반영한다.
-//
-//  applyPhoto()는 Android ProfileViewModel.uploadImage(false)→성공 시 uploadImage(true) 연쇄 호출
-//  대응 — UserRepository.updateProfileImage(imageData:)가 이미 그 2단계(미리보기 myinfo_file_update.acl
-//  → 반영 myinfo_insert.acl)를 캡슐화하고 있어(Task 7, UserRemoteDataSource.swift 참고) 여기서는 한 번만
-//  호출한다. 성공 시 PreferenceManager.storeUser로 현재 user를 재저장해 userPublisher를 통해 드로어
-//  헤더/Tab4 프로필 행 등 다른 화면에도 갱신을 알린다.
-//
-//  아바타 URL(EndPoint.userImage(uid:))은 uid가 바뀌지 않는 한 그대로라 RemoteImage의 NSCache가 이전
-//  사진을 계속 캐시하고 있을 수 있다(RemoteImage는 이 태스크의 수정 대상이 아니다). 그래서 applyPhoto()
-//  성공 시 state.pickedImage(적용 대기 미리보기)를 그냥 지우는 대신 state.appliedImage로 옮겨 담아
-//  ProfileView가 "이 화면에서 방금 적용한 사진"을 서버 재조회 없이 계속 보여주게 한다 — 이 화면(같은
-//  ProfileViewModel 인스턴스가 살아있는 동안)만의 로컬 보정이고, 다른 화면(드로어 헤더/Tab4)이 여전히
-//  bare uid URL을 쓰다 캐시가 갱신되기 전까지 이전 사진을 보여줄 수 있는 한계는 그대로 남는다(문서화된
-//  알려진 한계, task-19-report.md 참고).
+//  프로필 사진의 URL은 uid로 고정이라 사진을 바꿔도 그대로다. 그래서 적용에 성공하면
+//  RemoteImage.replace로 드로어 헤더나 멤버 목록에 이미 떠 있는 사진까지 함께 바꾼다.
 //
 
 import UIKit
@@ -31,7 +15,6 @@ final class ProfileViewModel: ObservableObject {
     struct State {
         var user: User?
         var pickedImage: UIImage?
-        var appliedImage: UIImage?
         var isLoading = false
         var message: String?
     }
@@ -55,34 +38,7 @@ final class ProfileViewModel: ObservableObject {
         state.pickedImage = image
     }
 
-    // Android sync() 대응(파일 상단 코멘트 참고) — myinfo_sync.acl 호출 후 최신 정보를 다시 읽어온다.
-    func sync() {
-        guard !state.isLoading else {
-            return
-        }
-        userRepository.syncProfile { [weak self] resource in
-            guard let self = self else {
-                return
-            }
-            switch resource {
-            case .loading:
-                self.state.isLoading = true
-            case .success(let message):
-                self.state.isLoading = false
-                self.state.message = message
-                self.load()
-            case .error(let message, _):
-                self.state.isLoading = false
-                self.state.message = message
-            }
-        }
-    }
-
-    // Android uploadImage(false)→uploadImage(true) 연쇄 대응(파일 상단 코멘트 참고) — Android
-    // bitmapResize(uri, 200)과 동일하게 maxSize 200으로 리사이즈한 뒤 전송한다. 성공 시 리사이즈된 이미지
-    // 그대로를 state.appliedImage에 담아, ProfileView가 서버 재조회 없이 "방금 적용한 사진"을 곧바로
-    // 보여주게 한다(파일 상단 코멘트 참고 — RemoteImage의 uid 고정 URL 캐시로는 이 화면 자체에서도
-    // 최신 사진을 보여줄 수 없기 때문).
+    // Android bitmapResize(uri, 200)과 같이 200으로 줄여 올린다.
     func applyPhoto() {
         guard !state.isLoading, let image = state.pickedImage else {
             return
@@ -104,9 +60,8 @@ final class ProfileViewModel: ObservableObject {
                 self.state.isLoading = false
                 self.state.message = message
                 self.state.pickedImage = nil
-                self.state.appliedImage = resized
-                if let user = self.state.user {
-                    PreferenceManager.shared.storeUser(user)
+                if let uid = self.state.user?.uid {
+                    RemoteImage.replace(resized, for: EndPoint.userImage(uid: uid))
                 }
             case .error(let message, _):
                 self.state.isLoading = false

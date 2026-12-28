@@ -33,7 +33,7 @@ if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
 }
 ```
 
-Firebase 기능(게시글 이미지 목록/작성 타임스탬프 보강, 채팅 등)을 켜려면:
+Firebase 기능(그룹, 게시글, 댓글, 이미지 업로드, 채팅 등)을 켜려면:
 
 1. Firebase 콘솔에서 `yuminigroup` 프로젝트를 엽니다.
 2. iOS 앱을 추가합니다 — 번들 ID는 반드시 **`com.hhp227.yu-minigroup`**.
@@ -41,19 +41,19 @@ Firebase 기능(게시글 이미지 목록/작성 타임스탬프 보강, 채팅
 
 **주의**: 루트 등 다른 곳에 있을 수 있는 기존 `GoogleService-Info.plist`는 자매 프로젝트 KnuMiniGroup-iOS용(`hhp227-ed727` 프로젝트)이므로 이 앱에 그대로 쓸 수 없습니다. 반드시 `yuminigroup` 프로젝트에서 새로 발급받은 plist를 사용하세요.
 
-**plist 없이도 앱은 정상 기동합니다.** LMS 스크래핑 기반 핵심 기능(로그인, 그룹 목록/상세, 게시글 CRUD, 댓글, 프로필)은 Firebase 없이 전부 동작하며, Firebase가 보강하는 것은 이미지 목록·작성 시각·uid 매칭 같은 부가 정보뿐입니다.
+**plist 없이도 앱은 기동하지만**, 그룹·게시글·댓글은 Firebase에만 저장되므로 조회와 작성이 동작하지 않습니다.
 
 ## 백엔드 모델
 
 Android와 동일하게 세 축을 조합합니다:
 
-- **LMS(ilos) HTML 스크래핑**: `lms.yu.ac.kr/ilos/...` 엔드포인트(`share_group_list`, `share_list`, `share_insert/update/delete`, `share_comment_*`, `share_member_list`, `myinfo_form/sync`, `file_upload_pop` 등)의 응답 HTML을 위치 기반으로 파싱합니다(`HtmlUtil`).
+- **LMS(ilos) HTML 스크래핑**: LMS는 폐쇄됐습니다. 강의시간표(`pop_academic_timetable_form`)만 아직 이 경로를 쓰므로 현재 동작하지 않습니다.
 - **포털 SSO 쿠키 인증**: `login_sso.acl` → `portal.yu.ac.kr/sso/login_process.jsp`(고정 `p=` 블롭 + `Referer` 헤더 필수) → `login_sso.acl` 재호출의 3단계 시퀀스로 세션을 확립하고, 이후 모든 요청·이미지 로딩에 쿠키를 수동으로 부착합니다(`HttpClient`).
-- **Firebase RTDB**: `yuminigroup` 프로젝트의 Realtime Database에 게시글/댓글 이중 기록(LMS 성공 후 목록 재조회로 id 획득 → Firebase 기록) — 이미지 목록·타임스탬프·uid 보강용이며 필수 경로는 아닙니다.
+- **Firebase RTDB/Storage**: LMS가 폐쇄되어 그룹(`Groups`), 게시글(`Articles/{groupKey}`), 댓글(`Replys/{articleKey}`), 멤버(`Groups/{key}/members`, `Users/{uid}`)는 `yuminigroup` 프로젝트의 Realtime Database에만 저장하고, 이미지는 Storage의 `article_images/{uid}`(게시글)와 `profile_images/{uid}.jpg`(프로필)에 올립니다.
 
 ## 범위 (1차 코어)
 
-**포함**: 로그인/스플래시(SSO 로그인, 저장 자격증명 자동 재로그인) → 드로어 셸(MainView) → 가입 그룹 그리드(GroupMainView) → 그룹 상세(GroupView, CollapsingHeader + 4탭: 소식/일정/맴버/설정) → 게시글 목록·상세·작성/수정·댓글 CRUD·이미지 첨부(카메라/앨범) → 프로필 조회/동기화/사진 변경.
+**포함**: 로그인/스플래시(SSO 로그인, 저장 자격증명 자동 재로그인) → 드로어 셸(MainView) → 가입 그룹 그리드(GroupMainView) → 그룹 상세(GroupView, CollapsingHeader + 4탭: 소식/일정/맴버/설정) → 게시글 목록·상세·작성/수정·댓글 CRUD·이미지 첨부(카메라/앨범) → 프로필 조회/사진 변경.
 
 **후속(2차)로 미룸**: 그룹 찾기/생성/가입신청중, Firebase 채팅(그룹/1:1), 대학 유틸리티(영대소식·시간표·도서관좌석·순환버스), AdMob, 푸시 알림. 드로어 메뉴에 자리는 있으나 "준비중" 화면으로 처리되어 있습니다.
 

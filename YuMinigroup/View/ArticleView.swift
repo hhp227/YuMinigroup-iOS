@@ -29,8 +29,8 @@
 //
 //  CreateArticleMode.edit(group:article:)는 GroupItem 전체를 요구하지만, 이 화면은 Tab1View(브리프의
 //  "do NOT modify" 대상)가 넘겨주는 groupId/groupKey 문자열만 갖고 있다 — CreateArticleViewModel의 edit
-//  모드는 실제로 group.id/group.key만 써서 ArticleRepository를 만들 뿐 나머지 필드는 쓰지 않으므로,
-//  editGroupItem에서 그 두 값만 채우고 나머지는 placeholder로 둔 GroupItem을 합성한다(아래 참고).
+//  모드는 실제로 group.key만 써서 ArticleRepository를 만들 뿐 나머지 필드는 쓰지 않으므로,
+//  editGroupItem에서 두 값만 채우고 나머지는 placeholder로 둔 GroupItem을 합성한다(아래 참고).
 //  수정 성공 시 viewModel.state.article을 직접 덮어써 헤더를 즉시 갱신하고, ArticleView가 자신의 init
 //  파라미터로 받은 onUpdated(ArticleViewModel에 이미 전달한 것과 같은 클로저)를 한 번 더 호출해 Tab1
 //  목록도 갱신한다.
@@ -61,7 +61,6 @@ struct ArticleView: View {
         self.onUpdated = onUpdated
         _viewModel = StateObject(wrappedValue: ArticleViewModel(
             article: article,
-            groupId: groupId,
             groupKey: groupKey,
             onDeleted: onDeleted,
             onUpdated: onUpdated

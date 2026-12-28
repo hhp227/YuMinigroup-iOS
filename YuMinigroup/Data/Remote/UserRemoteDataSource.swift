@@ -2,169 +2,189 @@
 //  UserRemoteDataSource.swift
 //  YuMinigroup
 //
-//  Android viewmodel.ProfileViewModel(프로필 동기화·사진 변경)과 그룹 회원 관리 목록 대응.
-//  로그인은 AuthRemoteDataSource가 맡는다.
+//  Android data.remote.UserRemoteDataSource(멤버 목록, 회원 관리)와 viewmodel.ProfileViewModel(사진 변경) 대응.
+//  LMS가 폐쇄되어 Android와 같은 Firebase 구현으로 바꿨다. 로그인은 AuthRemoteDataSource가 맡는다.
+//   - Groups/{key}/members          : {uid: true=가입, false=승인 대기}
+//   - Groups/{key}/joinTimes/{uid}  : 가입(승인 대기 중이면 신청) 시각
+//   - Users/{uid}                   : 이름, 이메일
+//   - Storage profile_images/{uid}.jpg
 //
 
 import Foundation
+import FirebaseAuth
+import FirebaseDatabase
+import FirebaseStorage
 
 final class UserRemoteDataSource {
-    // 프로필 동기화(LMS 학사정보 재수집). 응답 JSON({"isError":Bool,"message":String})을 그대로 전달한다.
-    func syncProfile(completion: @escaping (Resource<String>) -> Void) {
-        completion(.loading)
-        let cookie = CookieStore.shared.cookieHeader ?? ""
+    // 멤버 목록 페이징 상태 — 마지막으로 읽은 페이지에서 가장 앞선 uid.
+    private var lastKey: String?
 
-        HttpClient.request(EndPoint.syncProfile, method: "POST", headers: ["Cookie": cookie]) { result in
-            switch result {
-            case .failure(let error):
-                completion(.error(error.localizedDescription))
-            case .success(let body):
-                guard let data = body.data(using: .utf8),
-                      let response = try? JSONDecoder().decode(SyncResponse.self, from: data) else {
-                    completion(.error("동기화 실패"))
-                    return
-                }
-                if response.isError {
-                    completion(.error("동기화 실패"))
-                } else {
-                    completion(.success(response.message ?? ""))
+    private(set) var stopRequestMore = false
+
+    // MARK: - 멤버 목록 (Tab3View)
+
+    func resetMemberPaging() {
+        lastKey = nil
+        stopRequestMore = false
+    }
+
+    func fetchMembers(groupKey: String?, limit: Int, completion: @escaping (Resource<[MemberItem]>) -> Void) {
+        completion(.loading)
+        guard let groupKey = groupKey, !groupKey.isEmpty, let root = FirebaseRef.database() else {
+            completion(.error(UserRemoteDataSource.membersFailureMessage))
+            return
+        }
+        fetchMemberPage(membersRef: root.child("Groups").child(groupKey).child("members"), root: root, limit: limit, completion: completion)
+    }
+
+    private static let membersFailureMessage = "회원 목록을 불러오지 못했습니다."
+
+    // 값이 false면 승인 대기 중이므로 멤버가 아니다. 한 페이지가 모두 승인 대기면 보여줄 멤버가 나오거나
+    // 끝에 닿을 때까지 다음 페이지를 이어서 읽는다.
+    private func fetchMemberPage(membersRef: DatabaseReference,
+                                 root: DatabaseReference,
+                                 limit: Int,
+                                 completion: @escaping (Resource<[MemberItem]>) -> Void) {
+        var query = membersRef.queryOrderedByKey()
+
+        if let lastKey = lastKey {
+            query = query.queryEnding(beforeValue: lastKey)
+        }
+        query.queryLimited(toLast: UInt(limit)).observeSingleEvent(of: .value, with: { [weak self] snapshot in
+            guard let self = self else {
+                return
+            }
+            let children = snapshot.children.compactMap { $0 as? DataSnapshot }
+            let uids = Array(children.filter { $0.value as? Bool == true }.map { $0.key }.reversed())
+
+            if let first = children.first {
+                self.lastKey = first.key
+            }
+            self.stopRequestMore = children.count < limit
+            if uids.isEmpty && !self.stopRequestMore {
+                self.fetchMemberPage(membersRef: membersRef, root: root, limit: limit, completion: completion)
+            } else {
+                UserRemoteDataSource.fetchProfiles(uids: uids, root: root) { profiles in
+                    completion(.success(uids.map { uid in
+                        MemberItem(uid: uid, name: profiles[uid]?.name ?? uid, value: "", stuNum: nil, dept: nil, div: nil, regDate: nil)
+                    }))
                 }
             }
+        }, withCancel: { error in
+            completion(.error(error.localizedDescription))
+        })
+    }
+
+    // Users/{uid}를 하나씩 읽고, 모두 끝나면 한 번만 부른다. 읽지 못한 사용자는 결과에서 빠진다.
+    private static func fetchProfiles(uids: [String],
+                                      root: DatabaseReference,
+                                      completion: @escaping ([String: (name: String, email: String?)]) -> Void) {
+        guard !uids.isEmpty else {
+            completion([:])
+            return
+        }
+        var profiles: [String: (name: String, email: String?)] = [:]
+        var remaining = uids.count
+        let finish: () -> Void = {
+            remaining -= 1
+            if remaining == 0 {
+                completion(profiles)
+            }
+        }
+
+        for uid in uids {
+            root.child("Users").child(uid).observeSingleEvent(of: .value, with: { snapshot in
+                let map = snapshot.value as? [String: Any]
+                let email = map?["email"] as? String
+
+                profiles[uid] = (name: UserRemoteDataSource.displayName(name: map?["name"] as? String, email: email, uid: uid), email: email)
+                finish()
+            }, withCancel: { _ in
+                finish()
+            })
         }
     }
 
-    // myinfo_file_update.acl(미리보기) → myinfo_insert.acl(반영) 순차 업로드 — Android
-    // ProfileViewModel.uploadImage(false)가 성공 시 uploadImage(true)를 연쇄 호출하는 흐름과 동일하다.
-    // (두 호출 각각 파일명을 새로 뽑는 것도 Android가 매 uploadImage 호출마다 UUID를 새로 뽑는 것과 동일)
+    // 구버전 Android가 저장한 사용자는 name이 없으므로 이메일 아이디 → uid 순으로 물러난다.
+    private static func displayName(name: String?, email: String?, uid: String) -> String {
+        if let name = name, !name.isEmpty {
+            return name
+        } else if let email = email, let atIndex = email.firstIndex(of: "@"), atIndex > email.startIndex {
+            return String(email[..<atIndex])
+        } else {
+            return uid
+        }
+    }
+
+    // MARK: - 회원 관리 (MemberManagementView)
+
+    // 관리자(그룹을 만든 사람), 가입대기, 회원 순으로 두고 같은 구분 안에서는 이름순으로 정렬한다.
+    func fetchManagedMembers(groupKey: String?, completion: @escaping (Resource<[MemberItem]>) -> Void) {
+        completion(.loading)
+        guard let groupKey = groupKey, !groupKey.isEmpty, let root = FirebaseRef.database() else {
+            completion(.error(UserRemoteDataSource.membersFailureMessage))
+            return
+        }
+        root.child("Groups").child(groupKey).observeSingleEvent(of: .value, with: { snapshot in
+            let authorUid = snapshot.childSnapshot(forPath: "authorUid").value as? String
+            let groupTimestamp = snapshot.childSnapshot(forPath: "timestamp").value as? NSNumber
+            let joinTimes = snapshot.childSnapshot(forPath: "joinTimes").value as? [String: NSNumber] ?? [:]
+            var members: [String: Bool] = [:]
+
+            for case let member as DataSnapshot in snapshot.childSnapshot(forPath: "members").children {
+                members[member.key] = member.value as? Bool == true
+            }
+            UserRemoteDataSource.fetchProfiles(uids: Array(members.keys), root: root) { profiles in
+                let rank: (String) -> Int = { uid in
+                    uid == authorUid ? 0 : members[uid] == true ? 2 : 1
+                }
+                let items = members.keys.map { uid -> MemberItem in
+                    // 가입 시각 기록이 생기기 전에 만든 그룹의 관리자는 그룹 생성 시각으로 대신한다.
+                    let joinTime = joinTimes[uid] ?? (uid == authorUid ? groupTimestamp : nil)
+
+                    return MemberItem(
+                        uid: uid,
+                        name: profiles[uid]?.name ?? uid,
+                        value: "",
+                        stuNum: nil,
+                        dept: profiles[uid]?.email,
+                        div: ["관리자", "가입대기", "회원"][rank(uid)],
+                        regDate: joinTime.map {
+                            DateUtil.format(Date(timeIntervalSince1970: $0.doubleValue / 1000), pattern: "yyyy.MM.dd HH:mm")
+                        } ?? "-"
+                    )
+                }
+
+                completion(.success(items.sorted { lhs, rhs in
+                    let lhsRank = rank(lhs.uid)
+                    let rhsRank = rank(rhs.uid)
+
+                    return lhsRank != rhsRank ? lhsRank < rhsRank : lhs.name < rhs.name
+                }))
+            }
+        }, withCancel: { error in
+            completion(.error(error.localizedDescription))
+        })
+    }
+
+    // MARK: - 프로필 사진 (ProfileView)
+
+    // 표시하는 쪽이 uid로 URL을 만들므로(EndPoint.userImage) 경로를 uid로 고정하고 덮어쓴다.
     func updateProfileImage(imageData: Data, completion: @escaping (Resource<String>) -> Void) {
         completion(.loading)
-        let cookie = CookieStore.shared.cookieHeader ?? ""
+        guard FirebaseRef.isConfigured, let uid = Auth.auth().currentUser?.uid else {
+            completion(.error("로그인 정보를 찾을 수 없습니다."))
+            return
+        }
+        let metadata = StorageMetadata()
 
-        MultipartRequest.upload(EndPoint.profileImagePreview,
-                                 headers: ["Cookie": cookie],
-                                 fileField: "img_file",
-                                 fileName: UserRemoteDataSource.randomFileName(),
-                                 mimeType: "image/jpeg",
-                                 fileData: imageData,
-                                 formParams: ["FLAG": "FILE"]) { previewResult in
-            switch previewResult {
-            case .failure(let error):
+        metadata.contentType = "image/jpeg"
+        Storage.storage().reference(withPath: "profile_images").child("\(uid).jpg").putData(imageData, metadata: metadata) { _, error in
+            if let error = error {
                 completion(.error(error.localizedDescription))
-            case .success:
-                MultipartRequest.upload(EndPoint.profileImageUpdate,
-                                         headers: ["Cookie": cookie],
-                                         fileField: "img_file",
-                                         fileName: UserRemoteDataSource.randomFileName(),
-                                         mimeType: "image/jpeg",
-                                         fileData: imageData,
-                                         formParams: ["FLAG": "FILE"]) { updateResult in
-                    switch updateResult {
-                    case .failure(let error):
-                        completion(.error(error.localizedDescription))
-                    case .success(let body):
-                        if body.contains("성공") {
-                            completion(.success("수정되었습니다."))
-                        } else {
-                            completion(.error("실패했습니다."))
-                        }
-                    }
-                }
+            } else {
+                completion(.success("수정되었습니다."))
             }
         }
-    }
-
-    // MARK: - 그룹 회원 관리 (Task 7: 3차 그룹 설정 데이터층, MemberManagementView)
-
-    // Android getManagedMemberList(:33) 대응 — POST groupMemberList + CLUB_GRP_ID, 쿠키. Android는
-    // #listZone의 "직계 자식마다 내부 td 재귀 수집"이지만, 이 포팅은 HtmlUtil.rows(#listZone 안
-    // <tr>...</tr> 블록)로 행을 얻은 뒤 각 행의 td 블록(로컬 tdBlocks — UnivNoticeRemoteDataSource.
-    // tdBlocks/firstMatch와 동일한 파일별 로컬 헬퍼 관례, Task 2/4)에서 값을 뽑는다. td 인덱스/역할은
-    // Android 그대로: [0] 내부 첫 input value=학번, [1] 내부 첫 img src→uid(GroupRemoteDataSource.
-    // extractUid(fromImageSrc:) 재사용 — Task 7에서 internal로 승격됨), [2]=이름, [3]=학부/학과,
-    // [4]는 Android도 미사용, [5]=회원 구분, [6]=가입 일시. 행 단위 실패(태그/속성 누락)는 스킵하고
-    // (parseAnchor/parseGroupSegment와 동일 원칙), listZone 자체를 못 찾으면 .error로 강등한다(브리프
-    // Step 4).
-    func fetchManagedMembers(groupId: String, completion: @escaping (Resource<[MemberItem]>) -> Void) {
-        completion(.loading)
-        let cookie = CookieStore.shared.cookieHeader ?? ""
-        let formParams = ["CLUB_GRP_ID": groupId]
-
-        HttpClient.request(EndPoint.groupMemberList, method: "POST", headers: ["Cookie": cookie], formParams: formParams) { result in
-            switch result {
-            case .failure(let error):
-                completion(.error(error.localizedDescription))
-            case .success(let html):
-                guard let listZone = HtmlUtil.elementById("listZone", in: html) else {
-                    completion(.error("회원 목록을 불러오지 못했습니다."))
-                    return
-                }
-                completion(.success(UserRemoteDataSource.parseManagedMembers(from: listZone)))
-            }
-        }
-    }
-
-    private static func parseManagedMembers(from listZone: String) -> [MemberItem] {
-        HtmlUtil.rows(in: listZone).compactMap(UserRemoteDataSource.parseManagedMemberRow(_:))
-    }
-
-    // value는 이 경로에서 쓰지 않는 필드(Android도 이 생성자 호출에서 null로 넘긴다 — MemberItem.java
-    // 5-인자 생성자) — 빈 문자열로 채운다(브리프 "value는 이 경로 미사용 — 빈 문자열").
-    private static func parseManagedMemberRow(_ rowHtml: String) -> MemberItem? {
-        let tds = UserRemoteDataSource.tdBlocks(in: rowHtml)
-
-        guard tds.count > 6,
-              let inputTag = UserRemoteDataSource.firstMatch(pattern: "<input\\b[^>]*>", in: tds[0]),
-              let stuNum = HtmlUtil.attribute("value", in: inputTag),
-              let imgTag = UserRemoteDataSource.firstMatch(pattern: "<img\\b[^>]*>", in: tds[1]),
-              let rawSrc = HtmlUtil.attribute("src", in: imgTag),
-              let uid = GroupRemoteDataSource.extractUid(fromImageSrc: HtmlUtil.text(rawSrc)) else {
-            return nil
-        }
-        return MemberItem(
-            uid: uid,
-            name: HtmlUtil.text(tds[2]),
-            value: "",
-            stuNum: stuNum,
-            dept: HtmlUtil.text(tds[3]),
-            div: HtmlUtil.text(tds[5]),
-            regDate: HtmlUtil.text(tds[6])
-        )
-    }
-
-    // UnivNoticeRemoteDataSource.tdBlocks와 동일 — HtmlUtil.cells(in:tag:)는 텍스트만 남겨 input
-    // value/img src 같은 속성을 잃으므로, <td>...</td>의 원본 내부 HTML을 그대로 반환하는 로컬 헬퍼가
-    // 필요하다(이 파일에는 아직 없어 Task 7에서 추가).
-    private static func tdBlocks(in rowHtml: String) -> [String] {
-        let pattern = "<td[^>]*>(.*?)</td>"
-
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive, .dotMatchesLineSeparators]) else {
-            return []
-        }
-        let matches = regex.matches(in: rowHtml, range: NSRange(rowHtml.startIndex..., in: rowHtml))
-
-        return matches.compactMap { match in
-            guard let range = Range(match.range(at: 1), in: rowHtml) else {
-                return nil
-            }
-            return String(rowHtml[range])
-        }
-    }
-
-    private static func firstMatch(pattern: String, in html: String) -> String? {
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive, .dotMatchesLineSeparators]),
-              let match = regex.firstMatch(in: html, range: NSRange(html.startIndex..., in: html)),
-              let range = Range(match.range, in: html) else {
-            return nil
-        }
-        return String(html[range])
-    }
-
-    private static func randomFileName() -> String {
-        UUID().uuidString.replacingOccurrences(of: "-", with: "") + ".jpg"
-    }
-
-    private struct SyncResponse: Decodable {
-        let isError: Bool
-        let message: String?
     }
 }

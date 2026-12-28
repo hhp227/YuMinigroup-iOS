@@ -8,23 +8,21 @@
 //  순회하며 한 번에 하나씩 업로드→HTML 문단 이어붙이기를 재귀적으로 반복하지만, 1차 마이그레이션은
 //  유튜브를 범위 밖으로 두고 이미지만 다뤘으므로 State를 title/content/images([UIImage], 새로 고른
 //  것)/existingImageUrls([String], 수정 모드에서 이미 서버에 있는 것)로 단순화했다. 업로드는 순차가
-//  아니라 DispatchGroup으로 병렬 발사하되(각 MultipartRequest.upload 콜백은 HttpClient.session이 항상
-//  메인 큐로 되돌리므로 hasFailed/uploadedUrls 갱신은 스레드 경합이 없다), 실패가 하나라도 있으면
-//  addArticle/setArticle(=LMS 전송)로 넘어가지 않고 그 자리에서 에러 메시지 하나만 표시한다(부분
+//  아니라 DispatchGroup으로 병렬 발사하되(Firebase Storage 콜백은 항상
+//  메인 큐에서 오므로 hasFailed/uploadedUrls 갱신은 스레드 경합이 없다), 실패가 하나라도 있으면
+//  addArticle/setArticle로 넘어가지 않고 그 자리에서 에러 메시지 하나만 표시한다(부분
 //  업로드된 상태로 글이 등록/수정되는 것을 막는다 — 브리프의 "abort-on-upload-fail" 요구).
 //
 //  3차 Task 10에서 유튜브 첨부(state.youtubeItem, 1개 제한)를 추가했다 — Android처럼 혼합 리스트에
-//  섞어 넣는 대신 별도 필드로 두고, submit() 단계에서 buildContentHtml(ArticleRemoteDataSource)이
-//  이미지 문단들 뒤에 유튜브 조각을 붙인다(images가 업로드 대상인 것과 달리 유튜브는 그대로 넘길
+//  섞어 넣는 대신 별도 필드로 두고, submit() 단계에서 그대로
+//  ArticleRemoteDataSource에 넘긴다(images가 업로드 대상인 것과 달리 유튜브는 그대로 넘길
 //  뿐이라 uploadPendingImages 흐름에 끼워 넣을 필요가 없다).
 //
 //  CreateArticleMode는 create(group:)/edit(group:article:) 두 케이스로, 두 화면 진입점(GroupView의
 //  탭0 FAB → 작성, ArticleView의 "수정" 메뉴 → 수정)이 공유한다. edit 모드는 article의 title/content/
 //  images/youtubeId로 State를 미리 채우고, 전송 성공 시 원본 article을 베이스로 title/content/images/
-//  youtubeId/youtubePosition 다섯 필드만 덮어써 resultArticle을 만든다(uid/name/timestamp/replyCount/
-//  isAuth는 이번에 건드리지 않은 필드이므로 ArticleRemoteDataSource.setArticle이 Firebase에서 되읽어
-//  근사 재구성한 값보다 원본을 그대로 보존하는 쪽이 더 정확하다 — 특히 replyCount는 Firebase 스냅샷에
-//  애초에 없는 필드라 DataSource 쪽에서 복원할 수 없다).
+//  youtubeId/youtubePosition 다섯 필드만 덮어써 resultArticle을 만든다(replyCount는 게시글에 저장되지
+//  않아 ArticleRemoteDataSource.setArticle의 결과에 없으므로 원본 값을 지킨다).
 //
 
 import UIKit
@@ -72,9 +70,9 @@ final class CreateArticleViewModel: ObservableObject {
         self.mode = mode
         switch mode {
         case .create(let group):
-            self.articleRepository = articleRepository ?? ArticleRepository(groupId: group.id, groupKey: group.key)
+            self.articleRepository = articleRepository ?? ArticleRepository(groupKey: group.key)
         case .edit(let group, let article):
-            self.articleRepository = articleRepository ?? ArticleRepository(groupId: group.id, groupKey: group.key)
+            self.articleRepository = articleRepository ?? ArticleRepository(groupKey: group.key)
             state.title = article.title
             state.content = article.content
             state.existingImageUrls = article.images
@@ -89,7 +87,7 @@ final class CreateArticleViewModel: ObservableObject {
                     title: "",
                     thumbnail: "https://i.ytimg.com/vi/\(youtubeId)/mqdefault.jpg",
                     channelTitle: "",
-                    position: article.youtubePosition ?? 0
+                    position: article.youtubePosition ?? article.images.count
                 )
             }
         }
@@ -155,7 +153,7 @@ final class CreateArticleViewModel: ObservableObject {
 
     // 새로 고른 이미지가 없으면 업로드 단계를 건너뛰고 바로 전송한다. 있으면 각각
     // BitmapUtil.resized(maxSize: 1280)로 리사이즈한 뒤 병렬로 업로드하고, 하나라도 실패하면
-    // (hasFailed) submit(=writeArticle/modifyArticle POST)을 아예 호출하지 않는다 — 부분 업로드 방지.
+    // (hasFailed) submit을 아예 호출하지 않는다 — 부분 업로드 방지.
     private func uploadPendingImages(title: String, content: String) {
         let pending = state.images
 
@@ -207,7 +205,7 @@ final class CreateArticleViewModel: ObservableObject {
                 self?.handle(resource: resource, baseArticle: nil)
             }
         case .edit(_, let article):
-            articleRepository.setArticle(articleId: article.id, key: article.key, title: title, content: content, imageUrls: imageUrls, youtube: state.youtubeItem) { [weak self] resource in
+            articleRepository.setArticle(articleKey: article.key, title: title, content: content, imageUrls: imageUrls, youtube: state.youtubeItem) { [weak self] resource in
                 self?.handle(resource: resource, baseArticle: article)
             }
         }
@@ -225,7 +223,7 @@ final class CreateArticleViewModel: ObservableObject {
                 base.images = article.images
                 // youtubeId/youtubePosition도 title/content/images와 동일하게 이번 전송이 "건드린" 필드다
                 // — 여기서 base(=원본 article)를 되쓰면 방금 첨부/제거한 유튜브가 반영되지 않아 결함 7
-                // 수정(ArticleRemoteDataSource.updateFirebaseArticle)이 UI까지 전파되지 않는다.
+                // 수정(ArticleRemoteDataSource.setArticle)이 UI까지 전파되지 않는다.
                 base.youtubeId = article.youtubeId
                 base.youtubePosition = article.youtubePosition
                 state.resultArticle = base
