@@ -566,6 +566,7 @@ final class GroupRemoteDataSource {
                 GroupRemoteDataSource.commit(updates, root: root) { resource in
                     if case .success = resource {
                         imageURLs.forEach { StorageCleaner.delete($0) }
+                        root.child("Schedules").child(key).removeValue()
                     }
                     completion(resource)
                 }

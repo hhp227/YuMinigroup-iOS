@@ -15,6 +15,10 @@ struct ScheduleItem: Identifiable, Hashable {
     let startDate: Date
     let endDate: Date?
     let title: String
+    // 그룹 일정(Schedules/{groupKey}/{key})일 때만 값이 있다
+    var key: String?
+    var uid: String?
+    var name: String?
 }
 
 enum CalendarParser {

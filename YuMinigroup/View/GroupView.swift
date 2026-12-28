@@ -5,7 +5,7 @@
 //  Android fragment_tab_host_layout.xml + TabHostLayoutFragment 대응 — 그룹 상세 화면의 핵심.
 //  200dp CollapsingToolbar(titleEnabled=false라 그룹명은 접혔을 때도 펼쳐졌을 때도 시스템 네비게이션
 //  바 타이틀 하나로 고정 — Android가 SupportActionBar 타이틀에 그룹명을 박아두는 것과 동일 발상)
-//  위에 4탭(소식/일정/맴버/설정) + selectedTab == 0일 때만 보이는 FAB을 얹는다.
+//  위에 4탭(소식/일정/맴버/설정) + 소식/일정 탭에서만 보이는 FAB을 얹는다.
 //
 //  구조는 ParallaxTabLayout 키트의 Screen/ParallaxTabScreen.swift(read-only 예제 — CollapsingHeader가
 //  Task 2에서 일반화되기 전 버전)를 그대로 미러하되, 일반화되며 늘어난 CollapsingListScaffold
@@ -23,9 +23,7 @@
 //  Tab3View로, 탭 3(설정)은 Task 15부터 Tab4View로 교체됐다 — GroupViewModel은 브리프 지시대로 건드리지
 //  않으므로 Tab1ViewModel/Tab2ViewModel/Tab3ViewModel/Tab4ViewModel은 이 화면이 직접 소유하는 별도
 //  StateObject다(탭 전환/collapse 같은 범용 UI 상태만 계속 GroupViewModel 몫). Tab2ViewModel은
-//  Tab1ViewModel/Tab3ViewModel/Tab4ViewModel과 달리 groupId/groupKey가 필요 없다 — Android Tab2Fragment
-//  처럼 그룹 데이터가 아니라 YU 학사일정(EndPoint.schedule)을 보여주기 때문에 groupItem과
-//  무관하게 인자 없이 생성한다. Tab3ViewModel은 groupKey만 필요하다. Tab4ViewModel은 groupItem 전체(isAdmin/id/key)가
+//  그룹 일정을 읽고 지우는 데 groupKey와 isAdmin이 필요하다. Tab3ViewModel은 groupKey만 필요하다. Tab4ViewModel은 groupItem 전체(isAdmin/id/key)가
 //  필요해 Tab1ViewModel처럼 GroupItem을 그대로 받는다. 네 탭 모두 SecondTabScreen 예제와 동일하게
 //  ScrollView + CollapsingHeaderSpacer + coordinateSpace로 구성해, 활성 탭만 자신의 scrollOffset을
 //  GroupViewModel에 보고하도록 한다(비활성 탭은 isScrollTrackingEnabled: false라 preference를 아예
@@ -38,7 +36,7 @@
 //  "GroupView가 dismiss를 스레딩해야 하는지" 질문에 대한 답: 아니다, presentationMode가 환경을 타고
 //  내려가는 것만으로 충분하다).
 //
-//  FAB(탭0 전용)은 Task 17부터 CreateArticleView(.create(group:))를 .fullScreenCover로 띄운다 — FAB과
+//  FAB(탭0)은 Task 17부터 CreateArticleView(.create(group:))를 .fullScreenCover로 띄운다 — FAB과
 //  fullScreenCover 둘 다 CollapsingListScaffold의 content 클로저 안으로 옮겼는데(예전엔 바깥 ZStack이
 //  CollapsingListScaffold 전체를 감쌌다), appBarState(Android appbarLayoutExpand 미러인 setExpanded(true))가
 //  그 클로저 인자로만 주어지기 때문이다 — 작성 성공 시 tab1ViewModel.upsert(article)로 소식 탭에
@@ -73,8 +71,8 @@ struct GroupView: View {
     // 탭 0(소식) 전용 — GroupViewModel과 분리된 별도 StateObject(위 헤더 코멘트 참고).
     @StateObject private var tab1ViewModel: Tab1ViewModel
 
-    // 탭 1(일정) 전용 — groupItem 의존이 없어 커스텀 init(groupItem:) 밖에서 바로 기본값으로 생성한다.
-    @StateObject private var tab2ViewModel = Tab2ViewModel()
+    // 탭 1(일정) 전용 — 그룹 일정 때문에 groupKey와 isAdmin이 필요하다.
+    @StateObject private var tab2ViewModel: Tab2ViewModel
 
     // 탭 2(맴버) 전용 — 멤버는 Groups/{groupKey}/members에 있으므로 groupKey만 필요하다.
     @StateObject private var tab3ViewModel: Tab3ViewModel
@@ -87,6 +85,9 @@ struct GroupView: View {
     // 실제로 잡히는 스코프)에서 fullScreenCover를 달기 때문에, 이 Bool 자체는 outer body 어디서든 접근
     // 가능한 평범한 @State로 둔다.
     @State private var showCreateArticle = false
+
+    // 탭 1(일정) FAB이 여는 그룹 일정 추가 모달의 표시 여부.
+    @State private var showCreateSchedule = false
 
     // Task 9 — 툴바 채팅 아이콘이 여는 그룹 채팅방(숨김 NavigationLink) 표시 여부.
     @State private var showChat = false
@@ -106,6 +107,7 @@ struct GroupView: View {
         self.onExited = onExited
         _viewModel = StateObject(wrappedValue: GroupViewModel(groupItem: groupItem))
         _tab1ViewModel = StateObject(wrappedValue: Tab1ViewModel(groupId: groupItem.id, groupKey: groupItem.key))
+        _tab2ViewModel = StateObject(wrappedValue: Tab2ViewModel(groupKey: groupItem.key, isAdmin: groupItem.isAdmin))
         _tab3ViewModel = StateObject(wrappedValue: Tab3ViewModel(groupKey: groupItem.key))
         _tab4ViewModel = StateObject(wrappedValue: Tab4ViewModel(groupItem: groupItem))
     }
@@ -179,6 +181,14 @@ struct GroupView: View {
                 if viewModel.selectedTab == 0 {
                     FloatingActionButton(action: { showCreateArticle = true })
                         .padding(16)
+                } else if viewModel.selectedTab == 1 {
+                    FloatingActionButton(action: { showCreateSchedule = true })
+                        .padding(16)
+                        .fullScreenCover(isPresented: $showCreateSchedule) {
+                            CreateScheduleView(groupKey: viewModel.groupItem.key) { startDate in
+                                tab2ViewModel.selectMonth(startDate)
+                            }
+                        }
                 }
             }
             .fullScreenCover(isPresented: $showCreateArticle) {
