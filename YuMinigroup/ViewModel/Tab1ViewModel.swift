@@ -31,13 +31,53 @@ final class Tab1ViewModel: ObservableObject {
 
     private static let pageSize = 10
 
+    private static let maxShareContentLength = 100
+
+    // 승인 없이 가입하는 소모임인지. 확인되기 전에는 게시글 본문이 공유되지 않게 false로 둔다
+    private var isOpenGroup = false
+
     private let articleRepository: ArticleRepository
+
+    private let groupRepository = GroupRepository()
 
     init(groupId: String, groupKey: String?, articleRepository: ArticleRepository? = nil) {
         self.groupId = groupId
         self.groupKey = groupKey
         self.articleRepository = articleRepository ?? ArticleRepository(groupKey: groupKey)
         fetchNextPage()
+        fetchJoinType()
+    }
+
+    // 게시글 공유 문구 (Android ShareHelper 대응). 소모임 안에서 쓴 글이 밖으로 나가므로 작성자와 이미지는 넣지 않고,
+    // 승인이 필요한 소모임은 본문과 유튜브 링크도 뺀다
+    func shareText(for article: ArticleItem) -> String {
+        let title = article.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        var paragraphs = [title.isEmpty ? "[영남대 소모임]" : "[영남대 소모임] \(title)"]
+
+        if isOpenGroup {
+            let content = article.content.trimmingCharacters(in: .whitespacesAndNewlines)
+
+            if !content.isEmpty {
+                paragraphs.append(content.count > Self.maxShareContentLength ? String(content.prefix(Self.maxShareContentLength)) + "…" : content)
+            }
+            if let videoId = article.youtubeId, !videoId.isEmpty {
+                paragraphs.append("https://youtu.be/\(videoId)")
+            }
+        }
+        return paragraphs.joined(separator: "\n\n")
+    }
+
+    private func fetchJoinType() {
+        groupRepository.fetchGroupSetting(key: groupKey) { [weak self] resource in
+            switch resource {
+            case .loading:
+                break
+            case .success(let setting):
+                self?.isOpenGroup = setting.joinType == "0"
+            case .error:
+                self?.isOpenGroup = false
+            }
+        }
     }
 
     // Android Tab1Fragment의 RecyclerView 스크롤 리스너(마지막 아이템 노출 시 fetchNextPage) 대응.
@@ -56,6 +96,7 @@ final class Tab1ViewModel: ObservableObject {
         state.endReached = false
         articleRepository.resetPaging()
         fetchNextPage()
+        fetchJoinType()
     }
 
     // Android Tab1Fragment.mArticleActivityResultLauncher의 removeArticle 결과 반영 대응 — 이름 그대로

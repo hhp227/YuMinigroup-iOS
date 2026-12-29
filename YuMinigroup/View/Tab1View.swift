@@ -32,6 +32,7 @@ struct Tab1View: View {
     let appBarState: CollapsingAppBarState
     let isActive: Bool
     @Binding var scrollOffset: CGFloat
+    @State private var shareContent: ShareContent? = nil
 
     // uniqueKeysWithValues는 중복 id에서 fatalError로 트랩된다 — 페이지 경계에서 같은 글이 겹쳐 들어오는
     // 경우(이론상 stopRequestMore가 걸리기 전 한 응답 안에서는 없지만, 서로 다른 두 응답이 겹칠 가능성은
@@ -67,6 +68,9 @@ struct Tab1View: View {
             }
         }
         .toast(message: $viewModel.state.message)
+        .sheet(item: $shareContent) { content in
+            ActivityView(text: content.text)
+        }
     }
 
     @ViewBuilder
@@ -82,6 +86,8 @@ struct Tab1View: View {
                 ArticleListCell(article: article)
             }
             .buttonStyle(.plain)
+            // NavigationLink 라벨 안에 두면 탭이 상세 이동과 겹치므로 링크 위에 얹는다 (댓글 수와 같은 줄)
+            .overlay(shareButton(for: article), alignment: .bottomTrailing)
             .onAppear {
                 if !viewModel.state.endReached, articleId == viewModel.state.articles.last?.id {
                     viewModel.loadMore()
@@ -90,6 +96,19 @@ struct Tab1View: View {
 
             Divider()
         }
+    }
+
+    // Android article_item.xml ll_share 대응
+    private func shareButton(for article: ArticleItem) -> some View {
+        Button(action: { shareContent = ShareContent(text: viewModel.shareText(for: article)) }) {
+            Label("공유하기", systemImage: "square.and.arrow.up")
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .padding(.vertical, 12)
+                .padding(.horizontal, 16)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     // Android empty_layout("글쓰기") 대응.
@@ -105,5 +124,22 @@ struct Tab1View: View {
         }
         .buttonStyle(.plain)
         .frame(maxWidth: .infinity)
+    }
+}
+
+private struct ShareContent: Identifiable {
+    let id = UUID()
+    let text: String
+}
+
+// 시스템 공유 창
+private struct ActivityView: UIViewControllerRepresentable {
+    let text: String
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [text], applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {
     }
 }
