@@ -24,6 +24,8 @@ struct MessageRow: View {
     let separated: Bool
     let showsTimestamp: Bool
     let unreadCount: Int
+    var onImageClick: (String) -> Void = { _ in }
+    var onFileClick: (MessageItem) -> Void = { _ in }
 
     private static let timeFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -41,7 +43,7 @@ struct MessageRow: View {
             if isMine {
                 Spacer(minLength: 40)
                 messageStatus
-                bubble(background: Color.accentColor, foreground: .white)
+                content(background: Color.accentColor, foreground: .white)
             } else {
                 profileImage
 
@@ -53,7 +55,7 @@ struct MessageRow: View {
                     }
 
                     HStack(alignment: .bottom, spacing: 4) {
-                        bubble(background: .white, foreground: Color(red: 0.263, green: 0.263, blue: 0.263))
+                        content(background: .white, foreground: Color(red: 0.263, green: 0.263, blue: 0.263))
                         messageStatus
                     }
                 }
@@ -75,9 +77,89 @@ struct MessageRow: View {
             .opacity(separated ? 1 : 0)
     }
 
+    // 이미지 메시지면 말풍선 위에 이미지를 함께 보여주고, 글이 없거나 파일이면 말풍선은 숨긴다.
+    private func content(background: Color, foreground: Color) -> some View {
+        VStack(alignment: isMine ? .trailing : .leading, spacing: 4) {
+            if item.isImage {
+                image
+            }
+            if item.isFile {
+                file
+            }
+            if item.isBubbleVisible {
+                bubble(background: background, foreground: foreground)
+                    .opacity(item.isSending ? 0.75 : item.isFailed ? 0.45 : 1)
+            }
+        }
+    }
+
+    // 아직 올리지 못한 파일은 열 수 없다.
+    private var file: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "doc.fill")
+                .font(.system(size: 22))
+                .foregroundColor(.gray)
+
+            VStack(alignment: .leading, spacing: 0) {
+                Text(item.fileName ?? "")
+                    .font(.system(size: 14))
+                    .foregroundColor(Color(red: 0.263, green: 0.263, blue: 0.263))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+
+                Text(item.fileSizeText)
+                    .font(.system(size: 11))
+                    .foregroundColor(Color(red: 0.467, green: 0.467, blue: 0.467))
+            }
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color.white))
+        .overlay {
+            RoundedRectangle(cornerRadius: 8)
+                .strokeBorder(Color(white: 0.878), lineWidth: 1)
+        }
+        .opacity(item.isSending ? 0.75 : item.isFailed ? 0.45 : 1)
+        .onTapGesture {
+            if item.fileUrl != nil {
+                onFileClick(item)
+            }
+        }
+    }
+
+    // 아직 올리지 못한 이미지는 크게 볼 수 없다.
+    private var image: some View {
+        Color.gray.opacity(0.25)
+            .overlay {
+                if let url = item.image {
+                    RemoteImage(urlString: url)
+                        .scaledToFill()
+                } else if let localImage = item.localImage {
+                    Image(uiImage: localImage)
+                        .resizable()
+                        .scaledToFill()
+                }
+            }
+            .overlay {
+                if item.isSending {
+                    Color.black.opacity(0.28)
+                    ProgressView()
+                        .progressViewStyle(.circular)
+                        .tint(.white)
+                }
+            }
+            .frame(width: 220, height: 220)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if let url = item.image {
+                    onImageClick(url)
+                }
+            }
+    }
+
     // Android tv_message(bg_other_msg/bg_my_msg) 대응 — 브리프 지시 색상(좌 흰색/우 accentColor)으로 대체.
     private func bubble(background: Color, foreground: Color) -> some View {
-        Text(item.message)
+        Text(item.displayMessage)
             .font(.system(size: 16))
             .foregroundColor(foreground)
             .padding(9)
@@ -93,7 +175,14 @@ struct MessageRow: View {
                     .font(.system(size: 10, weight: .bold))
                     .foregroundColor(.accentColor)
             }
-            timestampText
+            if item.isSending || item.isFailed {
+                Text(item.isFailed ? "전송 실패" : item.isFile ? "파일 전송중..." : "이미지 전송중...")
+                    .font(.system(size: 10))
+                    .foregroundColor(item.isFailed ? Color(red: 0.776, green: 0.157, blue: 0.157) : .secondary)
+                    .fixedSize()
+            } else {
+                timestampText
+            }
         }
     }
 

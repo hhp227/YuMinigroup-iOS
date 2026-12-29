@@ -19,6 +19,7 @@
 //  브리프가 명시한 "forceBottom 초기 1회 무-애니메이션" 규칙을 자연스럽게 확장한 판단이다.
 //
 
+import Photos
 import SwiftUI
 
 struct ChatView: View {
@@ -32,6 +33,14 @@ struct ChatView: View {
     @State private var visibleMessageKeys: Set<String> = []
     @State private var viewportHeight: CGFloat = 0
     @State private var isFarFromBottom = false
+    @State private var selectorHeight: CGFloat = 320    // 마지막으로 뜬 키보드 높이. 선택 칸을 같은 높이로 연다
+    @State private var showsSelectionLimitAlert = false
+    @State private var picture: ChatPicture?
+    @State private var showsFilePicker = false
+    @State private var pickedFileURL: URL?              // 파일 선택기가 다 닫힌 뒤에 확인 창을 띄우려고 잠시 둔다
+    @State private var openingFile: MessageItem?
+
+    @FocusState private var isInputFocused: Bool
 
     private static let scrollSpaceName = "chatScrollView"
 
@@ -52,6 +61,40 @@ struct ChatView: View {
     }
 
     var body: some View {
+        content
+            .alert("파일 첨부", isPresented: isPresented($viewModel.state.selectedFile), presenting: viewModel.state.selectedFile) { file in
+                Button("취소", role: .cancel) {
+                    viewModel.cancelFile(file)
+                }
+                Button("전송") {
+                    viewModel.sendFile(file)
+                }
+            } message: { file in
+                Text("\(file.name) (\(ByteCountFormatter.string(fromByteCount: file.size, countStyle: .file)))\n이 파일을 보낼까요?")
+            }
+            .alert("파일 받기", isPresented: isPresented($openingFile), presenting: openingFile) { file in
+                Button("취소", role: .cancel) {}
+                Button("받기") {
+                    openFile(file)
+                }
+            } message: { file in
+                Text(file.fileOpenMessage)
+            }
+            .sheet(isPresented: $showsFilePicker, onDismiss: {
+                if let url = pickedFileURL {
+                    pickedFileURL = nil
+                    viewModel.selectFile(url)
+                }
+            }) {
+                DocumentPicker { url in
+                    pickedFileURL = url
+                    showsFilePicker = false
+                }
+                .ignoresSafeArea()
+            }
+    }
+
+    private var content: some View {
         VStack(spacing: 0) {
             if viewModel.isChatAvailable {
                 messageList
@@ -62,7 +105,20 @@ struct ChatView: View {
             Divider()
 
             composer
+
+            if viewModel.state.inputSelector == .emoji {
+                EmojiSelector { emoji in
+                    viewModel.inputMessage += emoji
+                }
+                .frame(height: selectorHeight)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            } else if viewModel.state.inputSelector == .image {
+                ImageSelector(images: viewModel.state.localImages, selectedImage: viewModel.state.selectedImage, onSelect: selectImage)
+                    .frame(height: selectorHeight)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
         }
+        .animation(.easeInOut(duration: 0.2), value: viewModel.state.inputSelector)
         .navigationTitle(viewModel.navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toast(message: $viewModel.state.message)
@@ -92,6 +148,22 @@ struct ChatView: View {
         } message: {
             Text("채팅방을 나가면 내 대화 내용이 모두 삭제되고 되돌릴 수 없습니다. 상대방의 대화 내용은 그대로 남습니다.")
         }
+        .alert("안내", isPresented: $showsSelectionLimitAlert) {
+            Button("확인", role: .cancel) {}
+        } message: {
+            Text("1개만 선택할 수 있습니다.")
+        }
+        .fullScreenCover(item: $picture) { picture in
+            PictureView(images: [picture.id], initialIndex: 0)
+        }
+        .onChange(of: isInputFocused) { isFocused in
+            if isFocused {
+                viewModel.hideSelector()
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { notification in
+            updateSelectorHeight(notification)
+        }
         .onChange(of: viewModel.state.isLeft) { isLeft in
             if isLeft {
                 presentationMode.wrappedValue.dismiss()
@@ -109,6 +181,52 @@ struct ChatView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
             viewModel.leaveChatRoom()
         }
+    }
+
+    // 키보드 높이에는 아래 안전 영역이 들어 있으므로 뺀다
+    private func updateSelectorHeight(_ notification: Notification) {
+        let window = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first { $0.isKeyWindow }
+
+        if let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect {
+            let height = frame.height - (window?.safeAreaInsets.bottom ?? 0)
+
+            // 외장 키보드를 쓰면 도구 막대만 떠서 높이가 아주 작다
+            if height > 150 {
+                selectorHeight = height
+            }
+        }
+    }
+
+    private func selectImage(_ image: PHAsset) {
+        if let selectedImage = viewModel.state.selectedImage, selectedImage != image {
+            showsSelectionLimitAlert = true
+        } else {
+            viewModel.toggleImage(image)
+        }
+    }
+
+    // 값이 있는 동안 창을 띄우고, 창이 닫히면 값을 비운다
+    private func isPresented<T>(_ item: Binding<T?>) -> Binding<Bool> {
+        Binding(get: { item.wrappedValue != nil }, set: { isPresented in
+            if !isPresented {
+                item.wrappedValue = nil
+            }
+        })
+    }
+
+    private func openFile(_ file: MessageItem) {
+        if let url = file.downloadUrl {
+            UIApplication.shared.open(url)
+        } else {
+            viewModel.state.message = "파일을 열 수 없습니다."
+        }
+    }
+
+    private func showPicture(_ url: String) {
+        picture = ChatPicture(id: url)
     }
 
     // Android ChatActivity "신고하기" 대응 — 채팅방 단위로 신고하고 문제 메시지는 사유에 적게 한다.
@@ -157,7 +275,9 @@ struct ChatView: View {
                                 isMine: message.from == PreferenceManager.shared.user?.uid,
                                 separated: isSeparated(at: index),
                                 showsTimestamp: showsTimestamp(at: index),
-                                unreadCount: viewModel.unreadCount(for: message)
+                                unreadCount: viewModel.unreadCount(for: message),
+                                onImageClick: showPicture,
+                                onFileClick: { openingFile = $0 }
                             )
                         }
                         .id(message.key)
@@ -176,6 +296,11 @@ struct ChatView: View {
                                 isNearBottom = false
                             }
                         }
+                    }
+
+                    if let pending = viewModel.state.pendingMessage {
+                        MessageRow(item: pending, isMine: true, separated: true, showsTimestamp: true, unreadCount: 0)
+                            .id(pending.key)
                     }
                 }
                 .background(
@@ -219,6 +344,16 @@ struct ChatView: View {
                     }
                 }
                 .animation(.easeInOut(duration: 0.2), value: showsJumpToBottom)
+            }
+            .onChange(of: viewModel.state.inputSelector) { inputSelector in
+                // 선택 칸이 열려 목록이 줄어들면 보고 있던 마지막 메시지가 가려지지 않게 한다
+                if inputSelector != .none, isNearBottom, let lastKey = viewModel.state.pendingMessage?.key ?? viewModel.state.messages.last?.key {
+                    DispatchQueue.main.async {
+                        withAnimation {
+                            proxy.scrollTo(lastKey, anchor: .bottom)
+                        }
+                    }
+                }
             }
             .onChange(of: viewModel.state.scrollCommand) { command in
                 guard let command = command else {
@@ -287,26 +422,67 @@ struct ChatView: View {
     // MARK: - 입력 바 (et_input_msg/cv_btn_send 대응)
 
     private var composer: some View {
-        HStack(spacing: 8) {
-            TextField("메시지를 입력하세요.", text: $viewModel.inputMessage)
-                .textFieldStyle(.plain)
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                actionButton("face.smiling", label: "이모티콘") {
+                    viewModel.showEmojiSelector()
+                }
 
-            Button(action: {
-                viewModel.actionSend()
-            }) {
-                Text("전송")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundColor(isInputEmpty ? .secondary : .white)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .background(isInputEmpty ? Color(uiColor: .secondarySystemBackground) : Color.accentColor)
-                    .cornerRadius(4)
+                actionButton("paperclip", label: "파일 첨부") {
+                    viewModel.hideSelector()
+                    showsFilePicker = true
+                }
+
+                actionButton("photo", label: "사진 선택", isSelected: viewModel.state.selectedImage != nil) {
+                    viewModel.showImageSelector()
+                }
+
+                Spacer()
             }
+            .padding(.horizontal, 4)
+
+            Divider()
+
+            HStack(spacing: 8) {
+                TextField("메시지를 입력하세요.", text: $viewModel.inputMessage)
+                    .textFieldStyle(.plain)
+                    .focused($isInputFocused)
+
+                Button(action: {
+                    viewModel.actionSend()
+                }) {
+                    Text("전송")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundColor(canSend ? .white : .secondary)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(canSend ? Color.accentColor : Color(uiColor: .secondarySystemBackground))
+                        .cornerRadius(4)
+                }
+                .disabled(viewModel.state.isSending)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
         .background(Color(uiColor: .systemBackground))
         .disabled(!viewModel.isChatAvailable)
+    }
+
+    private func actionButton(_ systemName: String, label: String, isSelected: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: {
+            isInputFocused = false
+            action()
+        }) {
+            Image(systemName: systemName)
+                .font(.system(size: 20))
+                .foregroundColor(isSelected ? .accentColor : .gray)
+                .frame(width: 44, height: 40)
+        }
+        .accessibilityLabel(label)
+    }
+
+    private var canSend: Bool {
+        !viewModel.state.isSending && (!isInputEmpty || viewModel.state.selectedImage != nil)
     }
 
     private var isInputEmpty: Bool {
@@ -321,6 +497,11 @@ private struct ChatContentBottomPreferenceKey: PreferenceKey {
     static func reduce(value: inout CGFloat?, nextValue: () -> CGFloat?) {
         value = nextValue() ?? value
     }
+}
+
+// 크게 볼 이미지의 URL
+private struct ChatPicture: Identifiable {
+    let id: String
 }
 
 private struct DateChip: View {

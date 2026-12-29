@@ -158,6 +158,14 @@
 		YU0000000000000000000309 /* NativeAdCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000308 /* NativeAdCell.swift */; };
 		YU0000000000000000000312 /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = YU0000000000000000000311 /* FirebaseFunctions */; };
 		YU0000000000000000000314 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = YU0000000000000000000313 /* GoogleMobileAds */; };
+		YU0000000000000000000318 /* ImageLocalDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000317 /* ImageLocalDataSource.swift */; };
+		YU0000000000000000000320 /* ImageRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000319 /* ImageRepository.swift */; };
+		YU0000000000000000000322 /* ImageSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000321 /* ImageSelector.swift */; };
+		YU0000000000000000000324 /* LocalFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000323 /* LocalFile.swift */; };
+		YU0000000000000000000326 /* FileLocalDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000325 /* FileLocalDataSource.swift */; };
+		YU0000000000000000000328 /* FileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000327 /* FileRepository.swift */; };
+		YU0000000000000000000330 /* EmojiSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000329 /* EmojiSelector.swift */; };
+		YU0000000000000000000332 /* DocumentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000331 /* DocumentPicker.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -308,6 +316,14 @@
 		YU0000000000000000000216 /* TimetableItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimetableItem.swift; sourceTree = "<group>"; };
 		YU0000000000000000000218 /* MockTimetableViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockTimetableViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000220 /* MockTimetableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockTimetableView.swift; sourceTree = "<group>"; };
+		YU0000000000000000000317 /* ImageLocalDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageLocalDataSource.swift; sourceTree = "<group>"; };
+		YU0000000000000000000319 /* ImageRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageRepository.swift; sourceTree = "<group>"; };
+		YU0000000000000000000321 /* ImageSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageSelector.swift; sourceTree = "<group>"; };
+		YU0000000000000000000323 /* LocalFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFile.swift; sourceTree = "<group>"; };
+		YU0000000000000000000325 /* FileLocalDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileLocalDataSource.swift; sourceTree = "<group>"; };
+		YU0000000000000000000327 /* FileRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileRepository.swift; sourceTree = "<group>"; };
+		YU0000000000000000000329 /* EmojiSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiSelector.swift; sourceTree = "<group>"; };
+		YU0000000000000000000331 /* DocumentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentPicker.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -401,10 +417,14 @@
 				YU0000000000000000000250 /* AuthRepository.swift */,
 				YU0000000000000000000252 /* AuthLocalDataSource.swift */,
 				YU0000000000000000000315 /* TimetableLocalDataSource.swift */,
+				YU0000000000000000000317 /* ImageLocalDataSource.swift */,
+				YU0000000000000000000325 /* FileLocalDataSource.swift */,
 				YU0000000000000000000083 /* GroupRepository.swift */,
 				YU0000000000000000000095 /* ArticleRepository.swift */,
 				YU0000000000000000000124 /* ReplyRepository.swift */,
 				YU0000000000000000000174 /* ChatRepository.swift */,
+				YU0000000000000000000319 /* ImageRepository.swift */,
+				YU0000000000000000000327 /* FileRepository.swift */,
 				YU0000000000000000000262 /* NotificationRepository.swift */,
 				YU0000000000000000000192 /* UnivNoticeRepository.swift */,
 				YU0000000000000000000202 /* SeatRepository.swift */,
@@ -526,6 +546,8 @@
 				YU0000000000000000000005 /* FloatingActionButton.swift */,
 				YU0000000000000000000007 /* DrawerScaffold.swift */,
 				YU0000000000000000000009 /* RefreshableLazyColumn.swift */,
+				YU0000000000000000000321 /* ImageSelector.swift */,
+				YU0000000000000000000329 /* EmojiSelector.swift */,
 				YU0000000000000000000011 /* CollapsingHeader.swift */,
 			);
 			path = UI;
@@ -542,6 +564,7 @@
 				YU0000000000000000000277 /* RecentArticleItem.swift */,
 				YU0000000000000000000050 /* MemberItem.swift */,
 				YU0000000000000000000170 /* MessageItem.swift */,
+				YU0000000000000000000323 /* LocalFile.swift */,
 				YU0000000000000000000298 /* ReadStatus.swift */,
 				YU0000000000000000000188 /* BbsItem.swift */,
 				YU0000000000000000000198 /* SeatItem.swift */,
@@ -571,6 +594,7 @@
 				YU0000000000000000000036 /* RemoteImage.swift */,
 				YU0000000000000000000104 /* CalendarParser.swift */,
 				YU0000000000000000000132 /* PhotoPicker.swift */,
+				YU0000000000000000000331 /* DocumentPicker.swift */,
 				YU0000000000000000000134 /* CameraPicker.swift */,
 			);
 			path = Helper;
@@ -664,6 +688,8 @@
 				YU0000000000000000000006 /* FloatingActionButton.swift in Sources */,
 				YU0000000000000000000008 /* DrawerScaffold.swift in Sources */,
 				YU0000000000000000000010 /* RefreshableLazyColumn.swift in Sources */,
+				YU0000000000000000000322 /* ImageSelector.swift in Sources */,
+				YU0000000000000000000330 /* EmojiSelector.swift in Sources */,
 				YU0000000000000000000012 /* CollapsingHeader.swift in Sources */,
 				YU0000000000000000000017 /* Resource.swift in Sources */,
 				YU0000000000000000000019 /* AppError.swift in Sources */,
@@ -741,6 +767,7 @@
 				YU0000000000000000000129 /* ArticleView.swift in Sources */,
 				YU0000000000000000000131 /* ReplyListCell.swift in Sources */,
 				YU0000000000000000000133 /* PhotoPicker.swift in Sources */,
+				YU0000000000000000000332 /* DocumentPicker.swift in Sources */,
 				YU0000000000000000000135 /* CameraPicker.swift in Sources */,
 				YU0000000000000000000137 /* CreateArticleViewModel.swift in Sources */,
 				YU0000000000000000000139 /* CreateArticleView.swift in Sources */,
@@ -760,9 +787,12 @@
 				YU0000000000000000000167 /* CreateGroupViewModel.swift in Sources */,
 				YU0000000000000000000169 /* CreateGroupView.swift in Sources */,
 				YU0000000000000000000171 /* MessageItem.swift in Sources */,
+				YU0000000000000000000324 /* LocalFile.swift in Sources */,
 				YU0000000000000000000299 /* ReadStatus.swift in Sources */,
 				YU0000000000000000000173 /* ChatRemoteDataSource.swift in Sources */,
 				YU0000000000000000000175 /* ChatRepository.swift in Sources */,
+				YU0000000000000000000320 /* ImageRepository.swift in Sources */,
+				YU0000000000000000000328 /* FileRepository.swift in Sources */,
 				YU0000000000000000000177 /* ChatViewModel.swift in Sources */,
 				YU0000000000000000000179 /* ChatView.swift in Sources */,
 				YU0000000000000000000181 /* MessageRow.swift in Sources */,
@@ -784,6 +814,8 @@
 				YU0000000000000000000205 /* SeatViewModel.swift in Sources */,
 				YU0000000000000000000207 /* SeatView.swift in Sources */,
 				YU0000000000000000000316 /* TimetableLocalDataSource.swift in Sources */,
+				YU0000000000000000000318 /* ImageLocalDataSource.swift in Sources */,
+				YU0000000000000000000326 /* FileLocalDataSource.swift in Sources */,
 				YU0000000000000000000209 /* TimetableRemoteDataSource.swift in Sources */,
 				YU0000000000000000000211 /* TimetableRepository.swift in Sources */,
 				YU0000000000000000000213 /* SemesterTimetableViewModel.swift in Sources */,
@@ -935,6 +967,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = YuMinigroup/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "게시글, 프로필, 그룹 사진 촬영에 사용됩니다";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "채팅에서 보낼 사진을 고르는 데 사용됩니다";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -967,6 +1000,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = YuMinigroup/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "게시글, 프로필, 그룹 사진 촬영에 사용됩니다";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "채팅에서 보낼 사진을 고르는 데 사용됩니다";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

@@ -34,7 +34,17 @@
 //  노출한다.
 //
 
-import Foundation
+import Photos
+import UIKit
+
+// 키보드 자리에 펼치는 선택 칸
+enum InputSelector {
+    case none
+
+    case emoji
+
+    case image
+}
 
 final class ChatViewModel: ObservableObject {
     struct ScrollCommand: Equatable {
@@ -54,6 +64,12 @@ final class ChatViewModel: ObservableObject {
         var message: String?             // 토스트
         var scrollCommand: ScrollCommand?
         var isLeft = false               // 채팅방 나가기 완료 — 화면을 닫는다
+        var pendingMessage: MessageItem? // 업로드 중이거나 실패한 이미지, 파일 메시지 — 목록 맨 아래에 보여준다
+        var localImages: PHFetchResult<PHAsset>?
+        var selectedImage: PHAsset?      // 한 번에 한 장만 보낼 수 있다
+        var selectedFile: LocalFile?     // 골랐지만 아직 보낼지 확인하지 않은 파일
+        var inputSelector = InputSelector.none
+        var isSending = false
     }
 
     @Published var state = State()
@@ -65,6 +81,8 @@ final class ChatViewModel: ObservableObject {
     let chatName: String
 
     private static let limit = 15
+    private static let imageFailureMessage = "이미지를 보내지 못했습니다."
+    private static let fileFailureMessage = "파일을 보내지 못했습니다."
 
     private var cursor: String?
     private var firstMessageKey: String?
@@ -78,6 +96,8 @@ final class ChatViewModel: ObservableObject {
     private var lastReadKey: String?
 
     private let repository: ChatRepository
+    private let imageRepository = ImageRepository()
+    private let fileRepository = FileRepository()
     private let notificationRepository = NotificationRepository()
 
     init(receiver: String?, isGroupChat: Bool, chatName: String, repository: ChatRepository = ChatRepository()) {
@@ -121,11 +141,44 @@ final class ChatViewModel: ObservableObject {
         cursor = nil
     }
 
+    func showEmojiSelector() {
+        state.inputSelector = .emoji
+    }
+
+    // 열 때마다 새로 읽어 방금 찍은 사진도 보이게 한다.
+    func showImageSelector() {
+        imageRepository.requestAuthorization { [weak self] isGranted in
+            if isGranted {
+                self?.state.inputSelector = .image
+                self?.imageRepository.fetchImages { [weak self] images in
+                    self?.state.localImages = images
+                }
+            } else {
+                self?.state.message = "사진을 보내려면 설정에서 사진 접근을 허용해 주세요."
+            }
+        }
+    }
+
+    func hideSelector() {
+        if state.inputSelector != .none {
+            state.inputSelector = .none
+        }
+    }
+
+    // 이미 선택한 사진이면 선택을 푼다.
+    func toggleImage(_ image: PHAsset) {
+        state.selectedImage = image == state.selectedImage ? nil : image
+    }
+
     // Android ChatViewModel.actionSend() 대응 — 검증 순서(빈 입력 → 대상 없음 → 전송 불가)까지 동일.
     func actionSend() {
         let trimmed = inputMessage.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        guard !trimmed.isEmpty else {
+        guard !state.isSending else {
+            return
+        }
+        hideSelector()
+        guard !trimmed.isEmpty || state.selectedImage != nil else {
             state.message = "메시지를 입력하세요."
             return
         }
@@ -133,16 +186,169 @@ final class ChatViewModel: ObservableObject {
             state.message = "채팅 대상 정보가 없습니다."
             return
         }
-        guard let user = PreferenceManager.shared.user,
-              let sent = repository.sendMessage(user: user, receiver: receiver, isGroupChat: isGroupChat, text: trimmed) else {
+        guard let user = PreferenceManager.shared.user, let uid = user.uid else {
             state.message = "채팅을 사용할 수 없습니다."
             return
         }
+        if let image = state.selectedImage {
+            state.selectedImage = nil
+            inputMessage = ""
+            sendImage(image, text: trimmed, user: user, uid: uid, receiver: receiver)
+        } else if let sent = repository.sendMessage(user: user, receiver: receiver, isGroupChat: isGroupChat, text: trimmed) {
+            // 전송에 실패해 남겨 둔 메시지는 다음 메시지를 보낼 때 치운다
+            state.pendingMessage = nil
+            inputMessage = ""
+            addSentMessage(sent)
+        } else {
+            state.message = "채팅을 사용할 수 없습니다."
+        }
+    }
+
+    func selectFile(_ url: URL) {
+        do {
+            state.selectedFile = try fileRepository.getFile(url)
+        } catch {
+            state.message = error.localizedDescription
+        }
+    }
+
+    func cancelFile(_ file: LocalFile) {
+        state.selectedFile = nil
+        fileRepository.removeFile(file)
+    }
+
+    // 전송 도중 화면을 나가도 끝까지 보내도록 콜백에서 self를 붙잡아 둔다.
+    func sendFile(_ file: LocalFile) {
+        guard !state.isSending else {
+            state.message = "전송 중입니다. 잠시 후 다시 시도해 주세요."
+            cancelFile(file)
+            return
+        }
+        guard let receiver = receiver, let user = PreferenceManager.shared.user, let uid = user.uid else {
+            state.message = "채팅을 사용할 수 없습니다."
+            cancelFile(file)
+            return
+        }
+        let key = UUID().uuidString
+
+        state.selectedFile = nil
+        state.isSending = true
+        state.pendingMessage = MessageItem(key: key, from: uid, name: user.name ?? "", message: MessageItem.fileMessage(fileName: file.name),
+                                           type: "file", seen: false, timestamp: Int64(Date().timeIntervalSince1970 * 1000),
+                                           fileName: file.name, fileSize: file.size, isSending: true)
+        state.scrollCommand = ScrollCommand(kind: .forceBottom, key: key, token: UUID())
+        repository.addChatFile(uid: uid, file: file) { result in
+            self.fileRepository.removeFile(file)
+            switch result {
+            case .success(let url):
+                self.sendFileMessage(file: file, url: url, user: user, receiver: receiver)
+            case .failure:
+                self.onUploadFailure(text: "", message: ChatViewModel.fileFailureMessage)
+            }
+        }
+    }
+
+    private func addSentMessage(_ sent: MessageItem) {
         knownKeys.insert(sent.key)
         state.messages.append(sent)
         markAsRead()
         state.scrollCommand = ScrollCommand(kind: .forceBottom, key: sent.key, token: UUID())
-        inputMessage = ""
+    }
+
+    // 전송 도중 화면을 나가도 끝까지 보내도록 여기서부터는 self를 붙잡아 둔다.
+    private func sendImage(_ image: PHAsset, text: String, user: User, uid: String, receiver: String) {
+        let key = UUID().uuidString
+
+        state.isSending = true
+        state.pendingMessage = MessageItem(key: key, from: uid, name: user.name ?? "", message: MessageItem.imageMessage(text: text),
+                                           type: "image", seen: false, timestamp: Int64(Date().timeIntervalSince1970 * 1000), isSending: true)
+        state.scrollCommand = ScrollCommand(kind: .forceBottom, key: key, token: UUID())
+        imageRepository.requestThumbnail(image) { [weak self] thumbnail in
+            if self?.state.pendingMessage?.key == key {
+                self?.state.pendingMessage?.localImage = thumbnail
+            }
+        }
+        imageRepository.compressImage(image) { result in
+            switch result {
+            case .success(let imageData):
+                self.uploadImage(imageData, text: text, user: user, uid: uid, receiver: receiver)
+            case .failure:
+                self.onUploadFailure(text: text, message: ChatViewModel.imageFailureMessage)
+            }
+        }
+    }
+
+    private func uploadImage(_ imageData: Data, text: String, user: User, uid: String, receiver: String) {
+        repository.addChatImage(uid: uid, imageData: imageData) { result in
+            switch result {
+            case .success(let url):
+                if let image = UIImage(data: imageData) {
+                    // 방금 올린 이미지를 다시 내려받지 않게 한다
+                    RemoteImage.replace(image, for: url)
+                }
+                self.sendImageMessage(url: url, text: text, user: user, receiver: receiver)
+            case .failure:
+                self.onUploadFailure(text: text, message: ChatViewModel.imageFailureMessage)
+            }
+        }
+    }
+
+    private func sendImageMessage(url: String, text: String, user: User, receiver: String) {
+        var sentKey: String?
+        let sent = repository.sendImageMessage(user: user, receiver: receiver, isGroupChat: isGroupChat,
+                                               text: MessageItem.imageMessage(text: text), image: url) { [weak self] _ in
+            StorageCleaner.delete(url)
+            self?.onMessageRejected(key: sentKey, text: text, message: ChatViewModel.imageFailureMessage)
+        }
+
+        sentKey = sent?.key
+        onSendRequested(sent, url: url, text: text, failureMessage: ChatViewModel.imageFailureMessage)
+    }
+
+    private func sendFileMessage(file: LocalFile, url: String, user: User, receiver: String) {
+        var sentKey: String?
+        let sent = repository.sendFileMessage(user: user, receiver: receiver, isGroupChat: isGroupChat,
+                                              text: MessageItem.fileMessage(fileName: file.name), file: file, fileUrl: url) { [weak self] _ in
+            StorageCleaner.delete(url)
+            self?.onMessageRejected(key: sentKey, text: "", message: ChatViewModel.fileFailureMessage)
+        }
+
+        sentKey = sent?.key
+        onSendRequested(sent, url: url, text: "", failureMessage: ChatViewModel.fileFailureMessage)
+    }
+
+    // 업로드가 끝나 메시지를 보냈으면 전송 중이던 항목을 보낸 메시지로 바꾼다.
+    private func onSendRequested(_ sent: MessageItem?, url: String, text: String, failureMessage: String) {
+        if let sent = sent {
+            state.isSending = false
+            state.pendingMessage = nil
+            addSentMessage(sent)
+        } else {
+            StorageCleaner.delete(url)
+            onUploadFailure(text: text, message: failureMessage)
+        }
+    }
+
+    private func onMessageRejected(key: String?, text: String, message: String) {
+        if let index = state.messages.lastIndex(where: { $0.key == key }) {
+            state.messages[index].isFailed = true
+        }
+        notifySendFailure(text: text, message: message)
+    }
+
+    private func onUploadFailure(text: String, message: String) {
+        state.isSending = false
+        state.pendingMessage?.isSending = false
+        state.pendingMessage?.isFailed = true
+        notifySendFailure(text: text, message: message)
+    }
+
+    // 그사이 새로 쓴 글이 없으면 입력했던 글을 되돌린다.
+    private func notifySendFailure(text: String, message: String) {
+        if inputMessage.isEmpty {
+            inputMessage = text
+        }
+        state.message = message
     }
 
     // ChatView.onAppear 대응 — 초기 로드 이후 마지막 key 다음부터 실시간 수신(스펙 §3.5 개선 2).
@@ -210,7 +416,7 @@ final class ChatViewModel: ObservableObject {
 
     // 안 읽은 사람 수. 읽음 기록을 받지 못했으면 0
     func unreadCount(for item: MessageItem) -> Int {
-        return readStatus?.unreadCount(key: item.key, from: item.from, timestamp: item.timestamp, currentUserUid: PreferenceManager.shared.user?.uid) ?? 0
+        return item.isFailed ? 0 : readStatus?.unreadCount(key: item.key, from: item.from, timestamp: item.timestamp, currentUserUid: PreferenceManager.shared.user?.uid) ?? 0
     }
 
     // 마지막 메시지까지 읽었다고 기록한다. 이미 기록한 위치보다 뒤로 돌아가지 않는다

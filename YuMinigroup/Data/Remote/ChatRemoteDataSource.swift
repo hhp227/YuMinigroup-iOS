@@ -32,10 +32,17 @@
 import Foundation
 import FirebaseAuth
 import FirebaseDatabase
+import FirebaseStorage
 
 final class ChatRemoteDataSource {
     // 채팅 목록에서 안 읽은 메시지를 세는 범위. 화면에는 99+까지만 표시한다
     private static let unreadLimit: UInt = 100
+
+    // 기본값(10분)이면 연결이 끊겼을 때 전송 중 상태가 너무 오래 이어진다
+    private static let maxUploadRetryTime: TimeInterval = 60
+
+    // Content-Disposition 헤더에 그대로 쓸 수 있는 글자. 나머지는 퍼센트 인코딩한다
+    private static let fileNameCharacters = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._")
 
     private var readStatusObservers = [(reference: DatabaseReference, handle: DatabaseHandle)]()
 
@@ -175,22 +182,92 @@ final class ChatRemoteDataSource {
         }
     }
 
+    // 채팅 이미지를 Storage에 올리고 다운로드 URL을 돌려준다
+    func addChatImage(uid: String, imageData: Data, completion: @escaping (Result<String, Error>) -> Void) {
+        let storageReference = createStorageReference(uid: uid, fileExtension: "jpg")
+        let metadata = StorageMetadata()
+
+        metadata.contentType = "image/jpeg"
+        storageReference.putData(imageData, metadata: metadata) { _, error in
+            ChatRemoteDataSource.fetchDownloadUrl(storageReference, uploadError: error, completion: completion)
+        }
+    }
+
+    // 채팅 파일을 Storage에 올리고 다운로드 URL을 돌려준다
+    func addChatFile(uid: String, file: LocalFile, completion: @escaping (Result<String, Error>) -> Void) {
+        let storageReference = createStorageReference(uid: uid, fileExtension: file.url.pathExtension)
+        let metadata = StorageMetadata()
+
+        metadata.contentType = file.mimeType
+        // 브라우저가 파일을 바로 열지 않고 원래 이름으로 내려받게 한다
+        metadata.contentDisposition = "attachment; filename*=UTF-8''\(file.name.addingPercentEncoding(withAllowedCharacters: ChatRemoteDataSource.fileNameCharacters) ?? "file")"
+        storageReference.putFile(from: file.url, metadata: metadata) { _, error in
+            ChatRemoteDataSource.fetchDownloadUrl(storageReference, uploadError: error, completion: completion)
+        }
+    }
+
+    // 새 폴더는 Storage 규칙을 따로 열어야 하므로 이미 쓰고 있는 유저별 이미지 폴더에 올린다
+    private func createStorageReference(uid: String, fileExtension: String) -> StorageReference {
+        let storage = Storage.storage()
+        let isValidExtension = fileExtension.range(of: "^[A-Za-z0-9]{1,10}$", options: .regularExpression) != nil
+        let fileName = "chat_\(Int64(Date().timeIntervalSince1970 * 1000))" + (isValidExtension ? "." + fileExtension : "")
+
+        storage.maxUploadRetryTime = ChatRemoteDataSource.maxUploadRetryTime
+        return storage.reference(withPath: "article_images").child(uid).child(fileName)
+    }
+
+    private static func fetchDownloadUrl(_ storageReference: StorageReference, uploadError: Error?, completion: @escaping (Result<String, Error>) -> Void) {
+        if let uploadError = uploadError {
+            completion(.failure(uploadError))
+        } else {
+            storageReference.downloadURL { url, error in
+                DispatchQueue.main.async {
+                    if let url = url {
+                        completion(.success(url.absoluteString))
+                    } else {
+                        completion(.failure(error ?? AppError(message: "업로드에 실패했습니다.")))
+                    }
+                }
+            }
+        }
+    }
+
     // push 선발급 key로 만든 로컬 MessageItem 반환(미구성/uid 없음 → nil). 1:1은 양쪽 경로 원자 미러 기록.
     @discardableResult
     func sendMessage(user: User, receiver: String, isGroupChat: Bool, text: String) -> MessageItem? {
+        return sendMessage(user: user, receiver: receiver, isGroupChat: isGroupChat, text: text, type: "text", attachment: [:], onFailure: nil)
+    }
+
+    // 서버가 메시지를 거절하면 onFailure를 부른다.
+    func sendImageMessage(user: User, receiver: String, isGroupChat: Bool, text: String, image: String, onFailure: @escaping (Error) -> Void) -> MessageItem? {
+        return sendMessage(user: user, receiver: receiver, isGroupChat: isGroupChat, text: text, type: "image", attachment: ["image": image], onFailure: onFailure)
+    }
+
+    // 서버가 메시지를 거절하면 onFailure를 부른다.
+    func sendFileMessage(user: User, receiver: String, isGroupChat: Bool, text: String, file: LocalFile, fileUrl: String, onFailure: @escaping (Error) -> Void) -> MessageItem? {
+        return sendMessage(user: user, receiver: receiver, isGroupChat: isGroupChat, text: text, type: "file",
+                           attachment: ["fileUrl": fileUrl, "fileName": file.name, "fileSize": file.size], onFailure: onFailure)
+    }
+
+    private func sendMessage(user: User, receiver: String, isGroupChat: Bool, text: String, type: String, attachment: [String: Any], onFailure: ((Error) -> Void)?) -> MessageItem? {
         guard let root = FirebaseRef.database(), let uid = user.uid else { return nil }
         let messagesRef = root.child("Messages")
         let timestamp = Int64(Date().timeIntervalSince1970 * 1000)
-        let map: [String: Any] = ["from": uid, "name": user.name ?? "", "message": text,
-                                  "type": "text", "seen": false, "timestamp": timestamp]
+        var map: [String: Any] = ["from": uid, "name": user.name ?? "", "message": text,
+                                  "type": type, "seen": false, "timestamp": timestamp]
+        let completion: (Error?, DatabaseReference) -> Void = { error, _ in
+            if let error = error {
+                onFailure?(error)
+            }
+        }
 
+        map.merge(attachment) { _, new in new }
         if isGroupChat {
             let ref = messagesRef.child(receiver).childByAutoId()
 
             guard let key = ref.key else { return nil }
-            ref.setValue(map)
-            return MessageItem(key: key, from: uid, name: user.name ?? "", message: text,
-                               type: "text", seen: false, timestamp: timestamp)
+            ref.setValue(map, withCompletionBlock: completion)
+            return ChatRemoteDataSource.decode(key: key, map)
         }
         // 최종 리뷰 수정(Finding 2) — receiver == uid(자기 자신에게 1:1 전송)면 아래
         // updateChildValues 딕셔너리 리터럴의 두 키("\(receiver)/\(uid)/\(pushId)"와
@@ -200,9 +277,9 @@ final class ChatRemoteDataSource {
         guard receiver != uid else { return nil }
         guard let pushId = messagesRef.child(uid).child(receiver).childByAutoId().key else { return nil }
         messagesRef.updateChildValues(["\(receiver)/\(uid)/\(pushId)": map,   // 상대 쪽
-                                        "\(uid)/\(receiver)/\(pushId)": map])  // 내 쪽 — 동일 pushId 원자 미러
-        return MessageItem(key: pushId, from: uid, name: user.name ?? "", message: text,
-                           type: "text", seen: false, timestamp: timestamp)
+                                        "\(uid)/\(receiver)/\(pushId)": map],  // 내 쪽 — 동일 pushId 원자 미러
+                                      withCompletionBlock: completion)
+        return ChatRemoteDataSource.decode(key: pushId, map)
     }
 
     // 1:1 채팅방에서 내 쪽 대화만 지운다. 상대방 쪽(Messages/{상대}/{나})은 건드리지 않는다.
@@ -558,17 +635,24 @@ final class ChatRemoteDataSource {
     }
 
     private static func decode(_ snapshot: DataSnapshot) -> MessageItem? {
-        guard let dict = snapshot.value as? [String: Any],
-              let from = dict["from"] as? String,
+        return (snapshot.value as? [String: Any]).flatMap { decode(key: snapshot.key, $0) }
+    }
+
+    private static func decode(key: String, _ dict: [String: Any]) -> MessageItem? {
+        guard let from = dict["from"] as? String,
               let message = dict["message"] as? String else {
             return nil
         }
-        return MessageItem(key: snapshot.key,
+        return MessageItem(key: key,
                            from: from,
                            name: dict["name"] as? String ?? "",
                            message: message,
                            type: dict["type"] as? String ?? "text",
                            seen: (dict["seen"] as? Bool) ?? (dict["seen"] as? NSNumber)?.boolValue ?? false,
-                           timestamp: (dict["timestamp"] as? NSNumber)?.int64Value ?? 0)
+                           timestamp: (dict["timestamp"] as? NSNumber)?.int64Value ?? 0,
+                           image: dict["image"] as? String,
+                           fileUrl: dict["fileUrl"] as? String,
+                           fileName: dict["fileName"] as? String,
+                           fileSize: (dict["fileSize"] as? NSNumber)?.int64Value ?? 0)
     }
 }
