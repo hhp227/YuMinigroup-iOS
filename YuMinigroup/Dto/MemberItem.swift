@@ -15,4 +15,9 @@ struct MemberItem: Codable, Identifiable, Hashable {
     var uid, name, value: String     // value = 프로필 이미지 식별자(Android 미러)
     var stuNum, dept, div, regDate: String?  // Android MemberItem 확장 필드 미러
     var isPending = false            // 가입 승인을 기다리는 중인지
+
+    // 학과와 입학년도 중 있는 것만 잇는다 (예: 컴퓨터학부 · 21학번)
+    var schoolInfo: String {
+        return [dept, stuNum].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+    }
 }

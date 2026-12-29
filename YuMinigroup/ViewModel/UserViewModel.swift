@@ -2,15 +2,8 @@
 //  UserViewModel.swift
 //  YuMinigroup
 //
-//  Android viewmodel.UserViewModel 대응 — UserDialogView(맴버 미니 프로필)가 보여줄 MemberItem 하나를
-//  들고 있는 최소 VM. Android는 SavedStateHandle에서 uid/name/value 세 필드만 꺼내 쓰지만(맴버 그리드가
-//  넘긴 것도 그 세 필드뿐), 여기서는 Tab3View가 이미 들고 있는 MemberItem 값을 그대로 물려받으므로
-//  Android처럼 필드를 다시 분해하지 않고 member 전체를 보관한다(stuNum/dept는 Android 원본 경로에서도
-//  채워지지 않아 nil인 채로 넘어오지만, UserDialogView가 nil-safe하게 조건부로만 그린다).
-//
-//  Android의 isAuth()(본인 프로필이면 "메시지 보내기" 버튼을 숨기는 데 쓰임)를 isSelf로 미러한다 —
-//  Task 9부터 "메시지 보내기"가 실제 ChatView로 연결되므로, 본인 프로필에서는 자기 자신과의 1:1
-//  채팅을 여는 것을 막기 위해 버튼 자체를 숨긴다(UserDialogView.actionBar 참고).
+//  Android viewmodel.UserViewModel 대응 — 멤버 정보 창(UserDialogView). 이름과 사진은 목록에서 받은 member로
+//  먼저 보여주고, 학과·입학년도·역할·가입일은 읽는 대로 memberInfo에 채운다.
 //
 
 import Foundation
@@ -18,12 +11,26 @@ import Foundation
 final class UserViewModel: ObservableObject {
     let member: MemberItem
 
-    // Android UserViewModel.isAuth() 미러 — 현재 로그인 사용자와 이 카드의 대상이 같은 사람인지.
+    // 읽기 전에는 nil이다.
+    @Published private(set) var memberInfo: MemberItem?
+
+    private let userRepository = UserRepository()
+
+    // Android UserViewModel.isAuth() 미러 — 내 정보면 "메시지 보내기"를 숨긴다.
     var isSelf: Bool {
         PreferenceManager.shared.user?.uid == member.uid
     }
 
-    init(member: MemberItem) {
+    init(member: MemberItem, groupKey: String?) {
         self.member = member
+        fetchMemberInfo(groupKey: groupKey)
+    }
+
+    private func fetchMemberInfo(groupKey: String?) {
+        userRepository.fetchMemberInfo(groupKey: groupKey, uid: member.uid) { [weak self] resource in
+            if case .success(let memberInfo) = resource {
+                self?.memberInfo = memberInfo
+            }
+        }
     }
 }

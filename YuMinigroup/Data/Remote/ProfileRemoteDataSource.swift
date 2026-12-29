@@ -50,6 +50,21 @@ final class ProfileRemoteDataSource {
         }
     }
 
+    func updateProfileVisibility(uid: String, visibility: ProfileVisibility, completion: @escaping (Resource<ProfileVisibility>) -> Void) {
+        guard let root = FirebaseRef.database() else {
+            completion(.error(ProfileRemoteDataSource.notConfiguredMessage))
+            return
+        }
+        completion(.loading)
+        root.child("Users").child(uid).updateChildValues(visibility.toMap()) { error, _ in
+            if let error = error {
+                completion(.error(error.localizedDescription))
+            } else {
+                completion(.success(visibility))
+            }
+        }
+    }
+
     // 표시하는 쪽이 uid로 URL을 만들므로(EndPoint.userImage) 경로를 uid로 고정하고 덮어쓴다.
     func uploadProfileImage(uid: String, imageData: Data, completion: @escaping (Resource<String>) -> Void) {
         guard FirebaseRef.isConfigured else {

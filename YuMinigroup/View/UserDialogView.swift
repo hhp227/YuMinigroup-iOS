@@ -6,11 +6,8 @@
 //  탭 시 뜨는 미니 프로필. iOS 15.6 호환을 위해 커스텀 다이얼로그 대신 표준 .sheet로 띄운다(Tab3View가
 //  호출부).
 //
-//  fragment_user.xml은 학번/학과 TextView 두 칸을 레이아웃에만 두고 실제로 데이터 바인딩을 걸지 않는다
-//  (android:text가 비어 있음 — Android 자체가 이 화면에서 학번/학과를 그리지 않는, 즉 죽은 마크업이다).
-//  MemberItem.stuNum/dept는 이 화면이 실제로 쓰는 fetchMembers 경로에서 애초에 nil로만 채워지므로
-//  (UserRemoteDataSource.fetchMembers 참고), 아래 학번/학과 줄은 값이 있을 때만 그리는 nil-safe
-//  방어로 남겨둔다(향후 멤버 상세 API가 두 필드를 채우게 되면 자동으로 나타난다).
+//  학과, 입학년도, 역할, 가입일은 창을 연 뒤에 읽으며, 모르는 값은 줄째로 숨긴다. 전체 학번, 이메일,
+//  전화번호는 본인 동의 없이 공개할 수 없으므로 보여주지 않는다.
 //
 //  "메시지 보내기" 버튼은 Android UserDialogFragment.onSendClick가 ChatActivity로 바로 연결하는 것과
 //  동일하게, 탭하면 onSendMessage()를 호출해 호출부(Tab3View)가 ChatView(1:1)를 push하도록 위임한다.
@@ -21,9 +18,15 @@
 import SwiftUI
 
 struct UserDialogView: View {
-    @ObservedObject var viewModel: UserViewModel
-    let onSendMessage: () -> Void
+    // 호출부가 다시 그려져도 읽은 정보가 사라지지 않게 창이 직접 들고 있는다.
+    @StateObject private var viewModel: UserViewModel
+    private let onSendMessage: () -> Void
     @Environment(\.presentationMode) private var presentationMode
+
+    init(member: MemberItem, groupKey: String?, onSendMessage: @escaping () -> Void) {
+        _viewModel = StateObject(wrappedValue: UserViewModel(member: member, groupKey: groupKey))
+        self.onSendMessage = onSendMessage
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -51,7 +54,7 @@ struct UserDialogView: View {
         }
     }
 
-    // Android ll_container(iv_profile_image + tv_name + 학번/학과 두 줄) 대응.
+    // Android ll_container(iv_profile_image + tv_name + tv_role + tv_school_info + tv_join_date) 대응.
     private var infoRow: some View {
         HStack(alignment: .top, spacing: 8) {
             RemoteImage(urlString: EndPoint.userImage(uid: viewModel.member.uid), placeholder: Image(systemName: "person.crop.circle.fill"))
@@ -60,16 +63,28 @@ struct UserDialogView: View {
                 .clipShape(Circle())
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(viewModel.member.name)
-                    .font(.system(size: 16))
+                HStack(spacing: 6) {
+                    Text(viewModel.member.name)
+                        .font(.system(size: 16))
 
-                if let stuNum = viewModel.member.stuNum, !stuNum.isEmpty {
-                    Text(stuNum)
+                    if let role = viewModel.memberInfo?.div {
+                        Text(role)
+                            .font(.system(size: 11))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Capsule().fill(Color.accentColor))
+                            .fixedSize()
+                    }
+                }
+
+                if let schoolInfo = viewModel.memberInfo?.schoolInfo, !schoolInfo.isEmpty {
+                    Text(schoolInfo)
                         .font(.system(size: 13))
                         .foregroundColor(.secondary)
                 }
-                if let dept = viewModel.member.dept, !dept.isEmpty {
-                    Text(dept)
+                if let joinDate = viewModel.memberInfo?.regDate {
+                    Text("\(joinDate) 가입")
                         .font(.system(size: 13))
                         .foregroundColor(.secondary)
                 }

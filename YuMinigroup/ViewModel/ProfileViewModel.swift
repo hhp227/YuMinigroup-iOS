@@ -15,6 +15,7 @@ final class ProfileViewModel: ObservableObject {
     struct State {
         var user: User?
         var pickedImage: UIImage?
+        var visibility: ProfileVisibility?    // 아직 읽지 못했으면 nil이고, 이때는 설정을 바꿀 수 없다
         var isLoading = false
         var message: String?
     }
@@ -26,6 +27,7 @@ final class ProfileViewModel: ObservableObject {
     init(profileRepository: ProfileRepository = ProfileRepository()) {
         self.profileRepository = profileRepository
         self.state = State(user: profileRepository.user)
+        fetchVisibility()
     }
 
     // Android ProfileActivity와 같이 로그인할 때 저장한 사용자 정보를 보여준다.
@@ -83,6 +85,47 @@ final class ProfileViewModel: ObservableObject {
             case .error(let message, _):
                 self.state.isLoading = false
                 self.state.message = message
+            }
+        }
+    }
+
+    func setDepartmentPublic(_ isPublic: Bool) {
+        if var visibility = state.visibility {
+            visibility.isDepartmentPublic = isPublic
+            updateVisibility(visibility)
+        }
+    }
+
+    func setUserNumberPublic(_ isPublic: Bool) {
+        if var visibility = state.visibility {
+            visibility.isUserNumberPublic = isPublic
+            updateVisibility(visibility)
+        }
+    }
+
+    private func fetchVisibility() {
+        profileRepository.fetchProfileVisibility { [weak self] resource in
+            DispatchQueue.main.async {
+                switch resource {
+                case .loading:
+                    break
+                case .success(let visibility):
+                    self?.state.visibility = visibility
+                case .error:
+                    self?.state.visibility = nil
+                    self?.state.message = "공개 설정을 불러오지 못했습니다."
+                }
+            }
+        }
+    }
+
+    // 먼저 화면에 반영하고, 저장하지 못하면 저장되어 있는 값을 다시 읽어 되돌린다
+    private func updateVisibility(_ visibility: ProfileVisibility) {
+        state.visibility = visibility
+        profileRepository.updateProfileVisibility(visibility) { [weak self] resource in
+            if case .error = resource {
+                self?.state.message = "공개 설정을 저장하지 못했습니다."
+                self?.fetchVisibility()
             }
         }
     }

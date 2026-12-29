@@ -24,7 +24,7 @@ final class Tab3ViewModel: ObservableObject {
 
     private static let pageSize = 40
 
-    private let groupKey: String?
+    let groupKey: String?
     private let userRepository: UserRepository
 
     init(groupKey: String?, userRepository: UserRepository = UserRepository()) {

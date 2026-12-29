@@ -166,6 +166,7 @@
 		YU0000000000000000000328 /* FileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000327 /* FileRepository.swift */; };
 		YU0000000000000000000330 /* EmojiSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000329 /* EmojiSelector.swift */; };
 		YU0000000000000000000332 /* DocumentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000331 /* DocumentPicker.swift */; };
+		YU0000000000000000000342 /* ProfileVisibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000341 /* ProfileVisibility.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -324,6 +325,7 @@
 		YU0000000000000000000327 /* FileRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000329 /* EmojiSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiSelector.swift; sourceTree = "<group>"; };
 		YU0000000000000000000331 /* DocumentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentPicker.swift; sourceTree = "<group>"; };
+		YU0000000000000000000341 /* ProfileVisibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileVisibility.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -565,6 +567,7 @@
 				YU0000000000000000000050 /* MemberItem.swift */,
 				YU0000000000000000000170 /* MessageItem.swift */,
 				YU0000000000000000000323 /* LocalFile.swift */,
+				YU0000000000000000000341 /* ProfileVisibility.swift */,
 				YU0000000000000000000298 /* ReadStatus.swift */,
 				YU0000000000000000000188 /* BbsItem.swift */,
 				YU0000000000000000000198 /* SeatItem.swift */,
@@ -788,6 +791,7 @@
 				YU0000000000000000000169 /* CreateGroupView.swift in Sources */,
 				YU0000000000000000000171 /* MessageItem.swift in Sources */,
 				YU0000000000000000000324 /* LocalFile.swift in Sources */,
+				YU0000000000000000000342 /* ProfileVisibility.swift in Sources */,
 				YU0000000000000000000299 /* ReadStatus.swift in Sources */,
 				YU0000000000000000000173 /* ChatRemoteDataSource.swift in Sources */,
 				YU0000000000000000000175 /* ChatRepository.swift in Sources */,

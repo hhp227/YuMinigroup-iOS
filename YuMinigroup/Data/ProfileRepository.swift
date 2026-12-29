@@ -38,6 +38,31 @@ final class ProfileRepository {
         }
     }
 
+    func fetchProfileVisibility(completion: @escaping (Resource<ProfileVisibility>) -> Void) {
+        guard let uid = user?.uid else {
+            completion(.error("로그인이 필요합니다."))
+            return
+        }
+        remote.fetchSchoolProfile(uid: uid) { resource in
+            switch resource {
+            case .loading:
+                completion(.loading)
+            case .success(let profile):
+                completion(.success(ProfileVisibility(dictionary: profile)))
+            case .error(let message, _):
+                completion(.error(message))
+            }
+        }
+    }
+
+    func updateProfileVisibility(_ visibility: ProfileVisibility, completion: @escaping (Resource<ProfileVisibility>) -> Void) {
+        guard let uid = user?.uid else {
+            completion(.error("로그인이 필요합니다."))
+            return
+        }
+        remote.updateProfileVisibility(uid: uid, visibility: visibility, completion: completion)
+    }
+
     func uploadProfileImage(_ image: UIImage, completion: @escaping (Resource<String>) -> Void) {
         guard let uid = user?.uid else {
             completion(.error("로그인 정보를 찾을 수 없습니다."))

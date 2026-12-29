@@ -82,7 +82,7 @@ struct Tab3View: View {
         }
         .toast(message: $viewModel.state.message)
         .sheet(item: $selectedMember) { member in
-            UserDialogView(viewModel: UserViewModel(member: member), onSendMessage: {
+            UserDialogView(member: member, groupKey: viewModel.groupKey, onSendMessage: {
                 selectedMember = nil
                 chatTarget = member
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {

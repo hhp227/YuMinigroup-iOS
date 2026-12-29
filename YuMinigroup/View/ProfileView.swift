@@ -33,6 +33,7 @@ struct ProfileView: View {
                     VStack(spacing: 24) {
                         avatarSection
                         fieldList
+                        visibilitySection
                         actionButtons
                     }
                     .padding(.vertical, 24)
@@ -135,6 +136,45 @@ struct ProfileView: View {
         .background(Color(uiColor: .systemBackground))
         .cornerRadius(4)
         .shadow(color: .black.opacity(0.1), radius: 2, y: 1)
+        .padding(.horizontal, 16)
+    }
+
+    // 다른 멤버에게 학과와 학번을 보여줄지 정한다. 저장된 값을 읽기 전에는 바꿀 수 없다.
+    private var visibilitySection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("멤버 정보 공개 설정")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(.secondary)
+                .padding(.bottom, 8)
+
+            VStack(spacing: 0) {
+                Toggle("학과 공개", isOn: Binding(
+                    get: { viewModel.state.visibility?.isDepartmentPublic == true },
+                    set: { viewModel.setDepartmentPublic($0) }
+                ))
+                .padding(.horizontal, 16)
+                .frame(height: 48)
+
+                Divider().padding(.leading, 16)
+
+                Toggle("학번 공개", isOn: Binding(
+                    get: { viewModel.state.visibility?.isUserNumberPublic == true },
+                    set: { viewModel.setUserNumberPublic($0) }
+                ))
+                .padding(.horizontal, 16)
+                .frame(height: 48)
+            }
+            .font(.system(size: 15))
+            .background(Color(uiColor: .systemBackground))
+            .cornerRadius(4)
+            .shadow(color: .black.opacity(0.1), radius: 2, y: 1)
+            .disabled(viewModel.state.visibility == nil)
+
+            Text("소모임의 멤버 정보 창에서 다른 사람에게 보여줄지 정합니다. 학번은 입학년도만 보이며(예: 21학번), 내 프로필에는 항상 표시됩니다.")
+                .font(.system(size: 12))
+                .foregroundColor(.secondary)
+                .padding(.top, 8)
+        }
         .padding(.horizontal, 16)
     }
 
