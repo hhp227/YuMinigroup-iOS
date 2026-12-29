@@ -143,6 +143,7 @@
 		YU0000000000000000000293 /* ScheduleRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000292 /* ScheduleRepository.swift */; };
 		YU0000000000000000000205 /* SeatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000204 /* SeatViewModel.swift */; };
 		YU0000000000000000000207 /* SeatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000206 /* SeatView.swift */; };
+		YU0000000000000000000316 /* TimetableLocalDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000315 /* TimetableLocalDataSource.swift */; };
 		YU0000000000000000000209 /* TimetableRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000208 /* TimetableRemoteDataSource.swift */; };
 		YU0000000000000000000211 /* TimetableRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000210 /* TimetableRepository.swift */; };
 		YU0000000000000000000213 /* SemesterTimetableViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000212 /* SemesterTimetableViewModel.swift */; };
@@ -299,6 +300,7 @@
 		YU0000000000000000000292 /* ScheduleRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000204 /* SeatViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeatViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000206 /* SeatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeatView.swift; sourceTree = "<group>"; };
+		YU0000000000000000000315 /* TimetableLocalDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimetableLocalDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000208 /* TimetableRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimetableRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000210 /* TimetableRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimetableRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000212 /* SemesterTimetableViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SemesterTimetableViewModel.swift; sourceTree = "<group>"; };
@@ -398,6 +400,7 @@
 				YU0000000000000000000300 /* ProfileRepository.swift */,
 				YU0000000000000000000250 /* AuthRepository.swift */,
 				YU0000000000000000000252 /* AuthLocalDataSource.swift */,
+				YU0000000000000000000315 /* TimetableLocalDataSource.swift */,
 				YU0000000000000000000083 /* GroupRepository.swift */,
 				YU0000000000000000000095 /* ArticleRepository.swift */,
 				YU0000000000000000000124 /* ReplyRepository.swift */,
@@ -780,6 +783,7 @@
 				YU0000000000000000000293 /* ScheduleRepository.swift in Sources */,
 				YU0000000000000000000205 /* SeatViewModel.swift in Sources */,
 				YU0000000000000000000207 /* SeatView.swift in Sources */,
+				YU0000000000000000000316 /* TimetableLocalDataSource.swift in Sources */,
 				YU0000000000000000000209 /* TimetableRemoteDataSource.swift in Sources */,
 				YU0000000000000000000211 /* TimetableRepository.swift in Sources */,
 				YU0000000000000000000213 /* SemesterTimetableViewModel.swift in Sources */,

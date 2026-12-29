@@ -80,6 +80,7 @@ private struct MockTimetableTab: View {
 
     var body: some View {
         MockTimetableView(viewModel: viewModel)
+            .toast(message: $viewModel.state.message)
     }
 }
 

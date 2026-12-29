@@ -16,7 +16,7 @@
 //  다이얼로그는 iOS 15가 .alert에 TextField 2개를 못 담아 GroupInfoDialogView 관례(부모가 ZStack +
 //  딤 배경 + 중앙 카드로 직접 띄움, FindGroupView의 padding(.horizontal, 32) 그대로 재사용)를 따르는
 //  커스텀 오버레이로 짠다. 상태는 editingCellId 하나만 두고, 다이얼로그가 프리필/버튼 구성을
-//  viewModel.items[cellId]의 존재 여부로 스스로 판단한다(빈 셀=추가 폼, 채운 셀=수정/삭제 폼).
+//  viewModel.state.items[cellId]의 존재 여부로 스스로 판단한다(빈 셀=추가 폼, 채운 셀=수정/삭제 폼).
 //
 //  Android update_timetable_dig는 프리필된 EditText를 탭하면 텍스트를 지워주는 보조 동작
 //  (putSubject/putClassroom.setOnClickListener → setText(null))이 있지만, 브리프·스펙 어디에도
@@ -71,7 +71,7 @@ struct MockTimetableView: View {
                     .onTapGesture { editingCellId = nil }
 
                 MockTimetableDialogView(
-                    existingItem: viewModel.items[cellId],
+                    existingItem: viewModel.state.items[cellId],
                     onSave: { subject, classroom in
                         viewModel.save(id: cellId, subject: subject, classroom: classroom)
                         editingCellId = nil
@@ -108,7 +108,7 @@ struct MockTimetableView: View {
     // Android data[id].setOnClickListener(항상 부착, 빈 셀도 탭 가능) 대응 — 학기시간표 셀과 달리
     // 조건부 onTapGesture가 아니다.
     private func dataCell(cellId: Int) -> some View {
-        let item = viewModel.items[cellId]
+        let item = viewModel.state.items[cellId]
         let text = item.map { $0.subject + "\n" + $0.classroom } ?? ""
 
         return cell(text: text, backgroundColor: MockTimetableView.cellColor, height: dataHeight)
