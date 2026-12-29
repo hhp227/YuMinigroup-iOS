@@ -50,6 +50,11 @@ enum DateUtil {
         }
     }
 
+    // Date를 날짜와 시각으로 반환 (Android DateUtil.getDateString 대응, 예: 2026.12.29 오후 3:24:01)
+    static func dateString(_ date: Date) -> String {
+        return makeFormatter(pattern: "yyyy.MM.dd a h:mm:ss", localeIdentifier: "ko_KR").string(from: date)
+    }
+
     // 지정한 패턴으로 Date를 문자열로 변환 (숫자 전용 출력이므로 en_US_POSIX 고정)
     static func format(_ date: Date, pattern: String) -> String {
         return makeFormatter(pattern: pattern, localeIdentifier: "en_US_POSIX").string(from: date)

@@ -3,8 +3,8 @@
 //  YuMinigroup
 //
 //  Android adapter/ReplyListAdapter(reply_item.xml) 대응 — 게시글 상세의 댓글 한 줄. 아바타
-//  (RemoteImage + EndPoint.userImage(uid:)) + 이름(굵게) + 댓글 본문, 우하단에 상대 시각(timestamp가
-//  있으면 DateUtil.relative, 파싱에 실패해 없으면 Android가 그대로 보여주는 원본 date 문자열로 대체).
+//  (RemoteImage + EndPoint.userImage(uid:)) + 이름(굵게) + 댓글 본문, 우하단에 작성 시간(timestamp가
+//  있으면 DateUtil.dateString, 파싱에 실패해 없으면 Android가 그대로 보여주는 원본 date 문자열로 대체).
 //
 //  Android는 ListView의 registerForContextMenu(길게 클릭 → 복사/수정/삭제 컨텍스트 메뉴, 본인 댓글만
 //  수정·삭제 노출)를 쓰지만, SwiftUI에는 그 자리에 꼭 맞는 표준 API가 .contextMenu(길게 눌러 뜨는 메뉴)라
@@ -33,15 +33,15 @@ struct ReplyListCell: View {
 
                 Text(reply.reply)
                     .font(.subheadline)
-            }
 
-            Spacer()
-
-            if let dateText = dateText {
-                Text(dateText)
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
+                if let dateText = dateText {
+                    Text(dateText)
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 16)
@@ -72,7 +72,7 @@ struct ReplyListCell: View {
 
     private var dateText: String? {
         if let timestamp = reply.timestamp {
-            return DateUtil.relative(timestamp)
+            return DateUtil.dateString(timestamp)
         }
         return reply.date
     }
