@@ -23,6 +23,11 @@ struct GroupItem: Codable, Identifiable, Hashable {
     var timestamp: Date?          // Android GroupItem.timestamp(long) 미러
     var members: [String: Bool]?  // Android GroupItem.members 미러(Firebase 멤버 맵)
 
+    // 화면에 보여줄 멤버수. memberCount에는 승인 대기(false)도 들어 있어 가입한 멤버(true)만 센다
+    var approvedMemberCount: Int {
+        members?.values.filter { $0 }.count ?? memberCount
+    }
+
     // Codable 키: description_ ↔ "description"
     private enum CodingKeys: String, CodingKey {
         case id, key, name, image, info, joinType, isAdmin

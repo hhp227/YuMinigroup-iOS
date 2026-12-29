@@ -7,7 +7,7 @@
 //  ZStack 오버레이 + 딤 배경으로 직접 띄운다(스펙 §4.2 "커스텀 중앙 다이얼로그").
 //
 //  레이아웃은 Android RelativeLayout 순서 그대로: 이미지(200pt, centerCrop) 하단에 이름 라벨이
-//  겹쳐지고(#77000000 배경·흰 글씨 18sp), 그 아래 설명(16sp, 최대 6줄)+info(13sp), 1px 구분선,
+//  겹쳐지고(#77000000 배경·흰 글씨 18sp), 그 아래 운영자·멤버·가입방식·개설일(13sp)과 설명(16sp, 길면 스크롤), 1px 구분선,
 //  버튼 2개(가입신청|신청취소 / 닫기) — 버튼 쌍은 UserDialogView.actionBar 관례(HStack+Divider) 그대로.
 //
 //  처리 중(isProcessing)에는 두 버튼을 모두 비활성화한다 — Android XML은 버튼을 막지 않지만, 요청이
@@ -36,10 +36,14 @@ struct GroupInfoDialogView: View {
     let onMessage: (String) -> Void
     let onCompleted: (GroupInfoViewModel.ButtonType) -> Void
 
+    @State private var descriptionHeight: CGFloat = 0
+
+    private static let maxDescriptionHeight: CGFloat = 120
+
     var body: some View {
         VStack(spacing: 0) {
             header
-            infoRow
+            infoSection
             Divider()
             actionBar
         }
@@ -76,22 +80,56 @@ struct GroupInfoDialogView: View {
         }
     }
 
-    // Android tv_desciption(16sp, maxLines 6) + tv_info(13sp) 대응.
-    private var infoRow: some View {
+    // Android group_info_row(13sp) + tv_desciption(16sp) 대응.
+    private var infoSection: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if let description = viewModel.group.description_, !description.isEmpty {
-                Text(description)
-                    .font(.system(size: 16))
-                    .lineLimit(6)
-            }
-            if let info = viewModel.group.info, !info.isEmpty {
-                Text(info)
-                    .font(.system(size: 13))
-                    .foregroundColor(.secondary)
-            }
+            infoRow("운영자", viewModel.state.author)
+            infoRow("멤버", viewModel.group.approvedMemberCount > 0 ? "\(viewModel.group.approvedMemberCount)명" : nil)
+            infoRow("가입방식", viewModel.group.joinType == "0" ? "자동 승인" : "운영자 승인 확인")
+            infoRow("개설일", viewModel.group.timestamp.map { DateUtil.format($0, pattern: "yyyy.MM.dd") })
+            infoRow("정보", viewModel.group.info)
+            descriptionText
+                .padding(.top, 8)
         }
-        .padding(10)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // 값이 없는 항목은 줄째로 숨긴다.
+    @ViewBuilder
+    private func infoRow(_ title: String, _ value: String?) -> some View {
+        if let value = value, !value.isEmpty {
+            HStack(alignment: .top, spacing: 0) {
+                Text(title)
+                    .foregroundColor(.secondary)
+                    .frame(width: 72, alignment: .leading)
+                Text(value)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.system(size: 13))
+        }
+    }
+
+    // 짧으면 글 높이만큼만 차지하고, 길면 최대 높이 안에서 스크롤한다. ScrollView는 주어진 높이를 모두
+    // 차지하므로 글의 실제 높이를 재서 맞춘다.
+    private var descriptionText: some View {
+        let description = viewModel.group.description_ ?? ""
+
+        return ScrollView {
+            Text(description.isEmpty ? "등록된 설명이 없습니다." : description)
+                .font(.system(size: 16))
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    GeometryReader { proxy in
+                        Color.clear
+                            .onAppear { descriptionHeight = proxy.size.height }
+                            .onChange(of: proxy.size.height) { height in descriptionHeight = height }
+                    }
+                )
+        }
+        .frame(height: min(descriptionHeight, GroupInfoDialogView.maxDescriptionHeight))
     }
 
     // Android b_request(가입신청/신청취소)/b_close 대응 — UserDialogView.actionBar 관례.

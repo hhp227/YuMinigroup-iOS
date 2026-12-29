@@ -366,14 +366,14 @@ private struct GroupGridCell: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             // 멤버 수를 모르면 자리만 유지해 같은 줄 카드의 높이를 맞춘다.
-            Text("멤버 \(group.memberCount)명")
+            Text("멤버 \(group.approvedMemberCount)명")
                 .font(.system(size: 12))
                 .foregroundColor(.secondary)
                 .padding(.horizontal, 10)
                 .padding(.top, 2)
                 .padding(.bottom, 10)
-                .opacity(group.memberCount > 0 ? 1 : 0)
-                .accessibilityHidden(group.memberCount <= 0)
+                .opacity(group.approvedMemberCount > 0 ? 1 : 0)
+                .accessibilityHidden(group.approvedMemberCount <= 0)
         }
         .background(Color(uiColor: .systemBackground))
         .cornerRadius(4)

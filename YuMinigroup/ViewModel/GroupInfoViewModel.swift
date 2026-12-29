@@ -31,6 +31,7 @@ final class GroupInfoViewModel: ObservableObject {
         var isProcessing = false
         var message: String?
         var completed: ButtonType?
+        var author: String? // 운영자 이름
     }
 
     @Published var state = State()
@@ -39,11 +40,30 @@ final class GroupInfoViewModel: ObservableObject {
     let buttonType: ButtonType
 
     private let repository: GroupRepository
+    private let userRepository: UserRepository
 
-    init(group: GroupItem, buttonType: ButtonType, repository: GroupRepository = GroupRepository()) {
+    init(group: GroupItem,
+         buttonType: ButtonType,
+         repository: GroupRepository = GroupRepository(),
+         userRepository: UserRepository = UserRepository()) {
         self.group = group
         self.buttonType = buttonType
         self.repository = repository
+        self.userRepository = userRepository
+        state.author = group.author
+        fetchAuthorName()
+    }
+
+    // 그룹에 저장된 운영자 이름은 만들 당시의 값이라 지금 이름으로 바꿔 보여준다. 읽지 못하면 저장된 이름을 그대로 둔다.
+    private func fetchAuthorName() {
+        guard let authorUid = group.authorUid, !authorUid.isEmpty else {
+            return
+        }
+        userRepository.fetchUserName(uid: authorUid) { [weak self] resource in
+            if case .success(let name) = resource, let name = name, !name.isEmpty {
+                self?.state.author = name
+            }
+        }
     }
 
     func sendRequest() {

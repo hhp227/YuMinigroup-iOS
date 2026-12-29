@@ -73,6 +73,20 @@ final class UserRemoteDataSource {
         })
     }
 
+    // Android getUserName 대응 — Users/{uid}에 등록된 이름. 등록된 이름이 없으면 nil을 넘긴다.
+    func fetchUserName(uid: String, completion: @escaping (Resource<String?>) -> Void) {
+        completion(.loading)
+        guard let root = FirebaseRef.database() else {
+            completion(.error("사용자 정보를 불러오지 못했습니다."))
+            return
+        }
+        root.child("Users").child(uid).child("name").observeSingleEvent(of: .value, with: { snapshot in
+            completion(.success(snapshot.value as? String))
+        }, withCancel: { error in
+            completion(.error(error.localizedDescription))
+        })
+    }
+
     // Users/{uid}를 하나씩 읽고, 모두 끝나면 한 번만 부른다. 읽지 못한 사용자는 결과에서 빠진다.
     static func fetchProfiles(uids: [String],
                                       root: DatabaseReference,

@@ -28,6 +28,7 @@ struct GroupListContent: View {
     let hasRequestMore: Bool
     let isEndReached: Bool
     let emptyMessage: String
+    var emptyDescription: String? = nil // 있으면 아이콘·제목·설명으로 된 안내를 보여준다
     let onItemTap: (GroupItem) -> Void
     let onLoadMore: () -> Void
     let onRefresh: () -> Void
@@ -42,13 +43,34 @@ struct GroupListContent: View {
                 ZStack {
                     listScrollView
 
-                    // 개선 4(빈 상태 UI) — Android는 이 화면에 빈 상태 문구를 그리지 않는다.
                     if items.isEmpty {
-                        Text(emptyMessage)
-                            .foregroundColor(.secondary)
+                        emptyNotice
+                            .allowsHitTesting(false) // 안내 위에서도 당겨서 새로고침할 수 있게 한다
                     }
                 }
             }
+        }
+    }
+
+    // Android activity_list.xml의 ll_empty 대응.
+    @ViewBuilder
+    private var emptyNotice: some View {
+        if let emptyDescription = emptyDescription {
+            VStack(spacing: 8) {
+                Text("📭")
+                    .font(.system(size: 48))
+                    .accessibilityHidden(true)
+                Text(emptyMessage)
+                    .font(.system(size: 18, weight: .bold))
+                Text(emptyDescription)
+                    .font(.system(size: 14))
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(32)
+        } else {
+            Text(emptyMessage)
+                .foregroundColor(.secondary)
         }
     }
 

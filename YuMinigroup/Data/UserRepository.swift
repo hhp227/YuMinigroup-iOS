@@ -24,6 +24,10 @@ final class UserRepository {
         remote.fetchMembers(groupKey: groupKey, limit: limit, completion: completion)
     }
 
+    func fetchUserName(uid: String, completion: @escaping (Resource<String?>) -> Void) {
+        remote.fetchUserName(uid: uid, completion: completion)
+    }
+
     // 그룹 설정 회원관리 탭(MemberManagementView).
     func fetchManagedMembers(groupKey: String?, completion: @escaping (Resource<[MemberItem]>) -> Void) {
         remote.fetchManagedMembers(groupKey: groupKey, completion: completion)

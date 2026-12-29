@@ -30,7 +30,8 @@ struct RequestView: View {
                 isInitialLoading: viewModel.state.isLoading,
                 hasRequestMore: false,
                 isEndReached: true,
-                emptyMessage: "가입신청중인 그룹이 없습니다.",
+                emptyMessage: "가입신청중인 그룹이 없어요",
+                emptyDescription: "그룹찾기에서 가입을 신청하면\n승인될 때까지 여기에서 볼 수 있어요",
                 onItemTap: { group in
                     selectedInfoViewModel = GroupInfoViewModel(group: group, buttonType: .cancel)
                 },
