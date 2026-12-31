@@ -116,12 +116,12 @@ struct DefaultSettingView: View {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
-                    .frame(maxWidth: .infinity, minHeight: 275, maxHeight: 275)
+                    .frame(minWidth: 0, maxWidth: .infinity, minHeight: 275, maxHeight: 275)
                     .clipped()
             } else {
                 RemoteImage(urlString: viewModel.existingImageURL)
                     .aspectRatio(contentMode: .fill)
-                    .frame(maxWidth: .infinity, minHeight: 275, maxHeight: 275)
+                    .frame(minWidth: 0, maxWidth: .infinity, minHeight: 275, maxHeight: 275)
                     .clipped()
             }
         }

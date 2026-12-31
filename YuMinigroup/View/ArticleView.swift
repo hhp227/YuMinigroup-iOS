@@ -253,8 +253,10 @@ struct ArticleView: View {
                     }) {
                         RemoteImage(urlString: url)
                             .aspectRatio(contentMode: .fill)
+                            .frame(minWidth: 0, maxWidth: .infinity) // 가로로 긴 사진이 화면 폭을 넘지 않게 한다
                             .frame(height: 200)
                             .clipped()
+                            .contentShape(Rectangle())
                             .cornerRadius(6)
                     }
                     .buttonStyle(.plain)

@@ -66,8 +66,10 @@ struct GroupInfoDialogView: View {
         ZStack(alignment: .bottomLeading) {
             RemoteImage(urlString: viewModel.group.image)
                 .aspectRatio(contentMode: .fill)
+                .frame(minWidth: 0, maxWidth: .infinity) // 가로로 긴 사진이 화면 폭을 넘지 않게 한다
                 .frame(height: 200)
                 .clipped()
+                .contentShape(Rectangle())
 
             Text(viewModel.group.name)
                 .font(.system(size: 18))

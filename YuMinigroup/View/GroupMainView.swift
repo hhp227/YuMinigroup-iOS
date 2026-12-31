@@ -350,6 +350,8 @@ private struct GroupGridCell: View {
         VStack(alignment: .leading, spacing: 0) {
             RemoteImage(urlString: group.image)
                 .aspectRatio(contentMode: .fill)
+                // 높이만 정하면 가로로 긴 사진이 칸보다 넓어져 카드가 좌우 여백을 넘는다. 폭은 칸에 맞추고 넘치는 부분은 자른다.
+                .frame(minWidth: 0, maxWidth: .infinity)
                 .frame(height: 100)
                 .clipped()
 
@@ -374,5 +376,7 @@ private struct GroupGridCell: View {
         .background(Color(uiColor: .systemBackground))
         .cornerRadius(4)
         .shadow(color: .black.opacity(0.15), radius: 3, y: 1)
+        // 잘린 사진의 보이지 않는 부분이 옆 카드의 터치를 가로채지 않도록 한다.
+        .contentShape(Rectangle())
     }
 }

@@ -50,8 +50,10 @@ struct ArticleListCell: View {
                 ZStack {
                     RemoteImage(urlString: "https://i.ytimg.com/vi/\(youtubeId)/mqdefault.jpg")
                         .aspectRatio(contentMode: .fill)
+                        .frame(minWidth: 0, maxWidth: .infinity) // 가로로 긴 사진이 화면 폭을 넘지 않게 한다
                         .frame(height: 160)
                         .clipped()
+                        .contentShape(Rectangle())
                         .cornerRadius(6)
 
                     Image(systemName: "play.circle.fill")
@@ -61,8 +63,10 @@ struct ArticleListCell: View {
             } else if let firstImage = article.images.first {
                 RemoteImage(urlString: firstImage)
                     .aspectRatio(contentMode: .fill)
+                    .frame(minWidth: 0, maxWidth: .infinity) // 가로로 긴 사진이 화면 폭을 넘지 않게 한다
                     .frame(height: 160)
                     .clipped()
+                    .contentShape(Rectangle())
                     .cornerRadius(6)
             }
 
