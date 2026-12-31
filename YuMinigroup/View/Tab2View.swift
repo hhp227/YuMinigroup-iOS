@@ -25,8 +25,31 @@ struct Tab2View: View {
     let isActive: Bool
     @Binding var scrollOffset: CGFloat
 
+    // 일정 행을 Android의 가중치(날짜 1 : 내용 2)로 나누는 데 쓴다.
+    @State private var contentWidth = UIScreen.main.bounds.width
+
+    private static let primaryColor = Color(red: 53 / 255, green: 73 / 255, blue: 182 / 255) // Android colorPrimary #3549B6
+
     private let weekdaySymbols = ["일", "월", "화", "수", "목", "금", "토"]
-    private let columns = Array(repeating: GridItem(.flexible()), count: 7)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 1), count: 7)
+
+    // Android calendar_view 치수 — 주 수와 상관없이 행 높이가 고정이고 남는 공간은 달력 아래에 둔다.
+    private static let calendarHeight: CGFloat = 266
+    private static let monthBarHeight: CGFloat = 36
+    private static let weekRowHeight: CGFloat = 19
+    private static let dayRowHeight: CGFloat = 34
+
+    // Android: "2026 " + getDisplayName(MONTH, LONG) — 한국어 기기면 "2026 12월".
+    // 앱에 한국어 리소스가 없어 기본 로케일은 영어가 되므로 Android처럼 기기 언어를 직접 쓴다.
+    private static let monthFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: Locale.preferredLanguages.first ?? "ko_KR")
+        formatter.timeZone = TimeZone(identifier: "Asia/Seoul")
+        formatter.dateFormat = "yyyy MMMM"
+        return formatter
+    }()
 
     // Tab2ViewModel과 동일 규칙(Asia/Seoul 고정) — 그리드 정렬/일정 유무 판정에 쓰인다.
     private var calendar: Calendar {
@@ -43,7 +66,6 @@ struct Tab2View: View {
 
                 VStack(alignment: .leading, spacing: 0) {
                     calendarGrid
-                    Divider()
                     scheduleList
                 }
                 .padding(.top, headerHeight)
@@ -70,46 +92,57 @@ struct Tab2View: View {
     // MARK: - Calendar grid (Android ExtendedCalendarView 대응, 날짜 밑점으로 일정 유무 표시)
 
     private var calendarGrid: some View {
-        VStack(spacing: 12) {
-            HStack {
-                Button(action: { viewModel.moveMonth(by: -1) }) {
-                    Image(systemName: "chevron.left")
-                }
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                monthButton(systemImage: "chevron.left", offset: -1)
 
-                Spacer()
+                Spacer(minLength: 0)
 
-                Text(DateUtil.format(viewModel.displayedMonth, pattern: "yyyy년 M월"))
-                    .font(.headline)
-                    .foregroundColorCompat(.primary)
-
-                Spacer()
-
-                Button(action: { viewModel.moveMonth(by: 1) }) {
-                    Image(systemName: "chevron.right")
-                }
+                monthButton(systemImage: "chevron.right", offset: 1)
             }
-            .foregroundColorCompat(Color.accentColor)
+            .padding(.horizontal, 64)
+            .frame(height: Tab2View.monthBarHeight)
+            .overlay(
+                Text(Tab2View.monthFormatter.string(from: viewModel.displayedMonth))
+                    .font(.system(size: 20))
+                    .foregroundColor(.secondary)
+                    .allowsHitTesting(false)
+            )
 
-            LazyVGrid(columns: columns, spacing: 8) {
+            LazyVGrid(columns: columns, spacing: 0) {
                 ForEach(weekdaySymbols, id: \.self) { symbol in
                     Text(symbol)
-                        .font(.caption.weight(.medium))
+                        .font(.system(size: 14))
                         .foregroundColor(.secondary)
                         .frame(maxWidth: .infinity)
+                        .frame(height: Tab2View.weekRowHeight)
                 }
 
                 ForEach(dayCells) { cell in
                     dayCellView(cell)
                 }
             }
-
-            if viewModel.isLoading {
-                ProgressView()
-                    .padding(.top, 4)
-            }
         }
-        .padding(16)
         .frame(maxWidth: .infinity)
+        .frame(height: Tab2View.calendarHeight, alignment: .top)
+        .background(
+            GeometryReader { geometry in
+                Color.clear
+                    .onAppear { contentWidth = geometry.size.width }
+                    .onChange(of: geometry.size.width) { contentWidth = $0 }
+            }
+        )
+    }
+
+    // Android ic_navigate_before/next_blue_36dp 대응
+    private func monthButton(systemImage: String, offset: Int) -> some View {
+        Button(action: { viewModel.moveMonth(by: offset) }) {
+            Image(systemName: systemImage)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundColorCompat(Tab2View.primaryColor)
+                .frame(width: 36, height: 36)
+                .contentShape(Rectangle())
+        }
     }
 
     private struct DayCell: Identifiable {
@@ -135,35 +168,48 @@ struct Tab2View: View {
         if let day = cell.day, let date = date(ofDay: day) {
             let isSelected = date == viewModel.selectedDate
 
-            VStack(spacing: 2) {
-                Text("\(day)")
-                    .font(.subheadline)
-                    .foregroundColorCompat(isSelected ? Color.white : Color.primary)
-                    .frame(width: 28, height: 28)
-                    .background(Circle().fill(isSelected ? Color.accentColor : Color.clear))
+            Text("\(day)")
+                .font(.system(size: 14))
+                .foregroundColorCompat(isSelected ? Color.white : Color.primary)
+                .frame(width: 30, height: 30)
+                .background(Circle().fill(dayBackgroundColor(date, isSelected: isSelected)))
+                .frame(maxWidth: .infinity)
+                .frame(height: Tab2View.dayRowHeight)
                 // 앞은 그룹 일정(파랑), 뒤는 학사일정(주황) — Android calendar_day_item과 같은 색이다.
-                HStack(spacing: 2) {
-                    if hasSchedule(on: date, isGroup: true) {
-                        Circle()
-                            .fill(Color.blue)
-                            .frame(width: 5, height: 5)
-                    }
-                    if hasSchedule(on: date, isGroup: false) {
-                        Circle()
-                            .fill(Color.orange)
-                            .frame(width: 5, height: 5)
-                    }
+                .overlay(
+                    HStack(spacing: 2) {
+                        if hasSchedule(on: date, isGroup: true) {
+                            Circle()
+                                .fill(Color.blue)
+                                .frame(width: 5, height: 5)
+                        }
+                        if hasSchedule(on: date, isGroup: false) {
+                            Circle()
+                                .fill(Color.orange)
+                                .frame(width: 5, height: 5)
+                        }
+                    },
+                    alignment: .bottom
+                )
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    viewModel.selectDate(date)
                 }
-                .frame(height: 5)
-            }
-            .frame(maxWidth: .infinity, minHeight: 32)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                viewModel.selectDate(date)
-            }
         } else {
             Color.clear
-                .frame(maxWidth: .infinity, minHeight: 32)
+                .frame(maxWidth: .infinity)
+                .frame(height: Tab2View.dayRowHeight)
+        }
+    }
+
+    // Android calendar_day_selected(#403838) / calendar_today(#CBCBCB) 대응
+    private func dayBackgroundColor(_ date: Date, isSelected: Bool) -> Color {
+        if isSelected {
+            return Color(red: 64 / 255, green: 56 / 255, blue: 56 / 255)
+        } else if calendar.isDateInToday(date) {
+            return Color(white: 203 / 255)
+        } else {
+            return .clear
         }
     }
 
@@ -186,7 +232,12 @@ struct Tab2View: View {
     @ViewBuilder
     private var scheduleList: some View {
         if viewModel.schedules.isEmpty {
-            if !viewModel.isLoading {
+            if viewModel.isLoading {
+                // 달력 안에 두면 불러올 때마다 달력 높이가 출렁이므로 목록 자리에 보여준다.
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 40)
+            } else {
                 Text("이번 달 일정이 없습니다")
                     .font(.subheadline)
                     .foregroundColor(.secondary)
@@ -209,32 +260,33 @@ struct Tab2View: View {
                 } else {
                     scheduleRow(item)
                 }
-                Divider()
             }
         }
     }
 
     private func scheduleRow(_ item: ScheduleItem) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(spacing: 0) {
             Text(dateRangeText(item))
-                .font(.caption)
+                .font(.system(size: 14))
                 .foregroundColor(.secondary)
-                .frame(width: 96, alignment: .leading)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 3)
+                .frame(width: contentWidth / 3)
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(item.title)
-                    .font(.subheadline)
+                    .font(.system(size: 18))
                 if item.key != nil {
                     Text("그룹 일정 · \(item.name ?? "")")
-                        .font(.caption)
-                        .foregroundColorCompat(Color.accentColor)
+                        .font(.system(size: 12))
+                        .foregroundColorCompat(Tab2View.primaryColor)
                 }
             }
+            .padding(.horizontal, 5)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 10)
-        .padding(.horizontal, 16)
-        .background(isOnSelectedDate(item) ? Color.accentColor.opacity(0.15) : Color.clear)
+        .background(isOnSelectedDate(item) ? Tab2View.primaryColor.opacity(0.15) : Color.clear)
         // 자동 스크롤 대상. FAB에 가리지 않고, 스크롤 중 헤더가 접히며 목록이 밀려도(최대 96pt)
         // 행이 화면 안에 남도록 행보다 아래로 넓게 잡는다.
         .background(
