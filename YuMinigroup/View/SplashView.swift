@@ -22,14 +22,11 @@ struct SplashView: View {
     var body: some View {
         ZStack {
             Color("LaunchScreenBackgroundColor")
-                .ignoresSafeArea()
 
-            Image(systemName: "graduationcap.fill")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 186, height: 110)
-                .foregroundColor(.white)
+            // 시스템 시작 화면(Info.plist의 UILaunchScreen)과 같은 크기·위치여야 끊김 없이 이어진다
+            Image("yu_minigroup_white")
         }
+        .ignoresSafeArea()
         .toast(message: $viewModel.message)
         .onAppear {
             viewModel.autoLogin()

@@ -19,12 +19,12 @@ struct LoginView: View {
             VStack(spacing: 16) {
                 Spacer(minLength: 24)
 
-                Image(systemName: "graduationcap.fill")
+                Image("yu_minigroup")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 96, height: 60)
+                    .frame(width: 200, height: 100)
 
-                Text("영남대 LMS소셜네트워크")
+                Text("영남대 소셜네트워크")
                     .italic()
                     .font(.system(size: 15))
 
