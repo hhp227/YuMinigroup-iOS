@@ -14,7 +14,7 @@
 //  - 48(tab) = 96(예제의 152 = 256-56-48과 같은 계산 방식).
 //
 //  헤더는 Android의 커버 사진/로고 2분기(iv_header vs iv_title, "share_nophoto" 포함 여부)를 그대로
-//  옮긴다. 커버 사진이 있으면 RemoteImage + 하단 그라디언트 스크림(Android bg_gradient 상당),
+//  옮긴다. 커버 사진이 있으면 RemoteImage + 그라디언트(Android bg_gradient와 같은 값),
 //  없으면(경북대 소모임에는 없는, 영남대 전용 케이스) accentColor 배경 위에 중앙 로고 — 브랜드 로고
 //  에셋이 없어 Splash/LoginView가 이미 쓰고 있는 "graduationcap.fill" SF Symbol 자리표시를 그대로
 //  재사용한다(별도 로고 에셋을 새로 만들지 않는다).
@@ -245,14 +245,18 @@ struct GroupView: View {
     @ViewBuilder
     private var headerBackground: some View {
         if viewModel.hasCoverPhoto {
-            ZStack(alignment: .bottom) {
-                RemoteImage(urlString: viewModel.groupItem.image)
-                    .aspectRatio(contentMode: .fill)
-                    .clipped()
-
-                LinearGradient(colors: [.clear, .black.opacity(0.6)], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 100)
-            }
+            // .fill 이미지는 비율에 따라 헤더보다 커져서 그대로 두면 헤더 레이아웃(탭 바 위치·화면 폭)까지 밀어낸다.
+            // 크기는 Color.clear가 정하고 이미지는 overlay로 얹어, 투명한 탭 바 뒤까지 헤더만 정확히 채운다.
+            Color.clear
+                .overlay(
+                    RemoteImage(urlString: viewModel.groupItem.image)
+                        .aspectRatio(contentMode: .fill)
+                )
+                .overlay(
+                    // bg_gradient.xml: 위 50% 블랙 → 가운데 투명 → 아래 25% 블랙
+                    LinearGradient(colors: [.black.opacity(0.5), .clear, .black.opacity(0.25)], startPoint: .top, endPoint: .bottom)
+                )
+                .clipped()
         } else {
             ZStack {
                 Color.accentColor
