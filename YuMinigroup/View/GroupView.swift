@@ -138,7 +138,8 @@ struct GroupView: View {
                         headerHeight: headerHeight,
                         appBarState: appBarState,
                         isActive: viewModel.selectedTab == 0,
-                        scrollOffset: $viewModel.tab1ScrollOffset
+                        scrollOffset: $viewModel.tab1ScrollOffset,
+                        onWriteClick: { showCreateArticle = true }
                     )
                     .opacity(viewModel.selectedTab == 0 ? 1 : 0)
                     .allowsHitTesting(viewModel.selectedTab == 0)

@@ -20,8 +20,7 @@
 //  화면에서 돌아올 때 호출할 수 있도록 완전히 구현해 두었다 — 다만 "손가락으로 당기면 실제로 새로고침
 //  된다"는 체감 동작은 이 킷이 확장되기 전까진 없다. 자세한 근거는 task-12-report.md 참고.
 //
-//  빈 상태 "글쓰기" 블록은 Android onEmptyViewClick(CreateArticleActivity 실행) 대응이지만, GroupView의
-//  FAB과 동일한 이유로 지금은 no-op이다(Task 17까지 CreateArticleView가 없어 참조할 수 없음).
+//  글이 없을 때의 안내는 Android onEmptyViewClick 대응 — 누르면 GroupView의 FAB과 같은 작성 화면을 연다.
 //
 
 import SwiftUI
@@ -32,6 +31,7 @@ struct Tab1View: View {
     let appBarState: CollapsingAppBarState
     let isActive: Bool
     @Binding var scrollOffset: CGFloat
+    let onWriteClick: () -> Void
     @State private var shareContent: ShareContent? = nil
 
     // uniqueKeysWithValues는 중복 id에서 fatalError로 트랩된다 — 페이지 경계에서 같은 글이 겹쳐 들어오는
@@ -63,7 +63,7 @@ struct Tab1View: View {
                         .padding(.top, headerHeight + 60)
                 } else {
                     emptyState
-                        .padding(.top, headerHeight + 60)
+                        .padding(.top, headerHeight)
                 }
             }
         }
@@ -98,19 +98,22 @@ struct Tab1View: View {
         }
     }
 
-    // Android empty_layout("글쓰기") 대응.
+    // Android fragment_tab1.xml rl_write 대응 — 헤더 아래 남은 영역의 가운데에 놓인다.
     private var emptyState: some View {
-        Button(action: {}) {
-            VStack(spacing: 8) {
-                Image(systemName: "square.and.pencil")
-                    .font(.system(size: 36))
-                    .foregroundColor(.secondary)
-                Text("글쓰기")
+        Button(action: onWriteClick) {
+            VStack(spacing: 20) {
+                Image(systemName: "plus.square.fill.on.square.fill")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 60, height: 60)
+                    .foregroundColor(.primary.opacity(0.74)) // #424242
+                Text("등록된 글이 없습니다.\n게시글을 작성하세요.")
+                    .font(.system(size: 14))
                     .foregroundColor(.secondary)
             }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .frame(maxWidth: .infinity)
     }
 }
 
