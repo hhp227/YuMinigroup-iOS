@@ -211,20 +211,16 @@ struct GroupMainView: View {
         }
     }
 
-    // 다음 카드가 살짝 보이도록 화면보다 좁은 카드를 가로로 넘긴다.
+    // 다음 카드가 살짝 보이도록 화면보다 좁은 카드를 한 장씩 넘긴다.
     private func groupPager<Card: View>(_ groups: [GroupItem], @ViewBuilder card: @escaping (GroupItem, CGFloat) -> Card) -> some View {
         GeometryReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(groups, id: \.key) { group in
-                        card(group, max(0, proxy.size.width - 80))
-                    }
+            CardPager(ids: groups.map { AnyHashable($0.key) }, width: proxy.size.width) { cardWidth in
+                ForEach(groups, id: \.key) { group in
+                    card(group, cardWidth)
                 }
-                .padding(.horizontal, 40)
-                .padding(.vertical, 10)
             }
         }
-        .frame(height: RecommendedGroupCell.height + 20)
+        .frame(height: CardPagerLayout.height)
         .padding(.bottom, 14)
     }
 
