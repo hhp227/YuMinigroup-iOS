@@ -165,6 +165,7 @@
 		YU0000000000000000000326 /* FileLocalDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000325 /* FileLocalDataSource.swift */; };
 		YU0000000000000000000328 /* FileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000327 /* FileRepository.swift */; };
 		YU0000000000000000000330 /* EmojiSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000329 /* EmojiSelector.swift */; };
+		YU0000000000000000000344 /* SendButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000343 /* SendButton.swift */; };
 		YU0000000000000000000332 /* DocumentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000331 /* DocumentPicker.swift */; };
 		YU0000000000000000000342 /* ProfileVisibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000341 /* ProfileVisibility.swift */; };
 /* End PBXBuildFile section */
@@ -324,6 +325,7 @@
 		YU0000000000000000000325 /* FileLocalDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileLocalDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000327 /* FileRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000329 /* EmojiSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiSelector.swift; sourceTree = "<group>"; };
+		YU0000000000000000000343 /* SendButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendButton.swift; sourceTree = "<group>"; };
 		YU0000000000000000000331 /* DocumentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentPicker.swift; sourceTree = "<group>"; };
 		YU0000000000000000000341 /* ProfileVisibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileVisibility.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -550,6 +552,7 @@
 				YU0000000000000000000009 /* RefreshableLazyColumn.swift */,
 				YU0000000000000000000321 /* ImageSelector.swift */,
 				YU0000000000000000000329 /* EmojiSelector.swift */,
+				YU0000000000000000000343 /* SendButton.swift */,
 				YU0000000000000000000011 /* CollapsingHeader.swift */,
 			);
 			path = UI;
@@ -693,6 +696,7 @@
 				YU0000000000000000000010 /* RefreshableLazyColumn.swift in Sources */,
 				YU0000000000000000000322 /* ImageSelector.swift in Sources */,
 				YU0000000000000000000330 /* EmojiSelector.swift in Sources */,
+				YU0000000000000000000344 /* SendButton.swift in Sources */,
 				YU0000000000000000000012 /* CollapsingHeader.swift in Sources */,
 				YU0000000000000000000017 /* Resource.swift in Sources */,
 				YU0000000000000000000019 /* AppError.swift in Sources */,

@@ -102,7 +102,7 @@ struct ChatView: View {
                 unavailableNotice
             }
 
-            Divider()
+            InputBarDivider()
 
             composer
 
@@ -443,26 +443,18 @@ struct ChatView: View {
 
             Divider()
 
-            HStack(spacing: 8) {
+            HStack(spacing: 5) {
                 TextField("메시지를 입력하세요.", text: $viewModel.inputMessage)
                     .textFieldStyle(.plain)
                     .focused($isInputFocused)
+                    .padding(.leading, 5)
 
-                Button(action: {
+                SendButton(isActive: canSend) {
                     viewModel.actionSend()
-                }) {
-                    Text("전송")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundColor(canSend ? .white : .secondary)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .background(canSend ? Color.accentColor : Color(uiColor: .secondarySystemBackground))
-                        .cornerRadius(4)
                 }
                 .disabled(viewModel.state.isSending)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            .padding(5)
         }
         .background(Color(uiColor: .systemBackground))
         .disabled(!viewModel.isChatAvailable)

@@ -89,7 +89,7 @@ struct ArticleView: View {
                 .onChange(of: viewModel.state.replys.count) { _ in scrollToBottomIfNeeded(proxy) }
             }
 
-            Divider()
+            InputBarDivider()
 
             composer
         }
@@ -372,17 +372,19 @@ struct ArticleView: View {
     // MARK: - 하단 입력 바 (activity_article.xml et_reply/cv_btn_send 대응)
 
     private var composer: some View {
-        HStack(spacing: 8) {
+        let isInputEmpty = viewModel.state.inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+
+        return HStack(spacing: 5) {
             TextField("댓글을 입력하세요.", text: $viewModel.state.inputText)
                 .textFieldStyle(.plain)
+                .padding(.leading, 5)
 
-            Button("전송") {
+            SendButton(isActive: !isInputEmpty) {
                 viewModel.sendReply()
             }
-            .disabled(viewModel.state.inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .disabled(isInputEmpty)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(5)
         .background(Color(uiColor: .systemBackground))
     }
 
