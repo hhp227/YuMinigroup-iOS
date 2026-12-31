@@ -52,6 +52,7 @@ private struct NavigationBarBackgroundColorView: UIViewControllerRepresentable {
         } else {
             appearance.configureWithOpaqueBackground()
             appearance.backgroundColor = color
+            appearance.shadowColor = .clear // 바로 아래 붙는 탭 바와의 사이에 경계선이 보이지 않게 한다
         }
 
         navigationBar.standardAppearance = appearance
