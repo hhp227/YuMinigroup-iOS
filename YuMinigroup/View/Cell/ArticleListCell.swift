@@ -2,84 +2,159 @@
 //  ArticleListCell.swift
 //  YuMinigroup
 //
-//  Android adapter/ArticleListAdapter(item_article.xml) 대응 — 소식 탭 한 줄 카드. 아바타(RemoteImage +
-//  EndPoint.userImage(uid:)) + 이름 + 상대 시각(DateUtil.relative) + 제목 + 본문 4줄 + 첫 이미지 +
-//  댓글 수. title은 브리프의 Produces 요약엔 없지만 ArticleItem에 이미 있는 필드이자 게시글 카드에서
-//  당연히 필요한 정보라 GroupGridCell(그룹 이름 표시)과 같은 맥락으로 함께 넣었다.
+//  Android adapter/ArticleListAdapter(article_item.xml) 대응 — 소식 탭 게시글 카드. 위쪽(프로필·제목·본문·
+//  이미지)과 아래쪽 "댓글"은 게시글 상세로 가는 링크이고, "공유하기"만 별도 버튼이다. 링크 안에 버튼을 넣으면
+//  탭이 겹치므로 링크와 버튼을 카드 안에 나란히 둔다.
 //
 
 import SwiftUI
 
-struct ArticleListCell: View {
+struct ArticleListCell<Destination: View>: View {
     let article: ArticleItem
+    let onShareClick: () -> Void
+    // "댓글"로 들어가면 true — 상세 화면이 맨 아래에서 시작한다
+    let destination: (_ scrollsToBottom: Bool) -> Destination
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                RemoteImage(urlString: EndPoint.userImage(uid: article.uid), placeholder: Image(systemName: "person.crop.circle.fill"))
+        VStack(spacing: 0) {
+            NavigationLink(destination: destination(false)) {
+                articleContent
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            divider
+                .frame(height: 0.5)
+
+            HStack(spacing: 0) {
+                Button(action: onShareClick) {
+                    actionLabel("공유하기")
+                }
+                .buttonStyle(.plain)
+
+                divider
+                    .frame(width: 0.5)
+
+                NavigationLink(destination: destination(true)) {
+                    actionLabel(article.replyCount > 0 ? "댓글 \(article.replyCount)" : "댓글")
+                }
+                .buttonStyle(.plain)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .background(Color(uiColor: .secondarySystemGroupedBackground))
+        .cornerRadius(4)
+        .shadow(color: .black.opacity(0.24), radius: 2, y: 1)
+        .padding(.horizontal, 10)
+        .padding(.top, 8)
+        .padding(.bottom, 2)
+    }
+
+    private var articleContent: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 10) {
+                RemoteImage(urlString: EndPoint.userImage(uid: article.uid), placeholder: Image("user_image_view_circle"))
                     .aspectRatio(contentMode: .fill)
-                    .frame(width: 32, height: 32)
+                    .frame(width: 45, height: 45)
                     .clipShape(Circle())
 
-                Text(article.name)
-                    .font(.subheadline.weight(.medium))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(article.name.isEmpty ? article.title : "\(article.title) - \(article.name)")
+                        .font(.system(size: 15, weight: .bold))
+                        .lineLimit(1)
 
-                if let timestamp = article.timestamp {
-                    Text(DateUtil.relative(timestamp))
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                    if let timestamp = article.timestamp {
+                        Text(DateUtil.dateString(timestamp))
+                            .font(.system(size: 13))
+                            .foregroundColor(Color(red: 160 / 255, green: 163 / 255, blue: 167 / 255)) // #a0a3a7
+                    }
                 }
 
-                Spacer()
+                Spacer(minLength: 0)
             }
-
-            Text(article.title)
-                .font(.headline)
-                .lineLimit(1)
+            .padding(.horizontal, 15)
 
             if !article.content.isEmpty {
-                Text(article.content)
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-                    .lineLimit(4)
+                ArticleContentText(content: article.content)
             }
 
-            // Android article_item.xml(:129-148) iv_article_image 우선순위 미러 — youtube가 있으면
-            // 항상 유튜브 썸네일+video_mark 오버레이를 먼저 보이고, 없을 때만 첫 이미지로 대체한다.
+            // 유튜브가 있으면 썸네일을, 없으면 첫 이미지를 원본 비율로 카드 폭에 꽉 채운다.
             if let youtubeId = article.youtubeId {
-                ZStack {
-                    RemoteImage(urlString: "https://i.ytimg.com/vi/\(youtubeId)/mqdefault.jpg")
-                        .aspectRatio(contentMode: .fill)
-                        .frame(minWidth: 0, maxWidth: .infinity) // 가로로 긴 사진이 화면 폭을 넘지 않게 한다
-                        .frame(height: 160)
-                        .clipped()
-                        .contentShape(Rectangle())
-                        .cornerRadius(6)
-
-                    Image(systemName: "play.circle.fill")
-                        .font(.system(size: 44))
-                        .foregroundColor(.white)
-                }
+                RemoteImage(urlString: "https://i.ytimg.com/vi/\(youtubeId)/mqdefault.jpg")
+                    .aspectRatio(contentMode: .fit)
+                    .frame(maxWidth: .infinity)
+                    .overlay(
+                        Image("video_mark")
+                            .resizable()
+                            .frame(width: 100, height: 100)
+                    )
+                    .padding(.top, 10)
             } else if let firstImage = article.images.first {
                 RemoteImage(urlString: firstImage)
-                    .aspectRatio(contentMode: .fill)
-                    .frame(minWidth: 0, maxWidth: .infinity) // 가로로 긴 사진이 화면 폭을 넘지 않게 한다
-                    .frame(height: 160)
-                    .clipped()
-                    .contentShape(Rectangle())
-                    .cornerRadius(6)
+                    .aspectRatio(contentMode: .fit)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 10)
             }
-
-            HStack(spacing: 4) {
-                Image(systemName: "bubble.right")
-                    .font(.caption)
-                Text("\(article.replyCount)")
-                    .font(.caption)
-            }
-            .foregroundColor(.secondary)
         }
-        .padding(16)
+        .padding(.vertical, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(uiColor: .systemBackground))
+    }
+
+    private var divider: some View {
+        Color(uiColor: .systemGray3)
+    }
+
+    private func actionLabel(_ title: String) -> some View {
+        Text(title)
+            .font(.system(size: 14))
+            .foregroundColor(.secondary)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+    }
+}
+
+// Android tv_content + tv_content_more 대응 — 본문은 4줄까지만 보이고, 잘렸을 때만 "...더보기"가 붙는다.
+private struct ArticleContentText: View {
+    let content: String
+
+    @State private var isTruncated = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(content)
+                .font(.system(size: 14))
+                .lineLimit(4)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(truncationReader)
+                .padding(.top, 10)
+                .padding(.bottom, 5)
+
+            if isTruncated {
+                Text("     ...더보기")
+                    .font(.system(size: 14))
+                    .foregroundColor(.secondary)
+            }
+        }
+        .padding(.horizontal, 15)
+    }
+
+    // 같은 폭에서 줄 제한 없이 그린 높이가 실제 보이는 높이보다 크면 잘린 것이다.
+    private var truncationReader: some View {
+        GeometryReader { visible in
+            Text(content)
+                .font(.system(size: 14))
+                .fixedSize(horizontal: false, vertical: true)
+                .background(
+                    GeometryReader { full in
+                        let exceeds = full.size.height > visible.size.height + 1
+
+                        Color.clear
+                            .onAppear { isTruncated = exceeds }
+                            .onChange(of: exceeds) { isTruncated = $0 }
+                    }
+                )
+                .hidden()
+        }
     }
 }

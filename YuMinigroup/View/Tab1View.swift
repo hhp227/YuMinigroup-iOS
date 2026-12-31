@@ -76,39 +76,26 @@ struct Tab1View: View {
     @ViewBuilder
     private func row(for articleId: String) -> some View {
         if let article = articlesById[articleId] {
-            NavigationLink(destination: ArticleView(
+            ArticleListCell(
                 article: article,
-                groupId: viewModel.groupId,
-                groupKey: viewModel.groupKey,
-                onDeleted: { viewModel.remove(article: $0) },
-                onUpdated: { viewModel.upsert($0) }
-            )) {
-                ArticleListCell(article: article)
-            }
-            .buttonStyle(.plain)
-            // NavigationLink 라벨 안에 두면 탭이 상세 이동과 겹치므로 링크 위에 얹는다 (댓글 수와 같은 줄)
-            .overlay(shareButton(for: article), alignment: .bottomTrailing)
+                onShareClick: { shareContent = ShareContent(text: viewModel.shareText(for: article)) },
+                destination: { scrollsToBottom in
+                    ArticleView(
+                        article: article,
+                        groupId: viewModel.groupId,
+                        groupKey: viewModel.groupKey,
+                        scrollsToBottom: scrollsToBottom,
+                        onDeleted: { viewModel.remove(article: $0) },
+                        onUpdated: { viewModel.upsert($0) }
+                    )
+                }
+            )
             .onAppear {
                 if !viewModel.state.endReached, articleId == viewModel.state.articles.last?.id {
                     viewModel.loadMore()
                 }
             }
-
-            Divider()
         }
-    }
-
-    // Android article_item.xml ll_share 대응
-    private func shareButton(for article: ArticleItem) -> some View {
-        Button(action: { shareContent = ShareContent(text: viewModel.shareText(for: article)) }) {
-            Label("공유하기", systemImage: "square.and.arrow.up")
-                .font(.caption)
-                .foregroundColor(.secondary)
-                .padding(.vertical, 12)
-                .padding(.horizontal, 16)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 
     // Android empty_layout("글쓰기") 대응.

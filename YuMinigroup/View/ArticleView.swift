@@ -46,6 +46,7 @@ struct ArticleView: View {
     @State private var confirmTarget: ConfirmTarget?
     @State private var editReplyTarget: ReplyItem?   // 댓글 수정 전용(.sheet) — 게시글 수정/이미지는 fullScreen으로 분리
     @State private var fullScreen: ArticleFullScreen?
+    @State private var needsScrollToBottom: Bool     // 목록의 "댓글"로 들어왔을 때 맨 아래에서 시작한다(Android isbottom)
 
     private let groupId: String
     private let groupKey: String?
@@ -54,11 +55,13 @@ struct ArticleView: View {
     init(article: ArticleItem,
          groupId: String,
          groupKey: String?,
+         scrollsToBottom: Bool = false,
          onDeleted: @escaping (ArticleItem) -> Void,
          onUpdated: @escaping (ArticleItem) -> Void) {
         self.groupId = groupId
         self.groupKey = groupKey
         self.onUpdated = onUpdated
+        _needsScrollToBottom = State(initialValue: scrollsToBottom)
         _viewModel = StateObject(wrappedValue: ArticleViewModel(
             article: article,
             groupKey: groupKey,
@@ -69,12 +72,21 @@ struct ArticleView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollView {
-                header
+            ScrollViewReader { proxy in
+                ScrollView {
+                    header
 
-                Divider()
+                    Divider()
 
-                replyList
+                    replyList
+
+                    Color.clear
+                        .frame(height: 1)
+                        .id(ArticleView.bottomId)
+                }
+                .onAppear { scrollToBottomIfNeeded(proxy) }
+                // 댓글이 늦게 도착하면 그만큼 더 내려간다
+                .onChange(of: viewModel.state.replys.count) { _ in scrollToBottomIfNeeded(proxy) }
             }
 
             Divider()
@@ -133,6 +145,22 @@ struct ArticleView: View {
         .onChange(of: viewModel.state.didDelete) { didDelete in
             if didDelete {
                 presentationMode.wrappedValue.dismiss()
+            }
+        }
+    }
+
+    private static let bottomId = "article-bottom"
+
+    // 화면이 뜨고 레이아웃이 잡힐 시간을 둔다(Android setListViewBottom과 같은 0.5초).
+    private func scrollToBottomIfNeeded(_ proxy: ScrollViewProxy) {
+        if needsScrollToBottom {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                withAnimation {
+                    proxy.scrollTo(ArticleView.bottomId, anchor: .bottom)
+                }
+                if !viewModel.state.replys.isEmpty {
+                    needsScrollToBottom = false
+                }
             }
         }
     }
