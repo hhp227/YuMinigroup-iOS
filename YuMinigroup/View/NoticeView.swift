@@ -20,7 +20,7 @@ struct NoticeView: View {
             Spacer()
                 .frame(height: 30)
 
-            Text("내용 : 영남대 소모임앱을 이용해주셔서 감사합니다. \n 문의사항은 구글 플레이스토어에 게시되어있는 \n 개발자 연락처로 주세요. \n \n 기능 추가에 관한 문의를 주셔도 됩니다. \n 많은 이용부탁드립니다. 감사합니다.")
+            Text("내용 : 영남대 소모임앱을 이용해주셔서 감사합니다. \n 문의사항은 앱스토어에 게시되어있는 \n 개발자 연락처로 주세요. \n \n 기능 추가에 관한 문의를 주셔도 됩니다. \n 많은 이용부탁드립니다. 감사합니다.")
                 .font(.body)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 20)
