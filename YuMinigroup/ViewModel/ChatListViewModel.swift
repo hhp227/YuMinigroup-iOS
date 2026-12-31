@@ -37,9 +37,20 @@ final class ChatListViewModel: ObservableObject {
 
     private let repository: ChatRepository
 
+    // 메시지 하나에도 여러 곳이 함께 바뀌므로 잠깐 모았다가 한 번만 다시 읽는다
+    private static let refreshDelay: TimeInterval = 0.3
+
+    private var refreshWorkItem: DispatchWorkItem?
+
+    private var requestId = 0
+
     init(repository: ChatRepository = ChatRepository()) {
         self.repository = repository
         fetchRooms()
+    }
+
+    deinit {
+        repository.removeChatRoomsObserver()
     }
 
     // ChatViewModel.isChatAvailable과 동일 기준(Firebase 미구성/로그인 사용자 없음 → 사용 불가) —
@@ -48,14 +59,48 @@ final class ChatListViewModel: ObservableObject {
         repository.isAvailable && PreferenceManager.shared.user?.uid != nil
     }
 
+    // 메시지를 주고받거나 읽으면 목록을 다시 읽는다.
+    func observeRooms() {
+        if let uid = PreferenceManager.shared.user?.uid {
+            repository.observeChatRooms(currentUid: uid) { [weak self] in
+                self?.scheduleRefresh()
+            }
+        }
+    }
+
+    // 채팅방이 열려 있는 동안 목록 순서가 바뀌면 열린 채팅방이 닫힐 수 있어, 읽고 있던 결과도 버린다.
+    func removeRoomsObserver() {
+        repository.removeChatRoomsObserver()
+        refreshWorkItem?.cancel()
+        refreshWorkItem = nil
+        requestId += 1
+        state.isLoading = false
+    }
+
+    private func scheduleRefresh() {
+        if refreshWorkItem == nil {
+            let workItem = DispatchWorkItem { [weak self] in
+                self?.refreshWorkItem = nil
+                self?.fetchRooms()
+            }
+
+            refreshWorkItem = workItem
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.refreshDelay, execute: workItem)
+        }
+    }
+
     func fetchRooms() {
         guard let uid = PreferenceManager.shared.user?.uid, repository.isAvailable else {
             state.rooms = []
             return
         }
+        requestId += 1
+        let requestId = self.requestId
+
         state.isLoading = true
         repository.fetchChatRooms(currentUid: uid) { [weak self] result in
-            guard let self = self else {
+            // 먼저 시작한 읽기가 늦게 끝나도 최신 목록을 덮지 않게 한다.
+            guard let self = self, requestId == self.requestId else {
                 return
             }
             self.state.isLoading = false

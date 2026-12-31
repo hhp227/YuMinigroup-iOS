@@ -75,6 +75,14 @@ final class ChatRepository {
         remote.leaveChatRoom(currentUid: currentUid, receiver: receiver, completion: completion)
     }
 
+    func observeChatRooms(currentUid: String, onChange: @escaping () -> Void) {
+        remote.observeChatRooms(currentUid: currentUid, onChange: onChange)
+    }
+
+    func removeChatRoomsObserver() {
+        remote.removeChatRoomsObserver()
+    }
+
     func fetchChatRooms(currentUid: String, completion: @escaping (Result<[ChatRoomItem], Error>) -> Void) {
         remote.fetchChatRooms(currentUid: currentUid, completion: completion)
     }

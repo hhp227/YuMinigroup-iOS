@@ -20,6 +20,8 @@
 //  이 두 경우를 구분한다: 이 View 인스턴스의 첫 onAppear는 건너뛰고(@State도 인스턴스와 함께 새로
 //  만들어지므로 항상 false로 시작), 그 다음 onAppear(=ChatView pop 후 재등장)부터만 fetchRooms()를 부른다.
 //
+//  화면이 보이는 동안에는 observeRooms()로 구독해 새 메시지가 오면 목록이 바로 갱신된다.
+//
 
 import SwiftUI
 
@@ -68,16 +70,21 @@ struct ChatListView: View {
                 }
             }
             .navigationBarHiddenCompat()
+            // NavigationView 바깥에 달면 채팅방을 열고 닫을 때 불리지 않으므로 안쪽에 단다.
+            .onAppear {
+                // 헤더 코멘트 참고 — 최초 onAppear(=init()과 같은 마운트)는 건너뛰고 그 다음부터만 재조회.
+                if hasAppeared {
+                    viewModel.fetchRooms()
+                }
+                hasAppeared = true
+                viewModel.observeRooms()
+            }
+            .onDisappear {
+                viewModel.removeRoomsObserver()
+            }
         }
         .navigationViewStyle(StackNavigationViewStyle())
         .toast(message: $viewModel.state.message)
-        .onAppear {
-            // 헤더 코멘트 참고 — 최초 onAppear(=init()과 같은 마운트)는 건너뛰고 그 다음부터만 재조회.
-            if hasAppeared {
-                viewModel.fetchRooms()
-            }
-            hasAppeared = true
-        }
     }
 
     private var unavailableNotice: some View {

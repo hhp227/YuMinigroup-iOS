@@ -46,6 +46,11 @@ final class ChatRemoteDataSource {
 
     private var readStatusObservers = [(reference: DatabaseReference, handle: DatabaseHandle)]()
 
+    // 채팅 목록이 구독 중인 곳. 그룹 채팅방은 그룹 key별로, 나머지는 따로 모은다
+    private var chatRoomListObservers = [(query: DatabaseQuery, handle: DatabaseHandle)]()
+
+    private var groupChatRoomObservers = [String: [(query: DatabaseQuery, handle: DatabaseHandle)]]()
+
     var isAvailable: Bool {
         FirebaseRef.isConfigured
     }
@@ -312,6 +317,8 @@ final class ChatRemoteDataSource {
         let group = DispatchGroup()
         var groupRooms: [ChatRoomItem] = []
         var directRooms: [ChatRoomItem] = []
+        // 구독 중이면 Messages/{uid}가 이미 기기에 있으므로 REST로 상대를 열거하지 않고 바로 읽는다.
+        let fetchDirectChatRooms = chatRoomListObservers.isEmpty ? ChatRemoteDataSource.fetchDirectChatRooms : ChatRemoteDataSource.fallbackFullRead
 
         group.enter()
         ChatRemoteDataSource.fetchGroupChatRooms(root: root, currentUid: currentUid) { rooms in
@@ -321,7 +328,7 @@ final class ChatRemoteDataSource {
 
         group.enter()
         ChatRemoteDataSource.fetchLastReadKeys(root: root, currentUid: currentUid) { lastReadKeys in
-            ChatRemoteDataSource.fetchDirectChatRooms(root: root, currentUid: currentUid, lastReadKeys: lastReadKeys) { rooms in
+            fetchDirectChatRooms(root, currentUid, lastReadKeys) { rooms in
                 ChatRemoteDataSource.fillMissingNames(root: root, rooms: rooms) { rooms in
                     directRooms = rooms
                     group.leave()
@@ -333,6 +340,51 @@ final class ChatRemoteDataSource {
         // 경로 모두에서 completion을 정확히 1회 호출하도록 짜여 있다) notify는 정확히 한 번만 실행된다.
         group.notify(queue: .main) {
             completion(.success(ChatRemoteDataSource.sortRooms(groupRooms + directRooms)))
+        }
+    }
+
+    // 채팅 목록에 보이는 내용(새 메시지, 읽음 기록, 그룹 정보, 가입한 그룹)이 바뀔 때마다 onChange를 부른다. 구독을 시작한 직후에도 불린다.
+    // fetchChatRooms가 읽는 곳을 그대로 구독하므로, 구독 중에 목록을 다시 읽으면 서버에 새로 요청하지 않고 받아 둔 데이터를 쓴다.
+    // 읽지 못하는 곳이 있어도 목록 자체는 fetchChatRooms가 처리하므로 실패는 알리지 않는다
+    func observeChatRooms(currentUid: String, onChange: @escaping () -> Void) {
+        removeChatRoomsObserver()
+        if let root = FirebaseRef.database(), !currentUid.isEmpty {
+            let messagesReference = root.child("Messages")
+            let groupListQuery = root.child("UserGroupList").child(currentUid).queryOrderedByValue().queryEqual(toValue: true)
+
+            chatRoomListObservers = [messagesReference.child(currentUid), messagesReference.child("reads").child(currentUid)].map { reference in
+                (reference, reference.observe(.value, with: { _ in onChange() }))
+            }
+            chatRoomListObservers.append((groupListQuery, groupListQuery.observe(.value, with: { [weak self] dataSnapshot in
+                let groupKeys = Set(dataSnapshot.children.compactMap { ($0 as? DataSnapshot)?.key })
+
+                self?.updateGroupChatRoomObservers(root: root, currentUid: currentUid, groupKeys: groupKeys, onChange: onChange)
+                onChange()
+            })))
+        }
+    }
+
+    func removeChatRoomsObserver() {
+        (chatRoomListObservers + groupChatRoomObservers.values.flatMap { $0 }).forEach { $0.query.removeObserver(withHandle: $0.handle) }
+        chatRoomListObservers.removeAll()
+        groupChatRoomObservers.removeAll()
+    }
+
+    // 새로 가입한 그룹은 구독하고 탈퇴한 그룹은 구독을 끊는다
+    private func updateGroupChatRoomObservers(root: DatabaseReference, currentUid: String, groupKeys: Set<String>, onChange: @escaping () -> Void) {
+        for groupKey in Set(groupChatRoomObservers.keys).subtracting(groupKeys) {
+            groupChatRoomObservers.removeValue(forKey: groupKey)?.forEach { $0.query.removeObserver(withHandle: $0.handle) }
+        }
+        for groupKey in groupKeys where groupChatRoomObservers[groupKey] == nil {
+            let queries: [DatabaseQuery] = [
+                root.child("Messages").child(groupKey).queryOrderedByKey().queryLimited(toLast: ChatRemoteDataSource.unreadLimit),
+                root.child("Groups").child(groupKey),
+                root.child("Messages").child("reads").child(groupKey).child(currentUid)
+            ]
+
+            groupChatRoomObservers[groupKey] = queries.map { query in
+                (query, query.observe(.value, with: { _ in onChange() }))
+            }
         }
     }
 
