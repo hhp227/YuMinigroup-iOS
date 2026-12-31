@@ -114,8 +114,8 @@ struct CardPagerLayout: Equatable {
 
     static let spacing: CGFloat = 10
 
-    // 첫 카드의 왼쪽과 마지막 카드의 오른쪽에 남는 여백 (120px - 90px)
-    static let edgeInset: CGFloat = 10
+    // 첫 카드의 왼쪽과 마지막 카드의 오른쪽 여백 — 가입중인 그룹/새로운 소식 섹션의 좌우 여백(14)과 줄을 맞춘다
+    static let edgeInset: CGFloat = 14
 
     // 가운데 카드의 왼쪽 여백 (120px - 75px)
     static let middleInset: CGFloat = 15
