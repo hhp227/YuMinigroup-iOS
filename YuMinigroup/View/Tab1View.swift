@@ -11,15 +11,6 @@
 //  articlesById 딕셔너리로 실제 ArticleItem을 되찾는다(그 자체 계약이라 수정할 수 없음 — Task 2/브리프
 //  "do NOT modify" 대상).
 //
-//  ⚠️ RefreshableLazyColumn.refreshable{}의 실제 본문은 이 킷이 이식된 원본 데모(ParallaxTabLayout
-//  FirstTabScreen/FirstTabViewModel) 그대로 "isRefreshEnabled 확인 후 1초 대기"뿐이고, 실제로 어떤
-//  콜백도 호출하지 않는다(내부 @State isRefreshing만 토글) — 즉 당겨서 새로고침 제스처가 시스템
-//  스피너는 보여주지만 Tab1ViewModel.refresh()를 실제로 트리거하지는 못한다. 이 파일에서 수정 가능한
-//  범위가 아니라(브리프의 "do NOT modify" 목록) 고치지 않았다: 첫 로드는 Tab1ViewModel.init이 이미
-//  스스로 fetchNextPage()를 실행하므로 정상 동작하고, refresh()/upsert() 자체는 Task 16/17이 작성·수정
-//  화면에서 돌아올 때 호출할 수 있도록 완전히 구현해 두었다 — 다만 "손가락으로 당기면 실제로 새로고침
-//  된다"는 체감 동작은 이 킷이 확장되기 전까진 없다. 자세한 근거는 task-12-report.md 참고.
-//
 //  글이 없을 때의 안내는 Android onEmptyViewClick 대응 — 누르면 GroupView의 FAB과 같은 작성 화면을 연다.
 //
 
@@ -47,7 +38,8 @@ struct Tab1View: View {
                 items: viewModel.state.articles.map { $0.id },
                 headerHeight: headerHeight,
                 isRefreshEnabled: appBarState.isExpanded,
-                isScrollTrackingEnabled: isActive
+                isScrollTrackingEnabled: isActive,
+                onRefresh: { await viewModel.refresh() }
             ) { articleId in
                 row(for: articleId)
             }
@@ -58,7 +50,8 @@ struct Tab1View: View {
             }
 
             if viewModel.state.articles.isEmpty {
-                if viewModel.state.isLoading {
+                // 당겨서 새로고침 중에는 시스템 표시가 이미 돌고 있다
+                if viewModel.state.isLoading && !viewModel.state.isRefreshing {
                     ProgressView()
                         .padding(.top, headerHeight + 60)
                 } else {

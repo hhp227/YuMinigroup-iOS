@@ -5,17 +5,14 @@ struct RefreshableLazyColumn<Row: View>: View {
     let headerHeight: CGFloat
     let isRefreshEnabled: Bool
     let isScrollTrackingEnabled: Bool
+    let onRefresh: () async -> Void
     let row: (String) -> Row
-
-    @State private var isRefreshing = false
 
     var body: some View {
         content
             .refreshable {
                 guard isRefreshEnabled else { return }
-                isRefreshing = true
-                try? await Task.sleep(nanoseconds: 1_000_000_000)
-                isRefreshing = false
+                await onRefresh()
             }
     }
 
@@ -39,12 +36,14 @@ struct RefreshableLazyColumn<Row: View>: View {
         headerHeight: CGFloat,
         isRefreshEnabled: Bool,
         isScrollTrackingEnabled: Bool = true,
+        onRefresh: @escaping () async -> Void,
         @ViewBuilder content row: @escaping (String) -> Row
     ) {
         self.items = items
         self.headerHeight = headerHeight
         self.isRefreshEnabled = isRefreshEnabled
         self.isScrollTrackingEnabled = isScrollTrackingEnabled
+        self.onRefresh = onRefresh
         self.row = row
     }
 }

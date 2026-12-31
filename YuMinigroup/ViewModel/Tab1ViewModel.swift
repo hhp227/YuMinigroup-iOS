@@ -89,14 +89,24 @@ final class Tab1ViewModel: ObservableObject {
         fetchNextPage()
     }
 
-    // Android Tab1ViewModel.refresh() 대응 — 목록/페이지 위치/종료 상태를 초기화하고 첫 페이지를 다시 요청한다.
-    func refresh() {
-        state.isRefreshing = true
-        state.articles = []
-        state.endReached = false
-        articleRepository.resetPaging()
-        fetchNextPage()
-        fetchJoinType()
+    // Android Tab1ViewModel.refresh() 대응 — 첫 페이지부터 다시 읽고, 끝날 때까지 기다려 새로고침 표시를 유지한다.
+    // 화면이 비었다가 다시 차지 않도록 기존 목록은 새 목록이 도착할 때 한 번에 바꾼다.
+    @MainActor
+    func refresh() async {
+        // 읽는 중인 페이지가 있으면 그 응답이 페이지 위치를 되돌려 놓으므로 새로 시작하지 않고 끝나기만 기다린다.
+        if !state.isLoading {
+            state.isRefreshing = true
+            state.endReached = false
+            articleRepository.resetPaging()
+            fetchNextPage()
+            fetchJoinType()
+        }
+        // 인터넷이 끊겨 있으면 응답이 오지 않으므로 최대 10초까지만 기다린다.
+        let deadline = Date().addingTimeInterval(10)
+
+        while state.isLoading && Date() < deadline && !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
     }
 
     // Android Tab1Fragment.mArticleActivityResultLauncher의 removeArticle 결과 반영 대응 — 이름 그대로
@@ -133,6 +143,9 @@ final class Tab1ViewModel: ObservableObject {
             case .loading:
                 break
             case .success(let articles):
+                if self.state.isRefreshing {
+                    self.state.articles = []
+                }
                 self.state.isLoading = false
                 self.state.isRefreshing = false
                 // 첫 페이지를 읽는 사이 방금 쓴 글이 upsert로 먼저 들어왔을 수 있으므로 겹치는 글은 뺀다.
