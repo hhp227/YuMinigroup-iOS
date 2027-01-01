@@ -10,7 +10,7 @@
 //  그대로 넘긴다(AppToolbar.swift의 `if navigationIcon == .menu` 분기가 실제로 햄버거 버튼을 그린다) —
 //  즉 킷이 "탭 없는 드로어 루트(.menu)" 모드를 이미 지원하므로 GroupMainView식 폴백은 불필요하다.
 //  showTabs: false를 주면 HeaderView가 탭 바 자체를 건너뛰고(collapsedHeight도 tabHeight를 더하지
-//  않는다), GroupView처럼 tabTitles/selectedTab/onTabSelected는 각각 빈 배열/.constant(0)/no-op으로
+//  않는다), GroupView처럼 tabTitles/selectedTab은 각각 빈 배열/0으로
 //  채워 넣기만 하면 된다.
 //
 //  탭 → WebViewScreen push가 있으므로 UnivNoticeView/GroupMainView 관례대로 이 화면 자신이 로컬
@@ -36,9 +36,9 @@ struct SeatView: View {
     let onMenuClick: () -> Void
 
     // CollapsingListScaffold 필수 파라미터지만 이 화면엔 탭이 없다(showTabs: false) — selectedTab은
-    // 항상 0, onTabSelected는 no-op.
+    // 항상 0.
     @State private var selectedTab = 0
-    @State private var collapseOffset: CGFloat = 0
+    @State private var headerState = CollapsingHeaderState(imageHeight: 240, showTabs: false)
 
     var body: some View {
         NavigationView {
@@ -46,14 +46,11 @@ struct SeatView: View {
                 title: "도서관 좌석",
                 navigationIcon: .menu,
                 onNavigationClick: onMenuClick,
-                showTabs: false,
                 tabTitles: [],
                 selectedTab: $selectedTab,
-                collapseOffset: $collapseOffset,
-                onTabSelected: { _ in },
-                imageHeight: 240,
+                state: headerState,
                 headerBackground: { headerBackground }
-            ) { headerHeight, _ in
+            ) { headerHeight in
                 ZStack {
                     ScrollView {
                         CollapsingHeaderSpacer()
@@ -69,9 +66,8 @@ struct SeatView: View {
                                 .buttonStyle(.plain)
                             }
                         }
-                        .padding(.top, headerHeight)
+                        .collapsingContentPadding(headerHeight)
                     }
-                    .coordinateSpace(name: collapsingScrollCoordinateSpace)
                     .refreshable {
                         viewModel.refresh()
                     }

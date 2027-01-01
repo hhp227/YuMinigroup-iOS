@@ -8,11 +8,8 @@
 //  GroupItem 값을 그대로 물려받는다(재조회 없음 — Android도 넘겨받은 인자를 그대로 쓸 뿐 그룹
 //  상세를 다시 조회하지 않는 것과 동일).
 //
-//  selectedTab/collapseOffset/탭별 scrollOffset 4개는 CollapsingListScaffold(Task 2 일반화판)가
-//  쓰는 순수 UI 상태다. 탭 바디는 아직 스켈레톤(Text 자리)이라 실제 리스트 스크롤은 없지만,
-//  Task 12~15가 각 탭을 실구현으로 교체할 때 그대로 이어 쓸 수 있도록 지금부터 4개를 나눠 둔다
-//  (참고: ParallaxTabScreen 예제도 탭 개수만큼 firstTabScrollOffset/secondTabScrollOffset을 따로
-//  든다 — 여기서는 탭이 4개라 tab1~tab4로 확장했다).
+//  headerState는 접히는 헤더의 상태다. 스크롤마다 바뀌므로 @Published로 두지 않는다 — 그러면 매 프레임
+//  GroupView와 탭 4개가 통째로 다시 그려진다.
 //
 //  hasCoverPhoto는 Android "!mGroupImage.contains(share_nophoto)" 분기 그대로("경북대 소모임에는
 //  없음" 주석이 달린, 영남대 전용 로직) — true면 커버 사진 모드(그라디언트 스크림), false면
@@ -38,13 +35,9 @@ final class GroupViewModel: ObservableObject {
     let tabTitles = ["소식", "일정", "맴버", "설정"]
 
     @Published var selectedTab = 0
-    @Published var collapseOffset: CGFloat = 0
 
-    // 탭 인덱스 0~3(소식/일정/맴버/설정) 각각의 스크롤 오프셋 — 탭 전환 시 강제 collapse 판단에 쓰인다.
-    @Published var tab1ScrollOffset: CGFloat = 0
-    @Published var tab2ScrollOffset: CGFloat = 0
-    @Published var tab3ScrollOffset: CGFloat = 0
-    @Published var tab4ScrollOffset: CGFloat = 0
+    // Android CollapsingToolbarLayout 높이 200dp
+    let headerState = CollapsingHeaderState(imageHeight: 200, showTabs: true)
 
     var hasCoverPhoto: Bool {
         // Firebase로 만든 그룹은 커버가 없으면 image가 비어 있다

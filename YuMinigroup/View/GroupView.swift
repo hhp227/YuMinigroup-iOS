@@ -8,10 +8,8 @@
 //  위에 4탭(소식/일정/맴버/설정) + 소식/일정 탭에서만 보이는 FAB을 얹는다.
 //
 //  구조는 ParallaxTabLayout 키트의 Screen/ParallaxTabScreen.swift(read-only 예제 — CollapsingHeader가
-//  Task 2에서 일반화되기 전 버전)를 그대로 미러하되, 일반화되며 늘어난 CollapsingListScaffold
-//  파라미터(tabTitles/imageHeight/headerBackground)를 채워 넣는다. imageHeight는 Android 200dp를
-//  그대로 포인트로 미러(예제 기본값 256이 아니라 200을 명시 전달) — maxCollapse = 200 - 56(toolbar)
-//  - 48(tab) = 96(예제의 152 = 256-56-48과 같은 계산 방식).
+//  Task 2에서 일반화되기 전 버전)에서 출발했다. 헤더 높이는 Android 200dp를 그대로 포인트로
+//  미러한다(GroupViewModel.headerState).
 //
 //  헤더는 Android의 커버 사진/로고 2분기(iv_header vs iv_title, "share_nophoto" 포함 여부)를 그대로
 //  옮긴다. 커버 사진이 있으면 RemoteImage + 그라디언트(Android bg_gradient와 같은 값),
@@ -25,9 +23,8 @@
 //  StateObject다(탭 전환/collapse 같은 범용 UI 상태만 계속 GroupViewModel 몫). Tab2ViewModel은
 //  그룹 일정을 읽고 지우는 데 groupKey와 isAdmin이 필요하다. Tab3ViewModel은 groupKey만 필요하다. Tab4ViewModel은 groupItem 전체(isAdmin/id/key)가
 //  필요해 Tab1ViewModel처럼 GroupItem을 그대로 받는다. 네 탭 모두 SecondTabScreen 예제와 동일하게
-//  ScrollView + CollapsingHeaderSpacer + coordinateSpace로 구성해, 활성 탭만 자신의 scrollOffset을
-//  GroupViewModel에 보고하도록 한다(비활성 탭은 isScrollTrackingEnabled: false라 preference를 아예
-//  만들지 않는다 — reduce가 NaN을 무시하는 메커니즘 그대로).
+//  ScrollView + CollapsingHeaderSpacer로 구성하고, 활성 탭의 스크롤 위치만 헤더를 움직인다
+//  (CollapsingHeaderState 참고).
 //
 //  탭 3(설정)의 Tab4View는 소모임 탈퇴/폐쇄 성공 시 Tab4ViewModel.didExit를 관찰해 자신의
 //  @Environment(\.presentationMode)로 이 화면(GroupView) 자체를 pop한다 — GroupView는 GroupMainView의
@@ -36,13 +33,8 @@
 //  "GroupView가 dismiss를 스레딩해야 하는지" 질문에 대한 답: 아니다, presentationMode가 환경을 타고
 //  내려가는 것만으로 충분하다).
 //
-//  FAB(탭0)은 Task 17부터 CreateArticleView(.create(group:))를 .fullScreenCover로 띄운다 — FAB과
-//  fullScreenCover 둘 다 CollapsingListScaffold의 content 클로저 안으로 옮겼는데(예전엔 바깥 ZStack이
-//  CollapsingListScaffold 전체를 감쌌다), appBarState(Android appbarLayoutExpand 미러인 setExpanded(true))가
-//  그 클로저 인자로만 주어지기 때문이다 — 작성 성공 시 tab1ViewModel.upsert(article)로 소식 탭에
-//  반영하고 appBarState.setExpanded(true)로 헤더를 다시 펼친다. 시각적 배치는 그대로다(클로저가
-//  반환하는 뷰도 GeometryReader가 내려주는 화면 전체 크기를 그대로 받으므로 우하단 FAB 위치가
-//  바뀌지 않는다 — body의 ZStack(alignment: .bottomTrailing) 코멘트 참고).
+//  FAB(탭0)은 Task 17부터 CreateArticleView(.create(group:))를 .fullScreenCover로 띄운다. 작성 성공 시
+//  tab1ViewModel.upsert(article)로 소식 탭에 반영하고 헤더를 다시 펼친다(Android appbarLayoutExpand 대응).
 //
 //  이 화면은 GroupMainView가 만든 로컬 NavigationView 안으로 push되며, PlaceholderView와 마찬가지로
 //  자체적으로 navigationBarHiddenCompat()를 걸지 않는다 — 시스템 백 버튼이 자연스럽게 나타나고,
@@ -81,9 +73,7 @@ struct GroupView: View {
     // admin/grp_id/key 인자 3개를 GroupItem 하나로 대신 받는다).
     @StateObject private var tab4ViewModel: Tab4ViewModel
 
-    // Task 17 — 탭0 FAB이 여는 게시글 작성 모달의 표시 여부. content 클로저 안(headerHeight/appBarState가
-    // 실제로 잡히는 스코프)에서 fullScreenCover를 달기 때문에, 이 Bool 자체는 outer body 어디서든 접근
-    // 가능한 평범한 @State로 둔다.
+    // Task 17 — 탭0 FAB이 여는 게시글 작성 모달의 표시 여부.
     @State private var showCreateArticle = false
 
     // 탭 1(일정) FAB이 여는 그룹 일정 추가 모달의 표시 여부.
@@ -91,14 +81,6 @@ struct GroupView: View {
 
     // Task 9 — 툴바 채팅 아이콘이 여는 그룹 채팅방(숨김 NavigationLink) 표시 여부.
     @State private var showChat = false
-
-    // imageHeight(200) - toolbarHeight(56) - tabHeight(48). CollapsingListScaffold 내부 계산과
-    // 반드시 같은 값이어야 한다.
-    private let maxCollapse: CGFloat = 96
-
-    private var isCollapsed: Bool {
-        viewModel.collapseOffset >= maxCollapse
-    }
 
     // 탈퇴/폐쇄로 이 화면을 나갈 때 호출된다(Tab4View가 전달).
     private let onExited: () -> Void
@@ -117,28 +99,17 @@ struct GroupView: View {
             title: viewModel.groupItem.name,
             navigationIcon: .back,
             onNavigationClick: {},
-            showTabs: true,
             tabTitles: viewModel.tabTitles,
             selectedTab: $viewModel.selectedTab,
-            collapseOffset: $viewModel.collapseOffset,
-            onTabSelected: onTabSelected,
-            imageHeight: 200,
+            state: viewModel.headerState,
             headerBackground: { headerBackground }
-        ) { headerHeight, appBarState in
-            // FAB+작성 모달을 이 클로저 안에 두는 이유: appBarState(CollapsingAppBarState)는 이
-            // 스코프에서만 살아있다(CollapsingListScaffold.body 참고) — 작성 성공 시 Android
-            // appbarLayoutExpand 미러인 appBarState.setExpanded(true)를 부르려면 여기서 fullScreenCover를
-            // 달아야 한다. ZStack(alignment: .bottomTrailing)이 이 클로저가 반환하는 뷰 전체(탭 콘텐츠와
-            // 같은 크기 — GeometryReader가 화면 전체를 내려주므로 이전에 바깥 ZStack이 감쌌을 때와
-            // 시각적으로 동일한 우하단 배치)를 감싸므로 FAB 위치는 바뀌지 않는다.
+        ) { headerHeight in
             ZStack(alignment: .bottomTrailing) {
                 ZStack {
                     Tab1View(
                         viewModel: tab1ViewModel,
                         headerHeight: headerHeight,
-                        appBarState: appBarState,
                         isActive: viewModel.selectedTab == 0,
-                        scrollOffset: $viewModel.tab1ScrollOffset,
                         onWriteClick: { showCreateArticle = true }
                     )
                     .opacity(viewModel.selectedTab == 0 ? 1 : 0)
@@ -147,9 +118,7 @@ struct GroupView: View {
                     Tab2View(
                         viewModel: tab2ViewModel,
                         headerHeight: headerHeight,
-                        appBarState: appBarState,
-                        isActive: viewModel.selectedTab == 1,
-                        scrollOffset: $viewModel.tab2ScrollOffset
+                        isActive: viewModel.selectedTab == 1
                     )
                     .opacity(viewModel.selectedTab == 1 ? 1 : 0)
                     .allowsHitTesting(viewModel.selectedTab == 1)
@@ -157,9 +126,7 @@ struct GroupView: View {
                     Tab3View(
                         viewModel: tab3ViewModel,
                         headerHeight: headerHeight,
-                        appBarState: appBarState,
-                        isActive: viewModel.selectedTab == 2,
-                        scrollOffset: $viewModel.tab3ScrollOffset
+                        isActive: viewModel.selectedTab == 2
                     )
                     .opacity(viewModel.selectedTab == 2 ? 1 : 0)
                     .allowsHitTesting(viewModel.selectedTab == 2)
@@ -167,9 +134,7 @@ struct GroupView: View {
                     Tab4View(
                         viewModel: tab4ViewModel,
                         headerHeight: headerHeight,
-                        appBarState: appBarState,
                         isActive: viewModel.selectedTab == 3,
-                        scrollOffset: $viewModel.tab4ScrollOffset,
                         onGroupUpdated: { name, description, joinType, imageURL in
                             viewModel.applyGroupUpdate(name: name, description: description, joinType: joinType, imageURL: imageURL)
                         },
@@ -195,15 +160,14 @@ struct GroupView: View {
             .fullScreenCover(isPresented: $showCreateArticle) {
                 CreateArticleView(mode: .create(group: viewModel.groupItem)) { article in
                     tab1ViewModel.upsert(article)
-                    appBarState.setExpanded(true)
+                    viewModel.headerState.expand()
                 }
             }
         }
         .navigationTitle(viewModel.groupItem.name)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackgroundColorCompat(isCollapsed ? UIColor(Color.accentColor) : .clear)
-        .navigationBarTintColorCompat(isCollapsed ? .white : UIColor(Color.accentColor))
-        // Task 9 — 툴바 채팅 아이콘. 틴트는 위 navigationBarTintColorCompat를 그대로 따르므로
+        .background(GroupNavigationBarStyle(headerState: viewModel.headerState))
+        // Task 9 — 툴바 채팅 아이콘. 틴트는 위 GroupNavigationBarStyle을 그대로 따르므로
         // 접힘/펼침 색 전환이 자동 적용된다.
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
@@ -220,27 +184,6 @@ struct GroupView: View {
             } label: { EmptyView() }
             .hidden()
         )
-    }
-
-    // 탭 전환 시 목적 탭이 이미 최상단이 아니면(Android가 접힌 채로 페이지만 바뀌는 것과 동일한
-    // 체감) 헤더를 강제로 접은 채 유지한다 — 예제 ParallaxTabScreen의
-    // "offset < -0.5 ⇒ collapseOffset = .greatestFiniteMagnitude" 분기를 4탭으로 확장한 것.
-    private func onTabSelected(_ newTab: Int) {
-        let offset: CGFloat
-
-        switch newTab {
-        case 0:
-            offset = viewModel.tab1ScrollOffset
-        case 1:
-            offset = viewModel.tab2ScrollOffset
-        case 2:
-            offset = viewModel.tab3ScrollOffset
-        default:
-            offset = viewModel.tab4ScrollOffset
-        }
-        if offset < -0.5 {
-            viewModel.collapseOffset = .greatestFiniteMagnitude
-        }
     }
 
     @ViewBuilder
@@ -269,5 +212,25 @@ struct GroupView: View {
                     .foregroundColorCompat(Color.white)
             }
         }
+    }
+}
+
+// 헤더가 다 접히면 상단 바를 칠하고, 펼쳐지면 투명하게 한다. 접힘 여부가 바뀔 때만 다시 그린다.
+private struct GroupNavigationBarStyle: View {
+    let headerState: CollapsingHeaderState
+
+    @State private var isCollapsed = false
+
+    var body: some View {
+        Color.clear
+            .navigationBarBackgroundColorCompat(isCollapsed ? UIColor(Color.accentColor) : .clear)
+            .navigationBarTintColorCompat(isCollapsed ? .white : UIColor(Color.accentColor))
+            .onReceive(headerState.$offset) { offset in
+                let newValue = offset >= headerState.maxCollapse
+
+                if newValue != isCollapsed {
+                    isCollapsed = newValue
+                }
+            }
     }
 }

@@ -3,9 +3,7 @@
 //  YuMinigroup
 //
 //  Android fragment/Tab2Fragment(fragment_tab2.xml + header_calendar.xml + schedule_item.xml) 대응 —
-//  일정 탭 실제 화면. Tab1View와 같은 탭 바디 계약(viewModel:headerHeight:appBarState:isActive:
-//  scrollOffset:)을 채우지만, appBarState는 쓰지 않는다(RefreshableLazyColumn 전용 계약이라
-//  Tab1View만 실제로 소비 — 브리프가 명시한 대로 무시 가능한 파라미터).
+//  일정 탭 실제 화면. Tab1View와 같은 탭 바디 계약(viewModel:headerHeight:isActive:)을 채운다.
 //
 //  Android는 RecyclerView에 헤더(캘린더) + schedule_item을 한 어댑터로 얹는 구조다. 여기서는
 //  헤더/아이템을 하나의 ScrollView 안에 SwiftUI로 재구성하고, 그리드의 날짜 밑에 Android처럼 일정
@@ -21,9 +19,7 @@ import SwiftUI
 struct Tab2View: View {
     @ObservedObject var viewModel: Tab2ViewModel
     let headerHeight: CGFloat
-    let appBarState: CollapsingAppBarState
     let isActive: Bool
-    @Binding var scrollOffset: CGFloat
 
     // 일정 행을 Android의 가중치(날짜 1 : 내용 2)로 나누는 데 쓴다.
     @State private var contentWidth = UIScreen.main.bounds.width
@@ -68,13 +64,7 @@ struct Tab2View: View {
                     calendarGrid
                     scheduleList
                 }
-                .padding(.top, headerHeight)
-            }
-            .coordinateSpace(name: collapsingScrollCoordinateSpace)
-            .onPreferenceChange(ScrollOffsetPreferenceKey.self) {
-                if isActive && !$0.isNaN {
-                    scrollOffset = $0
-                }
+                .collapsingContentPadding(headerHeight)
             }
             .toast(message: $viewModel.message)
             .onChange(of: viewModel.selectedDate) { _ in

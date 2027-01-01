@@ -5,7 +5,7 @@
 //  Android fragment/Tab1Fragment(fragment_tab1.xml) 대응 — 소식 탭 실제 화면. GroupView가 소유한
 //  Tab1ViewModel을 주입받아(@ObservedObject — 이 뷰는 만들지 않으므로 @StateObject가 아니다)
 //  RefreshableLazyColumn(Task 2 킷, items:[String]) 위에 얹는다. GroupView의 다른 3탭은 여전히
-//  GroupTabPlaceholder라 이 화면 하나만 headerHeight/isActive/scrollOffset 계약을 실제로 채운다.
+//  GroupTabPlaceholder라 이 화면 하나만 headerHeight/isActive 계약을 실제로 채운다.
 //
 //  RefreshableLazyColumn은 items를 [String]으로만 받으므로 게시글 id 배열을 넘기고, 행 클로저 안에서
 //  articlesById 딕셔너리로 실제 ArticleItem을 되찾는다(그 자체 계약이라 수정할 수 없음 — Task 2/브리프
@@ -19,9 +19,7 @@ import SwiftUI
 struct Tab1View: View {
     @ObservedObject var viewModel: Tab1ViewModel
     let headerHeight: CGFloat
-    let appBarState: CollapsingAppBarState
     let isActive: Bool
-    @Binding var scrollOffset: CGFloat
     let onWriteClick: () -> Void
     @State private var shareContent: ShareContent? = nil
 
@@ -32,32 +30,30 @@ struct Tab1View: View {
         Dictionary(viewModel.state.articles.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
+    // 당겨서 새로고침 중에는 시스템 표시가 이미 돌고 있다
+    private var isInitialLoading: Bool {
+        viewModel.state.articles.isEmpty && viewModel.state.isLoading && !viewModel.state.isRefreshing
+    }
+
     var body: some View {
         ZStack {
             RefreshableLazyColumn(
                 items: viewModel.state.articles.map { $0.id },
                 headerHeight: headerHeight,
-                isRefreshEnabled: appBarState.isExpanded,
                 isScrollTrackingEnabled: isActive,
-                onRefresh: { await viewModel.refresh() }
+                onRefresh: { await viewModel.refresh() },
+                emptyContent: {
+                    if viewModel.state.articles.isEmpty && !isInitialLoading {
+                        emptyState
+                    }
+                }
             ) { articleId in
                 row(for: articleId)
             }
-            .onPreferenceChange(ScrollOffsetPreferenceKey.self) {
-                if isActive && !$0.isNaN {
-                    scrollOffset = $0
-                }
-            }
 
-            if viewModel.state.articles.isEmpty {
-                // 당겨서 새로고침 중에는 시스템 표시가 이미 돌고 있다
-                if viewModel.state.isLoading && !viewModel.state.isRefreshing {
-                    ProgressView()
-                        .padding(.top, headerHeight + 60)
-                } else {
-                    emptyState
-                        .padding(.top, headerHeight)
-                }
+            if isInitialLoading {
+                ProgressView()
+                    .padding(.top, headerHeight + 60)
             }
         }
         .toast(message: $viewModel.state.message)

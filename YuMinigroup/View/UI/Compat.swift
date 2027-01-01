@@ -24,29 +24,52 @@ extension View {
     }
 }
 
+// 뷰가 갱신될 때 아직 네비게이션 컨트롤러에 붙기 전일 수 있어, 화면이 나타날 때도 한 번 더 적용한다.
+private final class NavigationBarStyleController: UIViewController {
+    var applyStyle: ((UINavigationBar) -> Void)? {
+        didSet {
+            applyIfPossible()
+        }
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        applyIfPossible()
+    }
+
+    private func applyIfPossible() {
+        if let navigationBar = navigationController?.navigationBar {
+            applyStyle?(navigationBar)
+        }
+    }
+}
+
 private struct NavigationBarTintColorView: UIViewControllerRepresentable {
     let color: UIColor
 
-    func makeUIViewController(context: Context) -> UIViewController {
-        UIViewController()
+    func makeUIViewController(context: Context) -> NavigationBarStyleController {
+        NavigationBarStyleController()
     }
 
-    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {
-        uiViewController.navigationController?.navigationBar.tintColor = color
+    func updateUIViewController(_ uiViewController: NavigationBarStyleController, context: Context) {
+        let color = self.color
+
+        uiViewController.applyStyle = { navigationBar in
+            navigationBar.tintColor = color
+        }
     }
 }
 
 private struct NavigationBarBackgroundColorView: UIViewControllerRepresentable {
     let color: UIColor
 
-    func makeUIViewController(context: Context) -> UIViewController {
-        UIViewController()
+    func makeUIViewController(context: Context) -> NavigationBarStyleController {
+        NavigationBarStyleController()
     }
 
-    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {
-        guard let navigationBar = uiViewController.navigationController?.navigationBar else { return }
-
+    func updateUIViewController(_ uiViewController: NavigationBarStyleController, context: Context) {
         let appearance = UINavigationBarAppearance()
+
         if color.cgColor.alpha == 0 {
             appearance.configureWithTransparentBackground()
         } else {
@@ -54,9 +77,10 @@ private struct NavigationBarBackgroundColorView: UIViewControllerRepresentable {
             appearance.backgroundColor = color
             appearance.shadowColor = .clear // 바로 아래 붙는 탭 바와의 사이에 경계선이 보이지 않게 한다
         }
-
-        navigationBar.standardAppearance = appearance
-        navigationBar.scrollEdgeAppearance = appearance
-        navigationBar.compactAppearance = appearance
+        uiViewController.applyStyle = { navigationBar in
+            navigationBar.standardAppearance = appearance
+            navigationBar.scrollEdgeAppearance = appearance
+            navigationBar.compactAppearance = appearance
+        }
     }
 }

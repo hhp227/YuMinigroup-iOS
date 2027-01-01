@@ -1,22 +1,14 @@
 import SwiftUI
 
-struct RefreshableLazyColumn<Row: View>: View {
+struct RefreshableLazyColumn<Row: View, EmptyContent: View>: View {
     let items: [String]
     let headerHeight: CGFloat
-    let isRefreshEnabled: Bool
     let isScrollTrackingEnabled: Bool
     let onRefresh: () async -> Void
+    let emptyContent: () -> EmptyContent
     let row: (String) -> Row
 
     var body: some View {
-        content
-            .refreshable {
-                guard isRefreshEnabled else { return }
-                await onRefresh()
-            }
-    }
-
-    private var content: some View {
         ScrollView {
             CollapsingHeaderSpacer(
                 isScrollTrackingEnabled: isScrollTrackingEnabled
@@ -26,24 +18,31 @@ struct RefreshableLazyColumn<Row: View>: View {
                     row(item)
                 }
             }
-            .padding(.top, headerHeight)
+            .collapsingContentPadding(headerHeight)
+            // 목록과 함께 스크롤되도록 스크롤 내용 안에 둔다.
+            .overlay(
+                emptyContent()
+                    .padding(.top, headerHeight)
+            )
         }
-        .coordinateSpace(name: collapsingScrollCoordinateSpace)
+        .refreshable {
+            await onRefresh()
+        }
     }
 
     init(
         items: [String],
         headerHeight: CGFloat,
-        isRefreshEnabled: Bool,
         isScrollTrackingEnabled: Bool = true,
         onRefresh: @escaping () async -> Void,
+        @ViewBuilder emptyContent: @escaping () -> EmptyContent,
         @ViewBuilder content row: @escaping (String) -> Row
     ) {
         self.items = items
         self.headerHeight = headerHeight
-        self.isRefreshEnabled = isRefreshEnabled
         self.isScrollTrackingEnabled = isScrollTrackingEnabled
         self.onRefresh = onRefresh
+        self.emptyContent = emptyContent
         self.row = row
     }
 }

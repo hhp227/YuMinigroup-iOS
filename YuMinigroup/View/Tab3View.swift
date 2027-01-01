@@ -3,8 +3,8 @@
 //  YuMinigroup
 //
 //  Android fragment/Tab3Fragment(fragment_tab3.xml, GridLayoutManager spanCount=4 + SwipeRefreshLayout)
-//  대응 — 맴버 탭 실제 화면. Tab1View/Tab2View와 같은 탭 바디 계약(viewModel:headerHeight:appBarState:
-//  isActive:scrollOffset:)을 채운다.
+//  대응 — 맴버 탭 실제 화면. Tab1View/Tab2View와 같은 탭 바디 계약(viewModel:headerHeight:
+//  isActive:)을 채운다.
 //
 //  RefreshableLazyColumn(Task 2 킷)은 items:[String] 단일 컬럼 리스트 전용이라 4열 그리드에 쓸 수 없고
 //  브리프도 "do NOT modify" 대상으로 못 박았다 — 대신 Tab2View와 같은 ScrollView + CollapsingHeaderSpacer
@@ -30,9 +30,7 @@ import SwiftUI
 struct Tab3View: View {
     @ObservedObject var viewModel: Tab3ViewModel
     let headerHeight: CGFloat
-    let appBarState: CollapsingAppBarState
     let isActive: Bool
-    @Binding var scrollOffset: CGFloat
 
     @State private var selectedMember: MemberItem?
 
@@ -52,18 +50,11 @@ struct Tab3View: View {
                         memberCell(member)
                     }
                 }
-                .padding(.top, headerHeight)
                 .padding(.horizontal, 12)
                 .padding(.bottom, 12)
-            }
-            .coordinateSpace(name: collapsingScrollCoordinateSpace)
-            .onPreferenceChange(ScrollOffsetPreferenceKey.self) {
-                if isActive && !$0.isNaN {
-                    scrollOffset = $0
-                }
+                .collapsingContentPadding(headerHeight)
             }
             .refreshable {
-                guard appBarState.isExpanded else { return }
                 viewModel.refresh()
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
             }

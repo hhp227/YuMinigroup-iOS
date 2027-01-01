@@ -27,7 +27,7 @@
 //  성공(viewModel.state.resultArticle이 non-nil로 바뀜) 시 onCompleted(article)을 부른 뒤 자신을
 //  dismiss한다 — 작성/수정 두 진입점 모두 이 한 콜백만으로 충분하도록, "Tab1 반영"과 "헤더 재확장"은
 //  전부 호출부(GroupView/ArticleView)의 onCompleted 클로저 안에서 처리한다(이 화면은 그 두 화면의
-//  내부 상태(tab1ViewModel/appBarState/viewModel.state.article)를 전혀 모른다).
+//  내부 상태(tab1ViewModel/headerState/viewModel.state.article)를 전혀 모른다).
 //
 
 import SwiftUI

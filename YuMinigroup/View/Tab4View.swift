@@ -3,7 +3,7 @@
 //  YuMinigroup
 //
 //  Android fragment/Tab4Fragment(content_tab4.xml, 단일 CardView) 대응 — 설정 탭 실제 화면. Tab1View/
-//  Tab3View와 같은 탭 바디 계약(viewModel:headerHeight:appBarState:isActive:scrollOffset:)을 채운다.
+//  Tab3View와 같은 탭 바디 계약(viewModel:headerHeight:isActive:)을 채운다.
 //  Android는 RecyclerView(itemCount=1)로 카드 하나만 감싸는데, 여기서는 그 겉포장 없이 ScrollView +
 //  CollapsingHeaderSpacer(Tab2View/Tab3View와 동일 뼈대) 위에 카드 뷰 하나를 바로 얹는다.
 //
@@ -45,9 +45,7 @@ import SwiftUI
 struct Tab4View: View {
     @ObservedObject var viewModel: Tab4ViewModel
     let headerHeight: CGFloat
-    let appBarState: CollapsingAppBarState
     let isActive: Bool
-    @Binding var scrollOffset: CGFloat
 
     // SettingsView(모임정보 저장 성공)를 GroupView까지 그대로 통과시키는 콜백 — GroupView가
     // GroupViewModel.applyGroupUpdate로 실제 구현을 채운다(브리프 Step 6).
@@ -67,15 +65,8 @@ struct Tab4View: View {
             CollapsingHeaderSpacer(isScrollTrackingEnabled: isActive)
 
             card
-                .padding(.top, headerHeight + 10)
-                .padding(.horizontal, 10)
-                .padding(.bottom, 10)
-        }
-        .coordinateSpace(name: collapsingScrollCoordinateSpace)
-        .onPreferenceChange(ScrollOffsetPreferenceKey.self) {
-            if isActive && !$0.isNaN {
-                scrollOffset = $0
-            }
+                .padding(10)
+                .collapsingContentPadding(headerHeight)
         }
         .toast(message: $viewModel.message)
         .onChange(of: viewModel.didExit) { didExit in
