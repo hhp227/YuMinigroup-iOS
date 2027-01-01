@@ -15,6 +15,7 @@ final class CollapsingHeaderState: ObservableObject {
     @Published private(set) var offset: CGFloat = 0
 
     private weak var scrollView: UIScrollView?
+    private let tabScrollViews = NSHashTable<UIScrollView>.weakObjects()
     private var observation: NSKeyValueObservation?
     private var isUserScrolling = false
     private var settleWorkItem: DispatchWorkItem?
@@ -35,6 +36,25 @@ final class CollapsingHeaderState: ObservableObject {
         }
     }
 
+    fileprivate func register(_ newScrollView: UIScrollView) {
+        tabScrollViews.add(newScrollView)
+    }
+
+    // 옆 탭이 보이기 시작할 때 부른다. 다른 탭의 목록도 지금 헤더 바로 아래에서 시작하게 맞춘다.
+    fileprivate func alignInactiveTabs() {
+        tabScrollViews.allObjects.filter { $0 !== scrollView }.forEach(align)
+    }
+
+    // 헤더가 접히는 구간 안에 있는 목록만 옮긴다. 더 내려가 있는 목록은 보던 위치를 지킨다.
+    private func align(_ scrollView: UIScrollView) {
+        let y = scrollView.contentOffset.y
+        let isRefreshing = y < 0 && offset == 0
+
+        if y <= maxCollapse && y != offset && !isRefreshing {
+            scrollView.setContentOffset(CGPoint(x: scrollView.contentOffset.x, y: offset), animated: false)
+        }
+    }
+
     // 활성 탭의 스크롤 뷰를 따라간다. 뷰 갱신 중에 불리므로 offset은 여기서 바로 바꾸지 않는다.
     fileprivate func attach(_ newScrollView: UIScrollView) {
         if newScrollView !== scrollView {
@@ -42,16 +62,16 @@ final class CollapsingHeaderState: ObservableObject {
             isUserScrolling = false
             scrollView = newScrollView
 
-            // 헤더가 접힌 채 탭을 바꾸면 새 탭의 목록도 접힌 헤더 바로 아래에서 시작하게 맞춘다.
-            if newScrollView.contentOffset.y < offset {
-                newScrollView.setContentOffset(CGPoint(x: newScrollView.contentOffset.x, y: offset), animated: false)
-            }
+            align(newScrollView)
             observation = newScrollView.observe(\.contentOffset) { [weak self] scrollView, _ in
                 self?.didScroll(scrollView)
             }
             DispatchQueue.main.async { [weak self, weak newScrollView] in
                 if let self = self, let newScrollView = newScrollView, newScrollView === self.scrollView {
-                    self.updateOffset(newScrollView)
+                    // 새 탭의 목록이 중간에 있으면 헤더를 접는다.
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        self.updateOffset(newScrollView)
+                    }
                     if !CollapsingHeaderState.isMoving(newScrollView) {
                         self.snap(newScrollView)
                     }
@@ -107,7 +127,7 @@ final class CollapsingHeaderState: ObservableObject {
         }
     }
 
-    private static func isMoving(_ scrollView: UIScrollView) -> Bool {
+    fileprivate static func isMoving(_ scrollView: UIScrollView) -> Bool {
         return scrollView.isTracking || scrollView.isDragging || scrollView.isDecelerating
     }
 }
@@ -197,7 +217,176 @@ private struct CollapsingContentPadding: ViewModifier {
     }
 }
 
-// 스크롤 내용 안에 놓여, 활성 탭일 때 자신을 담고 있는 UIScrollView를 찾아 알려준다.
+// Android ViewPager 대응 — 탭 내용을 가로로 늘어놓고 좌우로 밀어 넘긴다. CollapsingListScaffold의 content 안에서 쓴다.
+// 이 배포 타깃(iOS 15)의 SwiftUI ScrollView에는 페이지 단위로 멈추는 기능이 없어 안쪽 UIScrollView를 설정해 쓴다.
+// 세로 스크롤과 겹칠 때 어느 쪽으로 밀었는지는 UIKit이 가려 준다.
+struct CollapsingTabPager<Page: View>: View {
+    let pageCount: Int
+    @Binding var selectedPage: Int
+    @ViewBuilder let page: (Int) -> Page
+
+    var body: some View {
+        GeometryReader { proxy in
+            let insets = proxy.safeAreaInsets
+            let pageWidth = proxy.size.width + insets.leading + insets.trailing
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 0) {
+                    ForEach(0..<pageCount, id: \.self) { index in
+                        page(index)
+                            // 가로 스크롤은 화면 끝까지 채우고(폭이 페이지 폭과 같아야 한다), 안전 영역은 각 탭에 돌려준다.
+                            .safeAreaInset(edge: .bottom, spacing: 0) {
+                                Color.clear.frame(height: insets.bottom)
+                            }
+                            .safeAreaInset(edge: .leading, spacing: 0) {
+                                Color.clear.frame(width: insets.leading)
+                            }
+                            .safeAreaInset(edge: .trailing, spacing: 0) {
+                                Color.clear.frame(width: insets.trailing)
+                            }
+                            .frame(width: pageWidth, height: proxy.size.height + insets.bottom)
+                            .accessibilityHidden(index != selectedPage)
+                    }
+                }
+                .background(PagerScrollController(selectedPage: $selectedPage, pageWidth: pageWidth))
+            }
+            .ignoresSafeArea(edges: [.bottom, .horizontal])
+        }
+    }
+}
+
+// 가로 스크롤 내용 안에 놓여, 자신을 담고 있는 UIScrollView를 페이지 단위로 넘기고 선택된 탭과 맞춘다.
+private struct PagerScrollController: UIViewRepresentable {
+    @Binding var selectedPage: Int
+    let pageWidth: CGFloat
+
+    @Environment(\.collapsingHeaderState) private var headerState
+
+    func makeUIView(context: Context) -> PagerView {
+        let view = PagerView()
+
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ uiView: PagerView, context: Context) {
+        uiView.headerState = headerState
+        uiView.onPageChange = { selectedPage = $0 }
+        uiView.update(page: selectedPage, pageWidth: pageWidth)
+    }
+
+    final class PagerView: UIView {
+        weak var headerState: CollapsingHeaderState?
+        var onPageChange: ((Int) -> Void)?
+
+        private weak var scrollView: UIScrollView?
+        private var observation: NSKeyValueObservation?
+        private var page = 0
+        private var pageWidth: CGFloat = 0
+        private var isPaging = false
+        private var settleWorkItem: DispatchWorkItem?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            attachIfNeeded()
+        }
+
+        // 탭 버튼을 누르면 page가, 화면 크기가 바뀌면 pageWidth가 달라진다. 밀어서 넘긴 경우에는 page가 이미 같다.
+        func update(page: Int, pageWidth: CGFloat) {
+            let isPageChanged = page != self.page
+            let isWidthChanged = pageWidth != self.pageWidth
+
+            self.page = page
+            self.pageWidth = pageWidth
+            attachIfNeeded()
+            scrollView?.isPagingEnabled = true
+            if isPageChanged || isWidthChanged {
+                settleWorkItem?.cancel()
+                isPaging = false
+                headerState?.alignInactiveTabs()
+                scrollToPage(animated: !isWidthChanged)
+                if isWidthChanged {
+                    // 화면을 돌리면 내용 크기가 나중에 정해지므로 배치가 끝난 뒤 한 번 더 맞춘다.
+                    DispatchQueue.main.async { [weak self] in
+                        self?.scrollToPage(animated: false)
+                    }
+                }
+            }
+        }
+
+        private func attachIfNeeded() {
+            if window != nil, scrollView == nil, let newScrollView = enclosingScrollView {
+                scrollView = newScrollView
+                newScrollView.isPagingEnabled = true
+                newScrollView.scrollsToTop = false // 상태바 탭은 안쪽 세로 스크롤이 받는다
+                observation = newScrollView.observe(\.contentOffset) { [weak self] scrollView, _ in
+                    self?.didScroll(scrollView)
+                }
+            }
+        }
+
+        private func scrollToPage(animated: Bool) {
+            scrollView?.setContentOffset(CGPoint(x: CGFloat(page) * pageWidth, y: 0), animated: animated)
+        }
+
+        // 코드로 움직인 스크롤은 지나가는 탭을 선택하지 않도록 무시한다.
+        private func didScroll(_ scrollView: UIScrollView) {
+            if CollapsingHeaderState.isMoving(scrollView) {
+                if !isPaging {
+                    isPaging = true
+                    headerState?.alignInactiveTabs()
+                }
+                // 손을 떼면 멈추기를 기다리지 않고 넘어갈 탭을 바로 선택한다.
+                if !scrollView.isTracking {
+                    selectNearestPage(scrollView)
+                }
+                waitUntilSettled()
+            }
+        }
+
+        private func waitUntilSettled() {
+            let workItem = DispatchWorkItem { [weak self] in
+                if let self = self, let scrollView = self.scrollView {
+                    if CollapsingHeaderState.isMoving(scrollView) {
+                        self.waitUntilSettled()
+                    } else {
+                        self.isPaging = false
+                        self.selectNearestPage(scrollView)
+                    }
+                }
+            }
+
+            settleWorkItem?.cancel()
+            settleWorkItem = workItem
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05, execute: workItem)
+        }
+
+        private func selectNearestPage(_ scrollView: UIScrollView) {
+            if pageWidth > 0 {
+                let lastPage = max(0, Int((scrollView.contentSize.width / pageWidth).rounded()) - 1)
+                let nearestPage = min(max(Int((scrollView.contentOffset.x / pageWidth).rounded()), 0), lastPage)
+
+                if nearestPage != page {
+                    page = nearestPage
+                    onPageChange?(nearestPage)
+                }
+            }
+        }
+    }
+}
+
+private extension UIView {
+    var enclosingScrollView: UIScrollView? {
+        var view = superview
+
+        while let current = view, !(current is UIScrollView) {
+            view = current.superview
+        }
+        return view as? UIScrollView
+    }
+}
+
+// 스크롤 내용 안에 놓여 자신을 담고 있는 UIScrollView를 등록하고, 활성 탭이면 헤더가 따라가게 한다.
 private struct ScrollViewFinder: UIViewRepresentable {
     let state: CollapsingHeaderState?
     let isActive: Bool
@@ -225,13 +414,9 @@ private struct ScrollViewFinder: UIViewRepresentable {
         }
 
         func attachIfNeeded() {
-            if isActive && window != nil {
-                var view = superview
-
-                while let current = view, !(current is UIScrollView) {
-                    view = current.superview
-                }
-                if let scrollView = view as? UIScrollView {
+            if window != nil, let scrollView = enclosingScrollView {
+                state?.register(scrollView)
+                if isActive {
                     state?.attach(scrollView)
                 }
             }

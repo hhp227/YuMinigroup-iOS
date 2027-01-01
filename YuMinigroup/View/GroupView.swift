@@ -101,43 +101,8 @@ struct GroupView: View {
             headerBackground: { headerBackground }
         ) { headerHeight in
             ZStack(alignment: .bottomTrailing) {
-                ZStack {
-                    Tab1View(
-                        viewModel: tab1ViewModel,
-                        headerHeight: headerHeight,
-                        isActive: viewModel.selectedTab == 0,
-                        onWriteClick: { showCreateArticle = true }
-                    )
-                    .opacity(viewModel.selectedTab == 0 ? 1 : 0)
-                    .allowsHitTesting(viewModel.selectedTab == 0)
-
-                    Tab2View(
-                        viewModel: tab2ViewModel,
-                        headerHeight: headerHeight,
-                        isActive: viewModel.selectedTab == 1
-                    )
-                    .opacity(viewModel.selectedTab == 1 ? 1 : 0)
-                    .allowsHitTesting(viewModel.selectedTab == 1)
-
-                    Tab3View(
-                        viewModel: tab3ViewModel,
-                        headerHeight: headerHeight,
-                        isActive: viewModel.selectedTab == 2
-                    )
-                    .opacity(viewModel.selectedTab == 2 ? 1 : 0)
-                    .allowsHitTesting(viewModel.selectedTab == 2)
-
-                    Tab4View(
-                        viewModel: tab4ViewModel,
-                        headerHeight: headerHeight,
-                        isActive: viewModel.selectedTab == 3,
-                        onGroupUpdated: { name, description, joinType, imageURL in
-                            viewModel.applyGroupUpdate(name: name, description: description, joinType: joinType, imageURL: imageURL)
-                        },
-                        onExited: onExited
-                    )
-                    .opacity(viewModel.selectedTab == 3 ? 1 : 0)
-                    .allowsHitTesting(viewModel.selectedTab == 3)
+                CollapsingTabPager(pageCount: viewModel.tabTitles.count, selectedPage: $viewModel.selectedTab) { index in
+                    tabContent(index, headerHeight: headerHeight)
                 }
 
                 if viewModel.selectedTab == 0 {
@@ -179,6 +144,35 @@ struct GroupView: View {
             } label: { EmptyView() }
             .hidden()
         )
+    }
+
+    @ViewBuilder
+    private func tabContent(_ index: Int, headerHeight: CGFloat) -> some View {
+        let isActive = viewModel.selectedTab == index
+
+        switch index {
+        case 0:
+            Tab1View(
+                viewModel: tab1ViewModel,
+                headerHeight: headerHeight,
+                isActive: isActive,
+                onWriteClick: { showCreateArticle = true }
+            )
+        case 1:
+            Tab2View(viewModel: tab2ViewModel, headerHeight: headerHeight, isActive: isActive)
+        case 2:
+            Tab3View(viewModel: tab3ViewModel, headerHeight: headerHeight, isActive: isActive)
+        default:
+            Tab4View(
+                viewModel: tab4ViewModel,
+                headerHeight: headerHeight,
+                isActive: isActive,
+                onGroupUpdated: { name, description, joinType, imageURL in
+                    viewModel.applyGroupUpdate(name: name, description: description, joinType: joinType, imageURL: imageURL)
+                },
+                onExited: onExited
+            )
+        }
     }
 
     @ViewBuilder
