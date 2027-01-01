@@ -6,7 +6,7 @@ import SwiftUI
 // 스크롤하는 동안 매 프레임 바뀌므로 헤더처럼 꼭 필요한 뷰만 @ObservedObject로 관찰한다.
 // 화면 전체가 관찰하면 탭 내용까지 매 프레임 다시 그려져 스크롤이 버벅인다.
 final class CollapsingHeaderState: ObservableObject {
-    static let toolbarHeight = AppToolbar.height
+    static let toolbarHeight: CGFloat = 44 // 시스템 네비게이션 바 높이
     static let tabHeight: CGFloat = 48
 
     let imageHeight: CGFloat
@@ -113,9 +113,6 @@ final class CollapsingHeaderState: ObservableObject {
 }
 
 struct CollapsingListScaffold<HeaderBG: View, Content: View>: View {
-    let title: String
-    let navigationIcon: NavigationIcon
-    let onNavigationClick: () -> Void
     let tabTitles: [String]
     @Binding var selectedTab: Int
     let state: CollapsingHeaderState // 관찰하지 않는다 — 스크롤마다 content를 다시 그리지 않기 위해서다.
@@ -123,18 +120,12 @@ struct CollapsingListScaffold<HeaderBG: View, Content: View>: View {
     let content: (_ headerHeight: CGFloat) -> Content
 
     init(
-        title: String,
-        navigationIcon: NavigationIcon,
-        onNavigationClick: @escaping () -> Void,
         tabTitles: [String],
         selectedTab: Binding<Int>,
         state: CollapsingHeaderState,
         @ViewBuilder headerBackground: @escaping () -> HeaderBG,
         @ViewBuilder content: @escaping (_ headerHeight: CGFloat) -> Content
     ) {
-        self.title = title
-        self.navigationIcon = navigationIcon
-        self.onNavigationClick = onNavigationClick
         self.tabTitles = tabTitles
         self._selectedTab = selectedTab
         self.state = state
@@ -145,10 +136,8 @@ struct CollapsingListScaffold<HeaderBG: View, Content: View>: View {
     var body: some View {
         GeometryReader { proxy in
             let topInset = proxy.safeAreaInsets.top
-            // .back 화면은 시스템 네비게이션 바가 툴바 자리를 맡고, 그 높이는 이미 topInset에 들어 있다.
-            // 여기서 툴바 높이를 또 더하면 접혔을 때 네비게이션 바와 탭 사이에 그만큼 빈 공간이 남는다.
-            let systemBarHeight = navigationIcon == .back ? CollapsingHeaderState.toolbarHeight : 0
-            let expandedHeight = topInset + state.imageHeight - systemBarHeight
+            // 시스템 네비게이션 바 높이는 이미 topInset에 들어 있다. 또 더하면 접혔을 때 바와 탭 사이에 빈 공간이 남는다.
+            let expandedHeight = topInset + state.imageHeight - CollapsingHeaderState.toolbarHeight
 
             ZStack(alignment: .top) {
                 content(expandedHeight)
@@ -157,18 +146,15 @@ struct CollapsingListScaffold<HeaderBG: View, Content: View>: View {
 
                 HeaderView(
                     state: state,
-                    title: title,
-                    navigationIcon: navigationIcon,
-                    onNavigationClick: onNavigationClick,
                     tabTitles: tabTitles,
                     selectedTab: $selectedTab,
                     expandedHeight: expandedHeight,
-                    topInset: topInset,
                     headerBackground: headerBackground
                 )
             }
             .ignoresSafeArea(edges: .top)
         }
+        .background(CollapsingNavigationBarStyle(state: state))
     }
 }
 
@@ -253,15 +239,30 @@ private struct ScrollViewFinder: UIViewRepresentable {
     }
 }
 
+// 헤더가 펼쳐져 있으면 상단 바를 투명하게 하고, 다 접히면 칠한다. 접힘 여부가 바뀔 때만 다시 그린다.
+private struct CollapsingNavigationBarStyle: View {
+    let state: CollapsingHeaderState
+
+    @State private var isCollapsed = false
+
+    var body: some View {
+        Color.clear
+            .navigationBarTransparent(!isCollapsed)
+            .onReceive(state.$offset) { offset in
+                let newValue = offset >= state.maxCollapse
+
+                if newValue != isCollapsed {
+                    isCollapsed = newValue
+                }
+            }
+    }
+}
+
 private struct HeaderView<HeaderBG: View>: View {
     @ObservedObject var state: CollapsingHeaderState
-    let title: String
-    let navigationIcon: NavigationIcon
-    let onNavigationClick: () -> Void
     let tabTitles: [String]
     @Binding var selectedTab: Int
     let expandedHeight: CGFloat
-    let topInset: CGFloat
     let headerBackground: () -> HeaderBG
 
     private var imageOpacity: Double {
@@ -275,15 +276,6 @@ private struct HeaderView<HeaderBG: View>: View {
                 .opacity(imageOpacity)
 
             VStack(spacing: 0) {
-                Color.clear.frame(height: topInset)
-                if navigationIcon == .menu {
-                    AppToolbar(
-                        title: title,
-                        navigationIcon: navigationIcon,
-                        onNavigationClick: onNavigationClick,
-                        transparent: true
-                    )
-                }
                 Spacer(minLength: 0)
                 if state.showTabs {
                     HStack(spacing: 0) {

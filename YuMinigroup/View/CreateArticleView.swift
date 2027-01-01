@@ -58,11 +58,13 @@ struct CreateArticleView: View {
                         Button("취소") {
                             presentationMode.wrappedValue.dismiss()
                         }
+                        .toolbarItemStyle()
                     }
                     ToolbarItem(placement: .navigationBarTrailing) {
                         Button(viewModel.actionTitle) {
                             viewModel.send()
                         }
+                        .toolbarItemStyle()
                         .disabled(viewModel.state.isLoading)
                     }
                 }

@@ -2,7 +2,7 @@
 //  GroupMainView.swift
 //  YuMinigroup
 //
-//  Android fragment_group_main.xml + GroupMainFragment 대응 — AppToolbar(메인화면, 햄버거가 드로어를 연다)
+//  Android fragment_group_main.xml + GroupMainFragment 대응 — 상단 바(메인화면, 햄버거가 드로어를 연다)
 //  바로 아래 3버튼 바(Android BottomNavigationView가 실제로는 툴바 바로 밑, 그리드 위에 배치되는 것과
 //  동일한 위치 — 이름과 달리 화면 맨 아래가 아니다), 그 아래 2열 그리드. 그룹이 홀수면 마지막 칸은
 //  네이티브 광고이고, 가입한 그룹이 없으면 안내 배너 아래에 인기 모임을 보인다(GroupGridAdapter 대응).
@@ -15,10 +15,7 @@
 //
 //  NavigationLink를 쓰려면 NavigationView 조상이 필요한데(iOS 15.6 타깃, NavigationStack 미사용),
 //  MainView/DrawerScaffold 트리에는 NavigationView가 없으므로 이 화면 자체에 로컬 NavigationView를
-//  둔다. 루트 화면은 AppToolbar가 대신하므로 시스템 네비게이션 바는 navigationBarHiddenCompat()로
-//  숨긴다 — 다만 push된 화면(PlaceholderView·GroupView) 쪽은 자체적으로 숨기지 않으므로 시스템
-//  백 버튼이 자연스럽게 나타난다(GroupView는 그 백 버튼 위에 CollapsingListScaffold 전용 배경/틴트
-//  색만 얹는다 — task-11-report.md 참고).
+//  둔다. 상단 바는 시스템 네비게이션 바다(drawerToolbar).
 //
 //  Task 6: 그룹 생성 성공 시 CreateGroupView는 자기 자신을 dismiss(pop)한 뒤 onCreated(group)만
 //  부른다(그 화면은 GroupMain의 내부 상태를 모른다) — 새 그룹 GroupView로의 push는 여기
@@ -44,6 +41,7 @@ struct GroupMainView: View {
 
     @State private var createdGroup: GroupItem?
     @State private var isCreatedGroupActive = false
+    @State private var isNotificationActive = false
     @State private var selectedInfoViewModel: GroupInfoViewModel?
 
     private static let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
@@ -53,80 +51,93 @@ struct GroupMainView: View {
     private static let sectionHeaderHeight: CGFloat = 44 // 이어지는 섹션(새로운 소식, 추천 모임)의 타이틀
 
     var body: some View {
-        NavigationView {
-            ZStack {
-                VStack(spacing: 0) {
-                    AppToolbar(title: "메인화면", navigationIcon: .menu, onNavigationClick: onMenuClick, trailing: AnyView(notificationButton))
+        ZStack {
+            NavigationView {
+                ZStack {
+                    VStack(spacing: 0) {
+                        bottomButtonBar
 
-                    bottomButtonBar
+                        ZStack {
+                            ScrollView {
+                                // 간격을 지정하지 않으면 섹션 사이에 시스템 기본 간격이 끼어든다.
+                                VStack(spacing: 0) {
+                                    if viewModel.state.groups.isEmpty && !viewModel.state.isLoading {
+                                        emptyBanner
+                                        popularGroupSection
+                                    } else {
+                                        if !viewModel.state.groups.isEmpty {
+                                            sectionTitle("가입중인 그룹")
+                                                .padding(.bottom, 8)
+                                                .frame(height: GroupMainView.titleHeight, alignment: .bottom)
+                                        }
 
-                    ZStack {
-                        ScrollView {
-                            // 간격을 지정하지 않으면 섹션 사이에 시스템 기본 간격이 끼어든다.
-                            VStack(spacing: 0) {
-                                if viewModel.state.groups.isEmpty && !viewModel.state.isLoading {
-                                    emptyBanner
-                                    popularGroupSection
-                                } else {
-                                    if !viewModel.state.groups.isEmpty {
-                                        sectionTitle("가입중인 그룹")
-                                            .padding(.bottom, 8)
-                                            .frame(height: GroupMainView.titleHeight, alignment: .bottom)
-                                    }
-
-                                    LazyVGrid(columns: GroupMainView.columns, spacing: 14) {
-                                        ForEach(viewModel.state.groups, id: \.key) { group in
-                                            NavigationLink(destination: GroupView(groupItem: group, onExited: handleExited)) {
-                                                GroupGridCell(group: group)
+                                        LazyVGrid(columns: GroupMainView.columns, spacing: 14) {
+                                            ForEach(viewModel.state.groups, id: \.key) { group in
+                                                NavigationLink(destination: GroupView(groupItem: group, onExited: handleExited)) {
+                                                    GroupGridCell(group: group)
+                                                }
+                                                .buttonStyle(.plain)
                                             }
-                                            .buttonStyle(.plain)
-                                        }
 
-                                        if viewModel.state.hasAdvertisement {
-                                            NativeAdCell(nativeAd: viewModel.state.nativeAd)
+                                            if viewModel.state.hasAdvertisement {
+                                                NativeAdCell(nativeAd: viewModel.state.nativeAd)
+                                            }
                                         }
-                                    }
-                                    .padding(.horizontal, 14)
-                                    .padding(.vertical, 10)
+                                        .padding(.horizontal, 14)
+                                        .padding(.vertical, 10)
 
-                                    if !viewModel.state.groups.isEmpty {
-                                        recentArticleSection
-                                        recommendedGroupSection
+                                        if !viewModel.state.groups.isEmpty {
+                                            recentArticleSection
+                                            recommendedGroupSection
+                                        }
                                     }
                                 }
                             }
-                        }
-                        .refreshable {
-                            viewModel.fetchGroups()
-                        }
+                            .refreshable {
+                                viewModel.fetchGroups()
+                            }
 
-                        if viewModel.state.isLoading && viewModel.state.groups.isEmpty {
-                            ProgressView()
+                            if viewModel.state.isLoading && viewModel.state.groups.isEmpty {
+                                ProgressView()
+                            }
                         }
                     }
-                }
 
-                // 그룹 생성 직후 새 그룹 GroupView로 이동하는 숨김 링크(헤더 코멘트 참고).
-                NavigationLink(isActive: $isCreatedGroupActive) {
-                    if let createdGroup = createdGroup {
-                        GroupView(groupItem: createdGroup, onExited: handleExited)
+                    // 그룹 생성 직후 새 그룹 GroupView로 이동하는 숨김 링크(헤더 코멘트 참고).
+                    NavigationLink(isActive: $isCreatedGroupActive) {
+                        if let createdGroup = createdGroup {
+                            GroupView(groupItem: createdGroup, onExited: handleExited)
+                        }
+                    } label: {
+                        EmptyView()
                     }
-                } label: {
-                    EmptyView()
-                }
-                .hidden()
+                    .hidden()
 
-                if let infoViewModel = selectedInfoViewModel {
-                    groupInfoDialog(infoViewModel)
+                    NavigationLink(isActive: $isNotificationActive) {
+                        NotificationView()
+                    } label: {
+                        EmptyView()
+                    }
+                    .hidden()
+                }
+                .drawerToolbar(title: "메인화면", onMenuClick: onMenuClick)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        notificationButton
+                    }
+                }
+                .onAppear {
+                    // 그룹/게시글 화면에서 돌아왔을 때 새 글과 댓글 수를 반영한다. 첫 진입에는 그룹이 비어 있어 아무것도 하지 않는다.
+                    viewModel.fetchRecentArticles()
                 }
             }
-            .navigationBarHiddenCompat()
-            .onAppear {
-                // 그룹/게시글 화면에서 돌아왔을 때 새 글과 댓글 수를 반영한다. 첫 진입에는 그룹이 비어 있어 아무것도 하지 않는다.
-                viewModel.fetchRecentArticles()
+            .navigationViewStyle(StackNavigationViewStyle())
+
+            // 상단 바까지 어둡게 덮도록 NavigationView 바깥에 둔다.
+            if let infoViewModel = selectedInfoViewModel {
+                groupInfoDialog(infoViewModel)
             }
         }
-        .navigationViewStyle(StackNavigationViewStyle())
         .toast(message: $viewModel.state.message)
     }
 
@@ -265,10 +276,9 @@ struct GroupMainView: View {
     private var notificationButton: some View {
         let hasUnread = notificationViewModel.state.hasUnread
 
-        return NavigationLink(destination: NotificationView()) {
+        return Button(action: { isNotificationActive = true }) {
             Image(systemName: hasUnread ? "bell.fill" : "bell")
                 .font(.system(size: 20))
-                .foregroundColorCompat(Color.white)
                 .overlay(alignment: .topTrailing) {
                     if hasUnread {
                         Circle()
@@ -278,9 +288,11 @@ struct GroupMainView: View {
                             .offset(x: 2, y: -2)
                     }
                 }
-                .frame(width: 56, height: AppToolbar.height)
+                .padding(.trailing, 2) // 점이 바깥으로 나간 만큼
+                .frame(width: 44, height: 44, alignment: .trailing)
                 .contentShape(Rectangle())
         }
+        .toolbarItemStyle()
         .accessibilityLabel("알림")
         .accessibilityValue(hasUnread ? "읽지 않은 알림 있음" : "")
     }

@@ -36,9 +36,8 @@
 //  FAB(탭0)은 Task 17부터 CreateArticleView(.create(group:))를 .fullScreenCover로 띄운다. 작성 성공 시
 //  tab1ViewModel.upsert(article)로 소식 탭에 반영하고 헤더를 다시 펼친다(Android appbarLayoutExpand 대응).
 //
-//  이 화면은 GroupMainView가 만든 로컬 NavigationView 안으로 push되며, PlaceholderView와 마찬가지로
-//  자체적으로 navigationBarHiddenCompat()를 걸지 않는다 — 시스템 백 버튼이 자연스럽게 나타나고,
-//  그 위에 CollapsingListScaffold 전용 배경/틴트 색만 얹는다(예제 ParallaxTabScreen 로직 그대로).
+//  이 화면은 GroupMainView가 만든 로컬 NavigationView 안으로 push되며, 시스템 네비게이션 바를 그대로 쓴다.
+//  헤더가 펼쳐진 동안 바를 투명하게 하는 일은 CollapsingListScaffold가 맡는다.
 //
 //  3차 Task 8 — Tab4View에 onGroupUpdated: { viewModel.applyGroupUpdate(...) }를 넘긴다. SettingsView가
 //  모임정보 저장에 성공하면 이 클로저를 거쳐 GroupViewModel.groupItem의 name/description_/joinType
@@ -96,9 +95,6 @@ struct GroupView: View {
 
     var body: some View {
         CollapsingListScaffold(
-            title: viewModel.groupItem.name,
-            navigationIcon: .back,
-            onNavigationClick: {},
             tabTitles: viewModel.tabTitles,
             selectedTab: $viewModel.selectedTab,
             state: viewModel.headerState,
@@ -166,14 +162,13 @@ struct GroupView: View {
         }
         .navigationTitle(viewModel.groupItem.name)
         .navigationBarTitleDisplayMode(.inline)
-        .background(GroupNavigationBarStyle(headerState: viewModel.headerState))
-        // Task 9 — 툴바 채팅 아이콘. 틴트는 위 GroupNavigationBarStyle을 그대로 따르므로
-        // 접힘/펼침 색 전환이 자동 적용된다.
+        // Task 9 — 툴바 채팅 아이콘.
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button(action: { showChat = true }) {
                     Image(systemName: "bubble.left.and.bubble.right.fill")   // Android action_chat("채팅방") 대응
                 }
+                .toolbarItemStyle()
             }
         }
         .background(
@@ -212,25 +207,5 @@ struct GroupView: View {
                     .foregroundColorCompat(Color.white)
             }
         }
-    }
-}
-
-// 헤더가 다 접히면 상단 바를 칠하고, 펼쳐지면 투명하게 한다. 접힘 여부가 바뀔 때만 다시 그린다.
-private struct GroupNavigationBarStyle: View {
-    let headerState: CollapsingHeaderState
-
-    @State private var isCollapsed = false
-
-    var body: some View {
-        Color.clear
-            .navigationBarBackgroundColorCompat(isCollapsed ? UIColor(Color.accentColor) : .clear)
-            .navigationBarTintColorCompat(isCollapsed ? .white : UIColor(Color.accentColor))
-            .onReceive(headerState.$offset) { offset in
-                let newValue = offset >= headerState.maxCollapse
-
-                if newValue != isCollapsed {
-                    isCollapsed = newValue
-                }
-            }
     }
 }

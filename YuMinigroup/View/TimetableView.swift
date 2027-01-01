@@ -4,10 +4,8 @@
 //
 //  Android fragment.TimetableFragment(fragment_tabs.xml: Toolbar+TabLayout+ViewPager) 대응 — 드로어
 //  "시간표" 루트 화면(스펙 §4.2). 이 화면은 더 push할 자식이 없는 리프다(학기시간표 셀 탭은 .alert,
-//  모의시간표는 Task 5의 커스텀 오버레이 다이얼로그 — 둘 다 NavigationLink push가 아니다). 그래서
-//  UnivNoticeView/SeatView(자신이 로컬 NavigationView 조상을 둬야 하는 화면들)와 달리
-//  WebViewScreen/PlaceholderView의 "드로어 루트" 모드처럼 NavigationView 없이 VStack(AppToolbar+본문)
-//  으로 충분하다(MainContentRouter 트리에는 NavigationView가 없다는 전제도 동일).
+//  모의시간표는 Task 5의 커스텀 오버레이 다이얼로그 — 둘 다 NavigationLink push가 아니다). 로컬
+//  NavigationView는 시스템 네비게이션 바를 쓰기 위해 둔다.
 //
 //  탭 바: Android TabLayout(fragment_tabs.xml — background=colorPrimary, tabTextColor=#ffffff,
 //  tabSelectedTextColor=#ffffff, tabIndicatorColor=colorAccent) 대응. GroupView/CollapsingHeader의
@@ -37,17 +35,19 @@ struct TimetableView: View {
     private static let tabTitles = ["학기시간표", "모의시간표 작성"]
 
     var body: some View {
-        VStack(spacing: 0) {
-            AppToolbar(title: "시간표", navigationIcon: .menu, onNavigationClick: onMenuClick)
+        NavigationView {
+            VStack(spacing: 0) {
+                tabBar
 
-            tabBar
-
-            if selectedTab == 0 {
-                SemesterTimetableTab()
-            } else {
-                MockTimetableTab()
+                if selectedTab == 0 {
+                    SemesterTimetableTab()
+                } else {
+                    MockTimetableTab()
+                }
             }
+            .drawerToolbar(title: "시간표", onMenuClick: onMenuClick)
         }
+        .navigationViewStyle(StackNavigationViewStyle())
     }
 
     private var tabBar: some View {

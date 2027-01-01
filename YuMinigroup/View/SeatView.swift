@@ -5,20 +5,10 @@
 //  Android fragment.SeatFragment(fragment_seat.xml: CollapsingToolbarLayout 240dp + yu_library_seat01
 //  이미지 + bg_gradient_seat + RecyclerView) 대응 — 드로어 "도서관 좌석" 루트 화면(스펙 §4.3).
 //
-//  CollapsingListScaffold 판단 근거: CollapsingHeader.swift의 navigationIcon 파라미터는
-//  AppToolbar.NavigationIcon(.menu/.back) 그대로를 받고, HeaderView가 매 케이스를 AppToolbar에
-//  그대로 넘긴다(AppToolbar.swift의 `if navigationIcon == .menu` 분기가 실제로 햄버거 버튼을 그린다) —
-//  즉 킷이 "탭 없는 드로어 루트(.menu)" 모드를 이미 지원하므로 GroupMainView식 폴백은 불필요하다.
-//  showTabs: false를 주면 HeaderView가 탭 바 자체를 건너뛰고(collapsedHeight도 tabHeight를 더하지
-//  않는다), GroupView처럼 tabTitles/selectedTab은 각각 빈 배열/0으로
-//  채워 넣기만 하면 된다.
+//  탭이 없으므로 CollapsingHeaderState에 showTabs: false를 주고 tabTitles/selectedTab은 빈 배열/0으로 채운다.
 //
 //  탭 → WebViewScreen push가 있으므로 UnivNoticeView/GroupMainView 관례대로 이 화면 자신이 로컬
-//  NavigationView 조상을 둔다(MainContentRouter 트리에는 NavigationView가 없음). 드로어 루트이므로
-//  시스템 네비게이션 바는 navigationBarHiddenCompat()로 숨기고, CollapsingListScaffold 내부
-//  AppToolbar(.menu)가 유일한 상단 바가 된다 — GroupView(그룹 상세, push 모드라 시스템 백 버튼과
-//  틴트/배경 블렌딩이 필요)와 달리 이 화면은 실제 시스템 바를 숨기므로 별도 블렌딩 모디파이어가
-//  불필요하다.
+//  NavigationView 조상을 둔다(MainContentRouter 트리에는 NavigationView가 없음).
 //
 //  콘텐츠는 RefreshableLazyColumn(Task 12 킷, GroupView 4탭 전용 "do NOT modify" 대상 — refreshable{}
 //  본문이 실제로 아무 콜백도 안 부르는 가짜 1초 대기라 Tab1View들은 pull-to-refresh가 체감상 동작하지
@@ -43,9 +33,6 @@ struct SeatView: View {
     var body: some View {
         NavigationView {
             CollapsingListScaffold(
-                title: "도서관 좌석",
-                navigationIcon: .menu,
-                onNavigationClick: onMenuClick,
                 tabTitles: [],
                 selectedTab: $selectedTab,
                 state: headerState,
@@ -78,7 +65,7 @@ struct SeatView: View {
                     }
                 }
             }
-            .navigationBarHiddenCompat()
+            .drawerToolbar(title: "도서관 좌석", onMenuClick: onMenuClick)
         }
         .navigationViewStyle(StackNavigationViewStyle())
         .toast(message: $viewModel.state.message)

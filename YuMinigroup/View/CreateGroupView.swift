@@ -46,6 +46,7 @@ struct CreateGroupView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("생성", action: viewModel.createGroup)
+                        .toolbarItemStyle()
                         .disabled(viewModel.state.isLoading)
                 }
             }

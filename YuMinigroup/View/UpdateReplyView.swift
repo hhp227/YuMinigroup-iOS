@@ -41,11 +41,13 @@ struct UpdateReplyView: View {
                         Button("취소") {
                             presentationMode.wrappedValue.dismiss()
                         }
+                        .toolbarItemStyle()
                     }
                     ToolbarItem(placement: .navigationBarTrailing) {
                         Button("전송") {
                             viewModel.update()
                         }
+                        .toolbarItemStyle()
                         .disabled(viewModel.state.isLoading)
                     }
                 }

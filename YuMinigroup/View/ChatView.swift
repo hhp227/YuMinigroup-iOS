@@ -138,6 +138,7 @@ struct ChatView: View {
                     }
                 } label: {
                     Image(systemName: "ellipsis")
+                        .toolbarItemStyle()
                 }
             }
         }

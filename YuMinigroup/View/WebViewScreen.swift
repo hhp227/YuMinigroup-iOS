@@ -6,9 +6,7 @@
 //  자체 toolbar) 대응 — 두 Android 화면이 같은 WebView 설정(JS on·loadWithOverviewMode·useWideViewPort)을
 //  각자 복제해 쓰던 것을 iOS에서는 컨테이너만 다른 공통 컴포넌트 하나로 합친다. onMenuClick nil이면
 //  push된 자식(WebViewActivity 대응 — 시스템 네비바 타이틀), onMenuClick이 있으면 드로어 루트
-//  (BusFragment 대응 — AppToolbar 자체 배선, MainContentRouter가 NavigationView 조상 없이 직접
-//  렌더하므로 GroupMainView/ChatListView와 달리 로컬 NavigationView가 불필요하다 — 이 화면 자신은
-//  더 push할 자식이 없는 리프이기 때문).
+//  (BusFragment 대응 — 시스템 네비게이션 바를 쓰기 위해 로컬 NavigationView를 둔다).
 //
 //  줌(setBuiltInZoomControls/setSupportZoom)과 wide viewport(setUseWideViewPort)는 WKWebView가 기본
 //  적용한다 — UIScrollView 핀치줌은 항상 가능하고, 페이지의 viewport 메타 태그 해석도 기본 켜져 있어
@@ -35,11 +33,11 @@ struct WebViewScreen: View {
 
     var body: some View {
         if let onMenuClick = onMenuClick {
-            VStack(spacing: 0) {
-                AppToolbar(title: title, navigationIcon: .menu, onNavigationClick: onMenuClick)
-
+            NavigationView {
                 webView
+                    .drawerToolbar(title: title, onMenuClick: onMenuClick)
             }
+            .navigationViewStyle(StackNavigationViewStyle())
         } else {
             webView
                 .navigationTitle(title)

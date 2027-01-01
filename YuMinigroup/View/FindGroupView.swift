@@ -4,7 +4,7 @@
 //
 //  Android activity/FindGroupActivity(activity_list.xml) 대응 — 그룹찾기 화면. GroupMainView가 로컬
 //  NavigationView를 이미 열어 두었으므로 이 화면은 그 안으로 push되는 자식일 뿐이라 시스템 네비바를
-//  숨기지 않는다(navigationBarHiddenCompat 걸지 않음 — 브리프 지시, back은 시스템 백 버튼이 처리).
+//  숨기지 않는다(back은 시스템 백 버튼이 처리).
 //
 //  GroupInfoDialogView는 부모가 만들어 내려주는 GroupInfoViewModel을 그대로 들고 있어야 한다 — 만약
 //  "if let group = selectedGroup { GroupInfoDialogView(viewModel: GroupInfoViewModel(group: group,

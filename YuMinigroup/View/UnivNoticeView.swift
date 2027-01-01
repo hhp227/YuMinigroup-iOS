@@ -3,8 +3,7 @@
 //  YuMinigroup
 //
 //  Android fragment.UnivNoticeFragment(FragmentListBinding+BbsListAdapter) 대응 — 드로어 "영대소식"
-//  루트 화면(스펙 §4.1). ChatListView 관례(로컬 NavigationView + AppToolbar(.menu) +
-//  navigationBarHiddenCompat)를 그대로 따른다 — 상세를 WebViewScreen push로 열어야 해서 이 화면
+//  루트 화면(스펙 §4.1). ChatListView 관례(로컬 NavigationView + drawerToolbar)를 그대로 따른다 — 상세를 WebViewScreen push로 열어야 해서 이 화면
 //  자신이 NavigationView 조상을 둬야 한다(MainContentRouter 트리에는 NavigationView가 없음, Task 1
 //  WebViewScreen 헤더 코멘트 참고).
 //
@@ -23,35 +22,31 @@ struct UnivNoticeView: View {
 
     var body: some View {
         NavigationView {
-            VStack(spacing: 0) {
-                AppToolbar(title: "영대소식", navigationIcon: .menu, onNavigationClick: onMenuClick)
-
-                ZStack {
-                    ScrollView {
-                        LazyVStack(spacing: 0) {
-                            ForEach(viewModel.state.items) { item in
-                                NavigationLink(destination: WebViewScreen(urlString: EndPoint.yuNoticeView(articleNo: item.id), title: "영대소식")) {
-                                    BbsItemCell(item: item)
-                                }
-                                .buttonStyle(.plain)
-                                .onAppear {
-                                    if !viewModel.state.isEndReached && item.id == viewModel.state.items.last?.id {
-                                        viewModel.fetchNextPage()
-                                    }
+            ZStack {
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(viewModel.state.items) { item in
+                            NavigationLink(destination: WebViewScreen(urlString: EndPoint.yuNoticeView(articleNo: item.id), title: "영대소식")) {
+                                BbsItemCell(item: item)
+                            }
+                            .buttonStyle(.plain)
+                            .onAppear {
+                                if !viewModel.state.isEndReached && item.id == viewModel.state.items.last?.id {
+                                    viewModel.fetchNextPage()
                                 }
                             }
                         }
                     }
-                    .refreshable {
-                        viewModel.refresh()
-                    }
+                }
+                .refreshable {
+                    viewModel.refresh()
+                }
 
-                    if viewModel.state.isLoading && viewModel.state.items.isEmpty {
-                        ProgressView()
-                    }
+                if viewModel.state.isLoading && viewModel.state.items.isEmpty {
+                    ProgressView()
                 }
             }
-            .navigationBarHiddenCompat()
+            .drawerToolbar(title: "영대소식", onMenuClick: onMenuClick)
         }
         .navigationViewStyle(StackNavigationViewStyle())
         .toast(message: $viewModel.state.message)

@@ -65,6 +65,7 @@ struct YouTubeSearchView: View {
                     Button(action: { presentationMode.wrappedValue.dismiss() }) {
                         Image(systemName: "xmark")
                     }
+                    .toolbarItemStyle()
                 }
             }
             .toast(message: $viewModel.state.message)

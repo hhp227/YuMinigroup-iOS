@@ -3,7 +3,7 @@
 //  YuMinigroup
 //
 //  Task 10: 채팅방 목록(Android ChatListFragment 대응) — 드로어 "채팅 목록" 메뉴로 진입한다.
-//  GroupMainView와 동일한 뼈대(로컬 NavigationView + AppToolbar(.menu) + navigationBarHiddenCompat +
+//  GroupMainView와 동일한 뼈대(로컬 NavigationView + drawerToolbar +
 //  StackNavigationViewStyle)를 미러한다 — MainView/DrawerScaffold 트리에는 NavigationView가 없어
 //  NavigationLink(→ ChatView push)를 쓰려면 이 화면이 직접 NavigationView 조상을 둬야 한다.
 //
@@ -36,40 +36,36 @@ struct ChatListView: View {
 
     var body: some View {
         NavigationView {
-            VStack(spacing: 0) {
-                AppToolbar(title: "채팅 목록", navigationIcon: .menu, onNavigationClick: onMenuClick)
-
-                ZStack {
-                    if viewModel.isChatAvailable {
-                        ScrollView {
-                            if viewModel.state.rooms.isEmpty && !viewModel.state.isLoading {
-                                emptyNotice
-                            } else {
-                                LazyVStack(spacing: 0) {
-                                    ForEach(viewModel.state.rooms) { room in
-                                        NavigationLink(destination: ChatView(receiver: room.receiver, isGroupChat: room.isGroupChat, chatName: room.title)) {
-                                            ChatRoomRow(room: room)
-                                        }
-                                        .buttonStyle(.plain)
-
-                                        Divider().padding(.leading, 76)
+            ZStack {
+                if viewModel.isChatAvailable {
+                    ScrollView {
+                        if viewModel.state.rooms.isEmpty && !viewModel.state.isLoading {
+                            emptyNotice
+                        } else {
+                            LazyVStack(spacing: 0) {
+                                ForEach(viewModel.state.rooms) { room in
+                                    NavigationLink(destination: ChatView(receiver: room.receiver, isGroupChat: room.isGroupChat, chatName: room.title)) {
+                                        ChatRoomRow(room: room)
                                     }
+                                    .buttonStyle(.plain)
+
+                                    Divider().padding(.leading, 76)
                                 }
                             }
                         }
-                        .refreshable {
-                            viewModel.fetchRooms()
-                        }
-                    } else {
-                        unavailableNotice
                     }
+                    .refreshable {
+                        viewModel.fetchRooms()
+                    }
+                } else {
+                    unavailableNotice
+                }
 
-                    if viewModel.isChatAvailable && viewModel.state.isLoading && viewModel.state.rooms.isEmpty {
-                        ProgressView()
-                    }
+                if viewModel.isChatAvailable && viewModel.state.isLoading && viewModel.state.rooms.isEmpty {
+                    ProgressView()
                 }
             }
-            .navigationBarHiddenCompat()
+            .drawerToolbar(title: "채팅 목록", onMenuClick: onMenuClick)
             // NavigationView 바깥에 달면 채팅방을 열고 닫을 때 불리지 않으므로 안쪽에 단다.
             .onAppear {
                 // 헤더 코멘트 참고 — 최초 onAppear(=init()과 같은 마운트)는 건너뛰고 그 다음부터만 재조회.

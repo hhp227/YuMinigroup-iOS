@@ -45,6 +45,7 @@ struct NotificationView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 if let onClose = onClose {
                     Button("닫기", action: onClose)
+                        .toolbarItemStyle()
                 }
             }
         }

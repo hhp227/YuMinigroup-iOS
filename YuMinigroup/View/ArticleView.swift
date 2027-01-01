@@ -130,6 +130,7 @@ struct ArticleView: View {
                     }
                 } label: {
                     Image(systemName: "ellipsis")
+                        .toolbarItemStyle()
                 }
             }
         }

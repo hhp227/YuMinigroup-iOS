@@ -42,11 +42,13 @@ struct CreateScheduleView: View {
                     Button("취소") {
                         presentationMode.wrappedValue.dismiss()
                     }
+                    .toolbarItemStyle()
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("전송") {
                         viewModel.send()
                     }
+                    .toolbarItemStyle()
                     .disabled(viewModel.isLoading)
                 }
             }

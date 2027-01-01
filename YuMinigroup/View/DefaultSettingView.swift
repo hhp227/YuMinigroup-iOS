@@ -44,6 +44,7 @@ struct DefaultSettingView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("수정", action: viewModel.updateGroup)
+                        .toolbarItemStyle()
                         .disabled(viewModel.state.isLoading)
                 }
             }
