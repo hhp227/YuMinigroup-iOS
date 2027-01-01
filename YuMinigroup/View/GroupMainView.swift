@@ -279,18 +279,18 @@ struct GroupMainView: View {
         return Button(action: { isNotificationActive = true }) {
             Image(systemName: hasUnread ? "bell.fill" : "bell")
                 .font(.system(size: 17))
-                .imageScale(.medium) // 툴바 안에서는 기본으로 한 단계 크게 그려진다
-                .overlay(alignment: .topTrailing) {
+                .imageScale(.large) // KnuMiniGroup-iOS의 시스템 버튼(UIButton)이 심볼을 그리는 크기
+                .frame(width: 44, height: 44, alignment: .trailing)
+                .overlay(alignment: .trailing) {
+                    // 점의 중심은 오른쪽 끝에서 2, 가운데에서 위로 8 떨어진 곳이다(KnuMiniGroup-iOS와 같은 값).
                     if hasUnread {
                         Circle()
                             .fill(Color.yellow)
                             .frame(width: 10, height: 10)
                             .overlay(Circle().stroke(Color.accentColor, lineWidth: 1))
-                            .offset(x: 2, y: -2)
+                            .offset(x: 3, y: -8)
                     }
                 }
-                .padding(.trailing, 2) // 점이 바깥으로 나간 만큼
-                .frame(width: 44, height: 44, alignment: .trailing)
                 .contentShape(Rectangle())
         }
         .toolbarItemStyle()
