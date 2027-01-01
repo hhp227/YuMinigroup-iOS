@@ -149,28 +149,31 @@ private struct ChatRoomRow: View {
         .contentShape(Rectangle())
     }
 
-    // 그룹 이미지가 있으면 로딩중·실패 공통 이미지, 이미지가 없는 그룹은 사람 아이콘, 1:1 채팅은 기본 프로필 이미지를 쓴다.
-    private var avatarPlaceholder: Image {
-        guard room.isGroupChat else {
-            return Image("user_image_view_circle")
-        }
-        return (room.imageURL ?? "").isEmpty ? Image(systemName: "person.3.fill") : Image("image_placeholder")
-    }
-
     @ViewBuilder
     private var avatar: some View {
-        let image = RemoteImage(
-            urlString: room.imageURL,
-            placeholder: avatarPlaceholder
-        )
-        .aspectRatio(contentMode: .fill)
-        .frame(width: 48, height: 48)
-        .clipped()
-
         if room.isGroupChat {
-            image.cornerRadius(8)
+            groupImage
+                .frame(width: 48, height: 48)
+                .background(Color(white: 238 / 255)) // 메인화면 그룹 카드의 이미지 배경과 같은 색
+                .cornerRadius(8)
         } else {
-            image.clipShape(Circle())
+            RemoteImage(urlString: room.imageURL, placeholder: Image("user_image_view_circle"))
+                .aspectRatio(contentMode: .fill)
+                .frame(width: 48, height: 48)
+                .clipShape(Circle())
+        }
+    }
+
+    // 커버를 등록하지 않은 그룹은 앱 로고를 보여준다. 가로로 긴 로고라 글자가 잘리지 않게 칸 안에 맞춘다.
+    @ViewBuilder
+    private var groupImage: some View {
+        if let imageURL = room.imageURL, !imageURL.isEmpty {
+            RemoteImage(urlString: imageURL)
+                .aspectRatio(contentMode: .fill)
+        } else {
+            Image("yu_minigroup")
+                .resizable()
+                .scaledToFit()
         }
     }
 }
