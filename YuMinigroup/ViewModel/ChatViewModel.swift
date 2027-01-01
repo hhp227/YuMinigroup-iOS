@@ -51,7 +51,7 @@ final class ChatViewModel: ObservableObject {
         enum Kind: Equatable {
             case forceBottom    // 초기 로드 완료 / 내가 보낸 메시지
             case softBottom     // 실시간 수신 — 바닥 근처일 때만 스크롤
-            case preserveTop    // 이전 페이지 로드 — 기존 첫 항목 위치로 보정
+            case preservePosition    // 이전 페이지 로드 — 보고 있던 메시지의 위치를 유지
         }
 
         let kind: Kind
@@ -83,6 +83,9 @@ final class ChatViewModel: ObservableObject {
     private static let limit = 15
     private static let imageFailureMessage = "이미지를 보내지 못했습니다."
     private static let fileFailureMessage = "파일을 보내지 못했습니다."
+
+    // 이전 페이지를 목록에 넣기 직전에 부른다. 인자는 지금까지 맨 위에 있던 메시지의 key
+    var onWillPrependMessages: ((String?) -> Void)?
 
     private var cursor: String?
     private var firstMessageKey: String?
@@ -488,6 +491,9 @@ final class ChatViewModel: ObservableObject {
         var addedCount = 0
         var newCursor: String?
 
+        if previousCursor != nil {
+            onWillPrependMessages?(state.messages.first?.key)
+        }
         for item in fetched {                                   // key 오름차순
             if newCursor == nil { newCursor = item.key }        // 배치의 최고(最古) key
             if let first = firstMessageKey, first == item.key { continue }
@@ -499,13 +505,14 @@ final class ChatViewModel: ObservableObject {
             addedCount += 1
         }
         hasRequestedMore = false
-        if let newCursor = newCursor { cursor = newCursor }
+        // 이전 메시지가 더 없으면 커서를 비워 두어 맨 위에 닿을 때마다 다시 조회하지 않게 한다
+        if let newCursor = newCursor, previousCursor == nil || addedCount > 0 { cursor = newCursor }
         guard addedCount > 0 else { return }
         if previousCount == 0, let last = state.messages.last {
             state.scrollCommand = ScrollCommand(kind: .forceBottom, key: last.key, token: UUID())
         } else if state.messages.indices.contains(addedCount) {
-            // Android scrollToPositionWithOffset(addedCount, 10) — 이전에 맨 위였던 메시지를 상단에 유지
-            state.scrollCommand = ScrollCommand(kind: .preserveTop, key: state.messages[addedCount].key, token: UUID())
+            // key는 화면이 기억해 둔 위치가 없을 때만 쓰는, 이전에 맨 위였던 메시지
+            state.scrollCommand = ScrollCommand(kind: .preservePosition, key: state.messages[addedCount].key, token: UUID())
         }
     }
 }

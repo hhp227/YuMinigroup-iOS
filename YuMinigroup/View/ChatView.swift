@@ -14,8 +14,8 @@
 //
 //  scrollCommand 처리: forceBottom은 첫 발생(초기 로드)에는 애니메이션 없이, 이후(전송)에는
 //  withAnimation으로 부드럽게 내려간다. softBottom(실시간 수신)도 "이후" 스크롤과 같은 성격이라
-//  withAnimation을 쓴다. preserveTop(이전 페이지 로드 후 위치 보정)은 Android
-//  scrollToPositionWithOffset과 같은 즉시 보정이라 애니메이션을 주지 않는다 — 여기 애니메이션 여부는
+//  withAnimation을 쓴다. preservePosition(이전 페이지 로드)은 Android RecyclerView처럼 보고 있던 메시지가
+//  그 자리에 있게 하는 즉시 보정이라 애니메이션을 주지 않는다 — 여기 애니메이션 여부는
 //  브리프가 명시한 "forceBottom 초기 1회 무-애니메이션" 규칙을 자연스럽게 확장한 판단이다.
 //
 
@@ -31,6 +31,7 @@ struct ChatView: View {
     @State private var isNearBottom = true
     @State private var didPerformInitialScroll = false
     @State private var visibleMessageKeys: Set<String> = []
+    @State private var rowFrames = ChatRowFrames()
     @State private var viewportHeight: CGFloat = 0
     @State private var isFarFromBottom = false
     @State private var selectorHeight: CGFloat = 320    // 마지막으로 뜬 키보드 높이. 선택 칸을 같은 높이로 연다
@@ -170,6 +171,9 @@ struct ChatView: View {
             }
         }
         .onAppear {
+            viewModel.onWillPrependMessages = { [rowFrames] firstKey in
+                rowFrames.captureAnchor(excluding: firstKey)
+            }
             viewModel.startObserving()
         }
         .onDisappear {
@@ -280,6 +284,7 @@ struct ChatView: View {
                                 onFileClick: { openingFile = $0 }
                             )
                         }
+                        .background(rowFrameReader(key: message.key))
                         .id(message.key)
                         .onAppear {
                             visibleMessageKeys.insert(message.key)
@@ -292,6 +297,7 @@ struct ChatView: View {
                         }
                         .onDisappear {
                             visibleMessageKeys.remove(message.key)
+                            rowFrames.frames[message.key] = nil
                             if index == viewModel.state.messages.count - 1 {
                                 isNearBottom = false
                             }
@@ -375,10 +381,24 @@ struct ChatView: View {
                             proxy.scrollTo(command.key, anchor: .bottom)
                         }
                     }
-                case .preserveTop:
-                    proxy.scrollTo(command.key, anchor: .top)
+                case .preservePosition:
+                    if let anchor = rowFrames.takeAnchor(), let unitPoint = anchor.unitPoint(viewportHeight: viewportHeight) {
+                        proxy.scrollTo(anchor.key, anchor: unitPoint)
+                    } else {
+                        proxy.scrollTo(command.key, anchor: .top)
+                    }
                 }
             }
+        }
+    }
+
+    private func rowFrameReader(key: String) -> some View {
+        GeometryReader { geometry in
+            let frame = geometry.frame(in: .named(ChatView.scrollSpaceName))
+
+            Color.clear
+                .onAppear { rowFrames.frames[key] = frame }
+                .onChange(of: frame) { rowFrames.frames[key] = $0 }
         }
     }
 
@@ -488,6 +508,38 @@ private struct ChatContentBottomPreferenceKey: PreferenceKey {
 
     static func reduce(value: inout CGFloat?, nextValue: () -> CGFloat?) {
         value = nextValue() ?? value
+    }
+}
+
+// 화면에 있는 메시지의 위치를 기억한다. 스크롤할 때마다 바뀌므로 화면을 다시 그리지 않도록 참조 타입으로 둔다
+private final class ChatRowFrames {
+    struct Anchor {
+        let key: String
+        let frame: CGRect
+
+        // scrollTo는 행과 스크롤 영역에서 같은 비율의 지점을 맞추므로, 행이 원래 위치에 오는 비율을 구한다
+        func unitPoint(viewportHeight: CGFloat) -> UnitPoint? {
+            let space = viewportHeight - frame.height
+
+            return space > 0 && frame.minY <= space ? UnitPoint(x: 0.5, y: frame.minY / space) : nil
+        }
+    }
+
+    var frames: [String: CGRect] = [:]
+
+    private var anchor: Anchor?
+
+    // 맨 위에 있던 메시지는 날짜와 이름이 사라져 높이가 바뀔 수 있으므로 기준에서 뺀다
+    func captureAnchor(excluding firstKey: String?) {
+        anchor = frames
+            .filter { $0.key != firstKey && $0.value.minY >= 0 }
+            .min { $0.value.minY < $1.value.minY }
+            .map { Anchor(key: $0.key, frame: $0.value) }
+    }
+
+    func takeAnchor() -> Anchor? {
+        defer { anchor = nil }
+        return anchor
     }
 }
 
