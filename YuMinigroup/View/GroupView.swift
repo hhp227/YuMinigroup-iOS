@@ -131,9 +131,11 @@ struct GroupView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button(action: { showChat = true }) {
-                    Image(systemName: "bubble.left.and.bubble.right.fill")   // Android action_chat("채팅방") 대응
+                    Image("ic_action_chat")   // Android action_chat("채팅방") 대응
+                        .renderingMode(.template)
                 }
                 .toolbarItemStyle()
+                .accessibilityLabel("채팅방")
             }
         }
         .background(
