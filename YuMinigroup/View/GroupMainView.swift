@@ -380,40 +380,39 @@ struct GroupMainView: View {
     }
 }
 
+// Android group_grid_item.xml, KnuMiniGroup-iOS MainCollectionViewCell 대응
 private struct GroupGridCell: View {
     let group: GroupItem
 
+    // 커버를 등록하지 않은 그룹은 앱 로고를 보여준다.
+    private var placeholder: Image {
+        Image(group.image.isEmpty ? "yu_minigroup" : "image_placeholder")
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            RemoteImage(urlString: group.image)
-                .aspectRatio(contentMode: .fill)
-                // 높이만 정하면 가로로 긴 사진이 칸보다 넓어져 카드가 좌우 여백을 넘는다. 폭은 칸에 맞추고 넘치는 부분은 자른다.
-                .frame(minWidth: 0, maxWidth: .infinity)
+            // Android fitXY처럼 자르지 않고 칸에 맞춰 늘린다.
+            RemoteImage(urlString: group.image, placeholder: placeholder)
                 .frame(height: 100)
-                .clipped()
+                .background(Color(white: 238 / 255))
 
             Text(group.name)
                 .font(.system(size: 15))
-                .foregroundColor(Color(red: 0.3, green: 0.3, blue: 0.3))
+                .foregroundColor(Color(white: 76 / 255))
                 .lineLimit(1)
                 .padding(.horizontal, 10)
                 .padding(.top, 10)
-                .frame(maxWidth: .infinity, alignment: .leading)
 
-            // 멤버 수를 모르면 자리만 유지해 같은 줄 카드의 높이를 맞춘다.
-            Text("멤버 \(group.approvedMemberCount)명")
-                .font(.system(size: 12))
-                .foregroundColor(.secondary)
-                .padding(.horizontal, 10)
-                .padding(.top, 2)
-                .padding(.bottom, 10)
-                .opacity(group.approvedMemberCount > 0 ? 1 : 0)
-                .accessibilityHidden(group.approvedMemberCount <= 0)
+            if group.approvedMemberCount > 0 {
+                Text("멤버 \(group.approvedMemberCount)명")
+                    .font(.system(size: 12))
+                    .foregroundColor(Color(white: 119 / 255))
+                    .padding(.horizontal, 10)
+                    .padding(.top, 2)
+            }
         }
-        .background(Color(uiColor: .systemBackground))
-        .cornerRadius(4)
-        .shadow(color: .black.opacity(0.15), radius: 3, y: 1)
-        // 잘린 사진의 보이지 않는 부분이 옆 카드의 터치를 가로채지 않도록 한다.
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .groupCardStyle()
         .contentShape(Rectangle())
     }
 }

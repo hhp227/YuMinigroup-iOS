@@ -14,10 +14,18 @@ struct NativeAdCell: View {
 
     var body: some View {
         NativeAdRepresentable(nativeAd: nativeAd)
-            .frame(height: 155) // 그룹 카드와 같은 높이
+            .groupCardStyle()
+    }
+}
+
+extension View {
+    // 메인화면 그리드의 카드 모양 — 그룹 카드와 광고가 같은 줄에 놓이므로 함께 쓴다.
+    // Android group_grid_item.xml의 이미지 100 + 글자 영역 65 = 165
+    func groupCardStyle() -> some View {
+        frame(height: 165, alignment: .top)
             .background(Color(uiColor: .systemBackground))
             .cornerRadius(4)
-            .shadow(color: .black.opacity(0.15), radius: 3, y: 1)
+            .shadow(color: .black.opacity(0.24), radius: 2, y: 1.5)
     }
 }
 
