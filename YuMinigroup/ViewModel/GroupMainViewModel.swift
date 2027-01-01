@@ -82,6 +82,13 @@ final class GroupMainViewModel: ObservableObject {
         }
     }
 
+    func isPending(_ group: GroupItem) -> Bool {
+        guard let uid = PreferenceManager.shared.user?.uid else {
+            return false
+        }
+        return group.members?[uid] == false
+    }
+
     // 그룹이나 게시글 화면에서 돌아왔을 때도 GroupMainView가 다시 부른다.
     func fetchRecentArticles() {
         guard !state.groups.isEmpty else {

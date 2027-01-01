@@ -30,7 +30,7 @@
 //
 
 //  가입한 그룹이 있으면 그리드 아래에 "새로운 소식"(가입한 그룹들의 최근 글)과 "이런 모임은 어때요?"(추천
-//  모임)를 보인다. 추천 모임을 누르면 FindGroupView와 같은 GroupInfoDialogView를 이 화면 위에 띄운다 —
+//  모임)를 보인다. 추천 모임이나 인기 모임을 누르면 FindGroupView와 같은 GroupInfoDialogView를 이 화면 위에 띄운다 —
 //  GroupInfoViewModel을 @State로 들고 있는 이유는 FindGroupView.swift 헤더 코멘트 참고.
 //
 
@@ -196,7 +196,8 @@ struct GroupMainView: View {
         }
     }
 
-    // Android group_grid_view_pager.xml 대응 — 가입한 그룹이 없을 때의 인기 모임. Android처럼 보여주기만 한다.
+    // Android group_grid_view_pager.xml 대응 — 가입한 그룹이 없을 때의 인기 모임.
+    // 가입 신청중인 그룹도 있으므로 그때는 신청을 취소할 수 있게 한다.
     @ViewBuilder
     private var popularGroupSection: some View {
         if !viewModel.state.popularGroups.isEmpty {
@@ -204,7 +205,12 @@ struct GroupMainView: View {
                 sectionTitle("인기 모임")
 
                 groupPager(viewModel.state.popularGroups) { group, width in
-                    RecommendedGroupCell(group: group, width: width)
+                    Button(action: {
+                        selectedInfoViewModel = GroupInfoViewModel(group: group, buttonType: viewModel.isPending(group) ? .cancel : .request)
+                    }) {
+                        RecommendedGroupCell(group: group, width: width)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .padding(.top, 40)
