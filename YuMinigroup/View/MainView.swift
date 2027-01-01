@@ -197,7 +197,7 @@ private struct DrawerProfileHeader: View {
                 urlString: user?.uid.map(EndPoint.userImage(uid:)),
                 placeholder: Image("user_image_view_circle")
             )
-            .frame(width: 90, height: 90)
+            .frame(width: 75, height: 75)
             .clipShape(Circle())
             .foregroundColorCompat(Color.white)
 
