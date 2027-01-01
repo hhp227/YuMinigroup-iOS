@@ -84,7 +84,7 @@ enum InjectorUtils {
     }
 
     static func provideMainViewModel() -> MainViewModel {
-        MainViewModel(authRepository: AuthRepository())
+        MainViewModel(authRepository: AuthRepository(), appUpdateRepository: AppUpdateRepository())
     }
 
     static func provideMemberManagementViewModel(groupKey: String?) -> MemberManagementViewModel {

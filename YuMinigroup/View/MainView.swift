@@ -51,6 +51,17 @@ struct MainView: View {
         .fullScreenCover(isPresented: $showProfile) {
             ProfileView()
         }
+        .alert("업데이트 안내", isPresented: isUpdatePresented, presenting: viewModel.availableUpdate) { update in
+            Button("나중에", role: .cancel) {
+                viewModel.postponeUpdate(update)
+            }
+            Button("업데이트") {
+                viewModel.clearAvailableUpdate()
+                UIApplication.shared.open(update.storeURL)
+            }
+        } message: { _ in
+            Text("새로운 버전이 나왔습니다.\n지금 업데이트하시겠습니까?")
+        }
         .onAppear {
             NotificationHelper.shared.register()
         }
@@ -58,6 +69,14 @@ struct MainView: View {
         .onReceive(NotificationHelper.shared.$pushedNotification.delay(for: .seconds(0.5), scheduler: DispatchQueue.main)) { _ in
             presentPushedNotification()
         }
+    }
+
+    private var isUpdatePresented: Binding<Bool> {
+        Binding(get: { viewModel.availableUpdate != nil }, set: { isPresented in
+            if !isPresented {
+                viewModel.clearAvailableUpdate()
+            }
+        })
     }
 
     // 푸시를 눌렀을 때 — 어느 메뉴나 모달을 보고 있든 그 위에 알림 화면을 띄운다. SwiftUI의 fullScreenCover는

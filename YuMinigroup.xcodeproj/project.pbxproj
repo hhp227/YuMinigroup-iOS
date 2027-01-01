@@ -28,6 +28,7 @@
 		YU0000000000000000000035 /* Toast.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000034 /* Toast.swift */; };
 		YU0000000000000000000259 /* NotificationItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000258 /* NotificationItem.swift */; };
 		YU0000000000000000000278 /* RecentArticleItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000277 /* RecentArticleItem.swift */; };
+		YU0000000000000000000348 /* AppUpdate.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000347 /* AppUpdate.swift */; };
 		YU0000000000000000000261 /* NotificationRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000260 /* NotificationRemoteDataSource.swift */; };
 		YU0000000000000000000263 /* NotificationRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000262 /* NotificationRepository.swift */; };
 		YU0000000000000000000265 /* NotificationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000264 /* NotificationViewModel.swift */; };
@@ -54,6 +55,7 @@
 		YU0000000000000000000057 /* FirebaseDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = YU0000000000000000000055 /* FirebaseDatabase */; };
 		YU0000000000000000000251 /* AuthRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000250 /* AuthRepository.swift */; };
 		YU0000000000000000000253 /* AuthLocalDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000252 /* AuthLocalDataSource.swift */; };
+		YU0000000000000000000354 /* AppUpdateLocalDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000353 /* AppUpdateLocalDataSource.swift */; };
 		YU0000000000000000000255 /* AuthRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000254 /* AuthRemoteDataSource.swift */; };
 		YU0000000000000000000059 /* UserRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000058 /* UserRemoteDataSource.swift */; };
 		YU0000000000000000000061 /* UserRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000060 /* UserRepository.swift */; };
@@ -154,8 +156,10 @@
 		YU0000000000000000000221 /* MockTimetableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000220 /* MockTimetableView.swift */; };
 		YU0000000000000000000301 /* ProfileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000300 /* ProfileRepository.swift */; };
 		YU0000000000000000000303 /* NativeAdRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000302 /* NativeAdRepository.swift */; };
+		YU0000000000000000000350 /* AppUpdateRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000349 /* AppUpdateRepository.swift */; };
 		YU0000000000000000000305 /* ProfileRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000304 /* ProfileRemoteDataSource.swift */; };
 		YU0000000000000000000307 /* NativeAdRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000306 /* NativeAdRemoteDataSource.swift */; };
+		YU0000000000000000000352 /* AppUpdateRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000351 /* AppUpdateRemoteDataSource.swift */; };
 		YU0000000000000000000309 /* NativeAdCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000308 /* NativeAdCell.swift */; };
 		YU0000000000000000000312 /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = YU0000000000000000000311 /* FirebaseFunctions */; };
 		YU0000000000000000000314 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = YU0000000000000000000313 /* GoogleMobileAds */; };
@@ -194,6 +198,7 @@
 		YU0000000000000000000034 /* Toast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Toast.swift; sourceTree = "<group>"; };
 		YU0000000000000000000258 /* NotificationItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationItem.swift; sourceTree = "<group>"; };
 		YU0000000000000000000277 /* RecentArticleItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentArticleItem.swift; sourceTree = "<group>"; };
+		YU0000000000000000000347 /* AppUpdate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdate.swift; sourceTree = "<group>"; };
 		YU0000000000000000000260 /* NotificationRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000262 /* NotificationRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000264 /* NotificationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationViewModel.swift; sourceTree = "<group>"; };
@@ -218,12 +223,15 @@
 		YU0000000000000000000050 /* MemberItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberItem.swift; sourceTree = "<group>"; };
 		YU0000000000000000000250 /* AuthRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000252 /* AuthLocalDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthLocalDataSource.swift; sourceTree = "<group>"; };
+		YU0000000000000000000353 /* AppUpdateLocalDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdateLocalDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000254 /* AuthRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000058 /* UserRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000306 /* NativeAdRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdRemoteDataSource.swift; sourceTree = "<group>"; };
+		YU0000000000000000000351 /* AppUpdateRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdateRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000304 /* ProfileRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000060 /* UserRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000302 /* NativeAdRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdRepository.swift; sourceTree = "<group>"; };
+		YU0000000000000000000349 /* AppUpdateRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdateRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000300 /* ProfileRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000064 /* LoginViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000066 /* SplashViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashViewModel.swift; sourceTree = "<group>"; };
@@ -397,6 +405,7 @@
 			children = (
 				YU0000000000000000000058 /* UserRemoteDataSource.swift */,
 				YU0000000000000000000306 /* NativeAdRemoteDataSource.swift */,
+				YU0000000000000000000351 /* AppUpdateRemoteDataSource.swift */,
 				YU0000000000000000000304 /* ProfileRemoteDataSource.swift */,
 				YU0000000000000000000254 /* AuthRemoteDataSource.swift */,
 				YU0000000000000000000081 /* GroupRemoteDataSource.swift */,
@@ -419,9 +428,11 @@
 				YU0000000000000000000062 /* Remote */,
 				YU0000000000000000000060 /* UserRepository.swift */,
 				YU0000000000000000000302 /* NativeAdRepository.swift */,
+				YU0000000000000000000349 /* AppUpdateRepository.swift */,
 				YU0000000000000000000300 /* ProfileRepository.swift */,
 				YU0000000000000000000250 /* AuthRepository.swift */,
 				YU0000000000000000000252 /* AuthLocalDataSource.swift */,
+				YU0000000000000000000353 /* AppUpdateLocalDataSource.swift */,
 				YU0000000000000000000315 /* TimetableLocalDataSource.swift */,
 				YU0000000000000000000317 /* ImageLocalDataSource.swift */,
 				YU0000000000000000000325 /* FileLocalDataSource.swift */,
@@ -569,6 +580,7 @@
 				YU0000000000000000000048 /* ReplyItem.swift */,
 				YU0000000000000000000258 /* NotificationItem.swift */,
 				YU0000000000000000000277 /* RecentArticleItem.swift */,
+				YU0000000000000000000347 /* AppUpdate.swift */,
 				YU0000000000000000000050 /* MemberItem.swift */,
 				YU0000000000000000000170 /* MessageItem.swift */,
 				YU0000000000000000000323 /* LocalFile.swift */,
@@ -726,6 +738,7 @@
 				YU0000000000000000000261 /* NotificationRemoteDataSource.swift in Sources */,
 				YU0000000000000000000259 /* NotificationItem.swift in Sources */,
 				YU0000000000000000000278 /* RecentArticleItem.swift in Sources */,
+				YU0000000000000000000348 /* AppUpdate.swift in Sources */,
 				YU0000000000000000000037 /* RemoteImage.swift in Sources */,
 				YU0000000000000000000039 /* EndPoint.swift in Sources */,
 				YU0000000000000000000041 /* FirebaseRef.swift in Sources */,
@@ -736,12 +749,15 @@
 				YU0000000000000000000051 /* MemberItem.swift in Sources */,
 				YU0000000000000000000059 /* UserRemoteDataSource.swift in Sources */,
 				YU0000000000000000000307 /* NativeAdRemoteDataSource.swift in Sources */,
+				YU0000000000000000000352 /* AppUpdateRemoteDataSource.swift in Sources */,
 				YU0000000000000000000305 /* ProfileRemoteDataSource.swift in Sources */,
 				YU0000000000000000000251 /* AuthRepository.swift in Sources */,
 				YU0000000000000000000253 /* AuthLocalDataSource.swift in Sources */,
+				YU0000000000000000000354 /* AppUpdateLocalDataSource.swift in Sources */,
 				YU0000000000000000000255 /* AuthRemoteDataSource.swift in Sources */,
 				YU0000000000000000000061 /* UserRepository.swift in Sources */,
 				YU0000000000000000000303 /* NativeAdRepository.swift in Sources */,
+				YU0000000000000000000350 /* AppUpdateRepository.swift in Sources */,
 				YU0000000000000000000301 /* ProfileRepository.swift in Sources */,
 				YU0000000000000000000065 /* LoginViewModel.swift in Sources */,
 				YU0000000000000000000067 /* SplashViewModel.swift in Sources */,
