@@ -67,6 +67,9 @@ struct DrawerScaffold<Header: View, Content: View>: View {
             // 닫힘 시 노치·곡면 모서리 밖까지 확실히 밀어내도록 폭보다 여유를 더 둔다
             .offset(x: isDrawerOpen ? 0 : -(DrawerScaffold.drawerWidth + 60))
         }
+        // 키보드는 NavigationView 안의 각 화면이 알아서 피한다. 여기서도 줄어들면 닫혀 있는 드로어가
+        // 남은 높이보다 커져 전체 배치가 화면 위로 넘치고 상단 바가 가려진다.
+        .ignoresSafeArea(.keyboard)
     }
 }
 
