@@ -36,39 +36,42 @@ struct DrawerScaffold<Header: View, Content: View>: View {
     // 제네릭 타입엔 static 저장 프로퍼티를 둘 수 없어 계산 프로퍼티로 선언한다.
     private static var drawerWidth: CGFloat { 304 }
 
+    // 드로어는 content와 나란히(ZStack) 두지 않고 overlay로 얹는다. 닫혀 있어도 최소 높이가 570pt쯤이라, 나란히 두면
+    // 키보드가 올라와 남은 높이가 그보다 작아질 때 전체가 그만큼 커지면서 가운데로 맞춰져 상단 바가 화면 위로 밀려난다.
+    // overlay는 content의 크기와 위치에 영향을 주지 않는다.
     var body: some View {
-        ZStack(alignment: .leading) {
-            content { withAnimation(.easeOut) { isDrawerOpen = true } }
-                .disabled(isDrawerOpen)
+        content { withAnimation(.easeOut) { isDrawerOpen = true } }
+            .disabled(isDrawerOpen)
+            .overlay(
+                Color.black.opacity(isDrawerOpen ? 0.32 : 0)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(isDrawerOpen)
+                    .onTapGesture { withAnimation(.easeOut) { isDrawerOpen = false } }
+            )
+            .overlay(drawer, alignment: .leading)
+    }
 
-            Color.black.opacity(isDrawerOpen ? 0.32 : 0)
-                .ignoresSafeArea()
-                .allowsHitTesting(isDrawerOpen)
-                .onTapGesture { withAnimation(.easeOut) { isDrawerOpen = false } }
-
-            VStack(alignment: .leading, spacing: 0) {
-                header()
-                ForEach(menuItems) { item in
-                    DrawerItem(
-                        title: item.title,
-                        systemImage: item.systemImage,
-                        isSelected: item.isSelected,
-                        onClick: {
-                            item.onSelect()
-                            withAnimation(.easeOut) { isDrawerOpen = false }
-                        }
-                    )
-                }
-                Spacer()
+    private var drawer: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header()
+            ForEach(menuItems) { item in
+                DrawerItem(
+                    title: item.title,
+                    systemImage: item.systemImage,
+                    isSelected: item.isSelected,
+                    onClick: {
+                        item.onSelect()
+                        withAnimation(.easeOut) { isDrawerOpen = false }
+                    }
+                )
             }
-            .frame(width: DrawerScaffold.drawerWidth)
-            .frame(maxHeight: .infinity)
-            .background(Color(uiColor: .systemBackground).ignoresSafeArea())
-            // 닫힘 시 노치·곡면 모서리 밖까지 확실히 밀어내도록 폭보다 여유를 더 둔다
-            .offset(x: isDrawerOpen ? 0 : -(DrawerScaffold.drawerWidth + 60))
+            Spacer()
         }
-        // 키보드는 NavigationView 안의 각 화면이 피한다. 여기서도 줄어들면 닫혀 있는 드로어가 남은 높이보다 커진다.
-        .ignoresSafeArea(.keyboard)
+        .frame(width: DrawerScaffold.drawerWidth)
+        .frame(maxHeight: .infinity)
+        .background(Color(uiColor: .systemBackground).ignoresSafeArea())
+        // 닫힘 시 노치·곡면 모서리 밖까지 확실히 밀어내도록 폭보다 여유를 더 둔다
+        .offset(x: isDrawerOpen ? 0 : -(DrawerScaffold.drawerWidth + 60))
     }
 }
 
