@@ -149,10 +149,10 @@ private struct ChatRoomRow: View {
         .contentShape(Rectangle())
     }
 
-    // 그룹 이미지가 있으면 로딩중·실패 공통 이미지, 이미지가 없는 그룹과 1:1 채팅은 기존 아이콘을 쓴다.
+    // 그룹 이미지가 있으면 로딩중·실패 공통 이미지, 이미지가 없는 그룹은 사람 아이콘, 1:1 채팅은 기본 프로필 이미지를 쓴다.
     private var avatarPlaceholder: Image {
         guard room.isGroupChat else {
-            return Image(systemName: "person.crop.circle.fill")
+            return Image("user_image_view_circle")
         }
         return (room.imageURL ?? "").isEmpty ? Image(systemName: "person.3.fill") : Image("image_placeholder")
     }

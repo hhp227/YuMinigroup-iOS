@@ -195,7 +195,7 @@ private struct DrawerProfileHeader: View {
 
             RemoteImage(
                 urlString: user?.uid.map(EndPoint.userImage(uid:)),
-                placeholder: Image(systemName: "person.crop.circle.fill")
+                placeholder: Image("user_image_view_circle")
             )
             .frame(width: 90, height: 90)
             .clipShape(Circle())

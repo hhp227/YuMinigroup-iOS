@@ -129,7 +129,7 @@ struct Tab4View: View {
     private var profileRow: some View {
         Button(action: { showProfile = true }) {
             HStack(spacing: 10) {
-                RemoteImage(urlString: viewModel.userImageURL, placeholder: Image(systemName: "person.crop.circle.fill"))
+                RemoteImage(urlString: viewModel.userImageURL, placeholder: Image("profile_img_square"))
                     .aspectRatio(1, contentMode: .fill)
                     .frame(width: 45, height: 45)
                     .clipShape(Circle())
