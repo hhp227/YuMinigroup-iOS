@@ -22,7 +22,7 @@ struct ReplyListCell: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            RemoteImage(urlString: EndPoint.userImage(uid: reply.uid), placeholder: Image(systemName: "person.crop.circle.fill"))
+            RemoteImage(urlString: EndPoint.userImage(uid: reply.uid), placeholder: Image("user_image_view_circle"))
                 .aspectRatio(contentMode: .fill)
                 .frame(width: 36, height: 36)
                 .clipShape(Circle())

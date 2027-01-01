@@ -225,7 +225,7 @@ struct ArticleView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                RemoteImage(urlString: EndPoint.userImage(uid: viewModel.state.article.uid), placeholder: Image(systemName: "person.crop.circle.fill"))
+                RemoteImage(urlString: EndPoint.userImage(uid: viewModel.state.article.uid), placeholder: Image("user_image_view_circle"))
                     .aspectRatio(contentMode: .fill)
                     .frame(width: 45, height: 45)
                     .clipShape(Circle())
