@@ -48,6 +48,10 @@ struct GroupMainView: View {
 
     private static let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
 
+    // 섹션 간격은 KnuMiniGroup-iOS 메인화면(Android group_grid_*.xml을 옮긴 값)과 같게 맞춘다.
+    private static let titleHeight: CGFloat = 35 // 첫 섹션(가입중인 그룹, 인기 모임)의 타이틀
+    private static let sectionHeaderHeight: CGFloat = 44 // 이어지는 섹션(새로운 소식, 추천 모임)의 타이틀
+
     var body: some View {
         NavigationView {
             ZStack {
@@ -58,32 +62,37 @@ struct GroupMainView: View {
 
                     ZStack {
                         ScrollView {
-                            if viewModel.state.groups.isEmpty && !viewModel.state.isLoading {
-                                emptyBanner
-                                popularGroupSection
-                            } else {
-                                if !viewModel.state.groups.isEmpty {
-                                    sectionTitle("가입중인 그룹")
-                                        .padding(.top, 14)
-                                }
+                            // 간격을 지정하지 않으면 섹션 사이에 시스템 기본 간격이 끼어든다.
+                            VStack(spacing: 0) {
+                                if viewModel.state.groups.isEmpty && !viewModel.state.isLoading {
+                                    emptyBanner
+                                    popularGroupSection
+                                } else {
+                                    if !viewModel.state.groups.isEmpty {
+                                        sectionTitle("가입중인 그룹")
+                                            .padding(.bottom, 8)
+                                            .frame(height: GroupMainView.titleHeight, alignment: .bottom)
+                                    }
 
-                                LazyVGrid(columns: GroupMainView.columns, spacing: 14) {
-                                    ForEach(viewModel.state.groups, id: \.key) { group in
-                                        NavigationLink(destination: GroupView(groupItem: group, onExited: handleExited)) {
-                                            GroupGridCell(group: group)
+                                    LazyVGrid(columns: GroupMainView.columns, spacing: 14) {
+                                        ForEach(viewModel.state.groups, id: \.key) { group in
+                                            NavigationLink(destination: GroupView(groupItem: group, onExited: handleExited)) {
+                                                GroupGridCell(group: group)
+                                            }
+                                            .buttonStyle(.plain)
                                         }
-                                        .buttonStyle(.plain)
-                                    }
 
-                                    if viewModel.state.hasAdvertisement {
-                                        NativeAdCell(nativeAd: viewModel.state.nativeAd)
+                                        if viewModel.state.hasAdvertisement {
+                                            NativeAdCell(nativeAd: viewModel.state.nativeAd)
+                                        }
                                     }
-                                }
-                                .padding(14)
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 10)
 
-                                if !viewModel.state.groups.isEmpty {
-                                    recentArticleSection
-                                    recommendedGroupSection
+                                    if !viewModel.state.groups.isEmpty {
+                                        recentArticleSection
+                                        recommendedGroupSection
+                                    }
                                 }
                             }
                         }
@@ -134,8 +143,9 @@ struct GroupMainView: View {
     @ViewBuilder
     private var recentArticleSection: some View {
         if let items = viewModel.state.recentArticles, !items.isEmpty {
-            VStack(spacing: 10) {
+            VStack(spacing: 0) {
                 sectionTitle("새로운 소식")
+                    .frame(height: GroupMainView.sectionHeaderHeight)
 
                 VStack(spacing: 0) {
                     ForEach(items) { item in
@@ -160,8 +170,9 @@ struct GroupMainView: View {
                 .cornerRadius(4)
                 .shadow(color: .black.opacity(0.15), radius: 3, y: 1)
                 .padding(.horizontal, 14)
+                .padding(.top, 4)
+                .padding(.bottom, 10)
             }
-            .padding(.bottom, 8)
         }
     }
 
@@ -178,7 +189,7 @@ struct GroupMainView: View {
                             .font(.system(size: 13))
                             .foregroundColor(.secondary)
                             .padding(.horizontal, 15)
-                            .frame(height: 44)
+                            .frame(height: GroupMainView.sectionHeaderHeight)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -203,6 +214,8 @@ struct GroupMainView: View {
         if !viewModel.state.popularGroups.isEmpty {
             VStack(spacing: 0) {
                 sectionTitle("인기 모임")
+                    .frame(height: GroupMainView.titleHeight)
+                    .padding(.bottom, 10)
 
                 groupPager(viewModel.state.popularGroups) { group, width in
                     Button(action: {
@@ -213,7 +226,6 @@ struct GroupMainView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.top, 40)
         }
     }
 
@@ -346,6 +358,7 @@ struct GroupMainView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 80)
+        .padding(.bottom, 20)
     }
 }
 
