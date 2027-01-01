@@ -109,6 +109,7 @@ struct ArticleView: View {
 
             composer
         }
+        .keyboardAvoidingInputBar()
         .navigationTitle(viewModel.state.article.title)
         .navigationBarTitleDisplayMode(.inline)
         .toast(message: $viewModel.state.message)
