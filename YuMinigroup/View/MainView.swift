@@ -185,35 +185,38 @@ private struct MainContentRouter: View {
     }
 }
 
+// Android nav_header_main.xml, KnuMiniGroup-iOS DrawerViewController 헤더 대응 — 상태바 뒤까지 채우는 높이 240, 왼쪽 아래 정렬
 private struct DrawerProfileHeader: View {
     let user: User?
     let onTap: () -> Void
 
     var body: some View {
-        ZStack {
-            Color.gray
-
+        VStack(alignment: .leading, spacing: 0) {
             RemoteImage(
                 urlString: user?.uid.map(EndPoint.userImage(uid:)),
                 placeholder: Image("user_image_view_circle")
             )
+            .aspectRatio(contentMode: .fill)
             .frame(width: 75, height: 75)
             .clipShape(Circle())
-            .foregroundColorCompat(Color.white)
+            .padding(.bottom, 16)
 
-            VStack(alignment: .leading, spacing: 3) {
-                Spacer()
-                Text(user?.name ?? "")
-                    .font(.title2)
-                Text(user?.email ?? "")
-                    .font(.caption)
-                    .padding(.bottom, 7)
-            }
-            .foregroundColorCompat(Color.white)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
+            Text(user?.name ?? "")
+                .font(.system(size: 18))
+                .foregroundColor(.white)
+                .lineLimit(1)
+                .padding(.bottom, 2)
+
+            Text(user?.userId ?? "")
+                .font(.system(size: 14))
+                .foregroundColor(.white.opacity(0.8))
+                .lineLimit(1)
         }
-        .frame(height: 230)
+        .padding(.leading, 26)
+        .padding([.trailing, .bottom], 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: 240, alignment: .bottom)
+        .background(Color.accentColor)
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
     }

@@ -36,7 +36,7 @@ struct DrawerScaffold<Header: View, Content: View>: View {
     // 제네릭 타입엔 static 저장 프로퍼티를 둘 수 없어 계산 프로퍼티로 선언한다.
     private static var drawerWidth: CGFloat { 304 }
 
-    // 드로어는 content와 나란히(ZStack) 두지 않고 overlay로 얹는다. 닫혀 있어도 최소 높이가 570pt쯤이라, 나란히 두면
+    // 드로어는 content와 나란히(ZStack) 두지 않고 overlay로 얹는다. 닫혀 있어도 최소 높이가 580pt쯤이라, 나란히 두면
     // 키보드가 올라와 남은 높이가 그보다 작아질 때 전체가 그만큼 커지면서 가운데로 맞춰져 상단 바가 화면 위로 밀려난다.
     // overlay는 content의 크기와 위치에 영향을 주지 않는다.
     var body: some View {
@@ -70,6 +70,7 @@ struct DrawerScaffold<Header: View, Content: View>: View {
         .frame(width: DrawerScaffold.drawerWidth)
         .frame(maxHeight: .infinity)
         .background(Color(uiColor: .systemBackground).ignoresSafeArea())
+        .ignoresSafeArea(edges: .top) // 헤더가 상태바 뒤까지 차도록 화면 맨 위에서 시작한다
         // 닫힘 시 노치·곡면 모서리 밖까지 확실히 밀어내도록 폭보다 여유를 더 둔다
         .offset(x: isDrawerOpen ? 0 : -(DrawerScaffold.drawerWidth + 60))
     }
