@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0A49AB2C30E7C0C20071681E /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 0A49AB2B30E7C0C20071681E /* GoogleService-Info.plist */; };
 		0AF55CD2290ECAB90045505E /* YuMinigroupApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AF55CD1290ECAB90045505E /* YuMinigroupApp.swift */; };
 		0AF55CD6290ECABC0045505E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0AF55CD5290ECABC0045505E /* Assets.xcassets */; };
 		0AF55CD9290ECABC0045505E /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0AF55CD8290ECABC0045505E /* Preview Assets.xcassets */; };
@@ -26,21 +27,6 @@
 		YU0000000000000000000031 /* DateUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000030 /* DateUtil.swift */; };
 		YU0000000000000000000033 /* BitmapUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000032 /* BitmapUtil.swift */; };
 		YU0000000000000000000035 /* Toast.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000034 /* Toast.swift */; };
-		YU0000000000000000000259 /* NotificationItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000258 /* NotificationItem.swift */; };
-		YU0000000000000000000278 /* RecentArticleItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000277 /* RecentArticleItem.swift */; };
-		YU0000000000000000000348 /* AppUpdate.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000347 /* AppUpdate.swift */; };
-		YU0000000000000000000261 /* NotificationRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000260 /* NotificationRemoteDataSource.swift */; };
-		YU0000000000000000000263 /* NotificationRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000262 /* NotificationRepository.swift */; };
-		YU0000000000000000000265 /* NotificationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000264 /* NotificationViewModel.swift */; };
-		YU0000000000000000000267 /* NotificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000266 /* NotificationView.swift */; };
-		YU0000000000000000000269 /* NotificationRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000268 /* NotificationRow.swift */; };
-		YU0000000000000000000284 /* MainFeedCells.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000283 /* MainFeedCells.swift */; };
-		YU0000000000000000000271 /* NotificationHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000270 /* NotificationHelper.swift */; };
-		YU0000000000000000000346 /* InjectorUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000345 /* InjectorUtils.swift */; };
-		YU0000000000000000000273 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000272 /* AppDelegate.swift */; };
-		YU0000000000000000000257 /* NetworkStatusBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000256 /* NetworkStatusBanner.swift */; };
-		YU0000000000000000000247 /* StorageCleaner.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000246 /* StorageCleaner.swift */; };
-		YU0000000000000000000245 /* ReportHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000244 /* ReportHelper.swift */; };
 		YU0000000000000000000037 /* RemoteImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000036 /* RemoteImage.swift */; };
 		YU0000000000000000000039 /* EndPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000038 /* EndPoint.swift */; };
 		YU0000000000000000000041 /* FirebaseRef.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000040 /* FirebaseRef.swift */; };
@@ -50,13 +36,7 @@
 		YU0000000000000000000049 /* ReplyItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000048 /* ReplyItem.swift */; };
 		YU0000000000000000000051 /* MemberItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000050 /* MemberItem.swift */; };
 		YU0000000000000000000056 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = YU0000000000000000000054 /* FirebaseAuth */; };
-		YU0000000000000000000276 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = YU0000000000000000000275 /* FirebaseMessaging */; };
-		YU0000000000000000000249 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = YU0000000000000000000248 /* FirebaseStorage */; };
 		YU0000000000000000000057 /* FirebaseDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = YU0000000000000000000055 /* FirebaseDatabase */; };
-		YU0000000000000000000251 /* AuthRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000250 /* AuthRepository.swift */; };
-		YU0000000000000000000253 /* AuthLocalDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000252 /* AuthLocalDataSource.swift */; };
-		YU0000000000000000000354 /* AppUpdateLocalDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000353 /* AppUpdateLocalDataSource.swift */; };
-		YU0000000000000000000255 /* AuthRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000254 /* AuthRemoteDataSource.swift */; };
 		YU0000000000000000000059 /* UserRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000058 /* UserRemoteDataSource.swift */; };
 		YU0000000000000000000061 /* UserRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000060 /* UserRepository.swift */; };
 		YU0000000000000000000065 /* LoginViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000064 /* LoginViewModel.swift */; };
@@ -87,17 +67,6 @@
 		YU0000000000000000000117 /* UserDialogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000116 /* UserDialogView.swift */; };
 		YU0000000000000000000119 /* Tab4ViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000118 /* Tab4ViewModel.swift */; };
 		YU0000000000000000000121 /* Tab4View.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000120 /* Tab4View.swift */; };
-		YU0000000000000000000223 /* NoticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000222 /* NoticeView.swift */; };
-		YU0000000000000000000225 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000224 /* SettingsView.swift */; };
-		YU0000000000000000000227 /* MemberManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000226 /* MemberManagementView.swift */; };
-		YU0000000000000000000229 /* DefaultSettingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000228 /* DefaultSettingView.swift */; };
-		YU0000000000000000000231 /* MemberManagementViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000230 /* MemberManagementViewModel.swift */; };
-		YU0000000000000000000233 /* DefaultSettingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000232 /* DefaultSettingViewModel.swift */; };
-		YU0000000000000000000235 /* YouTubeItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000234 /* YouTubeItem.swift */; };
-		YU0000000000000000000237 /* YouTubeRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000236 /* YouTubeRemoteDataSource.swift */; };
-		YU0000000000000000000239 /* YouTubeRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000238 /* YouTubeRepository.swift */; };
-		YU0000000000000000000241 /* YoutubeSearchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000240 /* YoutubeSearchViewModel.swift */; };
-		YU0000000000000000000243 /* YouTubeSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000242 /* YouTubeSearchView.swift */; };
 		YU0000000000000000000123 /* ReplyRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000122 /* ReplyRemoteDataSource.swift */; };
 		YU0000000000000000000125 /* ReplyRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000124 /* ReplyRepository.swift */; };
 		YU0000000000000000000127 /* ArticleViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000126 /* ArticleViewModel.swift */; };
@@ -123,16 +92,13 @@
 		YU0000000000000000000167 /* CreateGroupViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000166 /* CreateGroupViewModel.swift */; };
 		YU0000000000000000000169 /* CreateGroupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000168 /* CreateGroupView.swift */; };
 		YU0000000000000000000171 /* MessageItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000170 /* MessageItem.swift */; };
-		YU0000000000000000000299 /* ReadStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000298 /* ReadStatus.swift */; };
 		YU0000000000000000000173 /* ChatRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000172 /* ChatRemoteDataSource.swift */; };
 		YU0000000000000000000175 /* ChatRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000174 /* ChatRepository.swift */; };
 		YU0000000000000000000177 /* ChatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000176 /* ChatViewModel.swift */; };
 		YU0000000000000000000179 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000178 /* ChatView.swift */; };
 		YU0000000000000000000181 /* MessageRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000180 /* MessageRow.swift */; };
 		YU0000000000000000000183 /* ChatListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000182 /* ChatListViewModel.swift */; };
-		YU0000000000000000000297 /* CreateScheduleViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000296 /* CreateScheduleViewModel.swift */; };
 		YU0000000000000000000185 /* ChatListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000184 /* ChatListView.swift */; };
-		YU0000000000000000000295 /* CreateScheduleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000294 /* CreateScheduleView.swift */; };
 		YU0000000000000000000187 /* WebViewScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000186 /* WebViewScreen.swift */; };
 		YU0000000000000000000189 /* BbsItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000188 /* BbsItem.swift */; };
 		YU0000000000000000000191 /* UnivNoticeRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000190 /* UnivNoticeRemoteDataSource.swift */; };
@@ -141,12 +107,9 @@
 		YU0000000000000000000197 /* UnivNoticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000196 /* UnivNoticeView.swift */; };
 		YU0000000000000000000199 /* SeatItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000198 /* SeatItem.swift */; };
 		YU0000000000000000000201 /* SeatRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000200 /* SeatRemoteDataSource.swift */; };
-		YU0000000000000000000291 /* ScheduleRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000290 /* ScheduleRemoteDataSource.swift */; };
 		YU0000000000000000000203 /* SeatRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000202 /* SeatRepository.swift */; };
-		YU0000000000000000000293 /* ScheduleRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000292 /* ScheduleRepository.swift */; };
 		YU0000000000000000000205 /* SeatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000204 /* SeatViewModel.swift */; };
 		YU0000000000000000000207 /* SeatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000206 /* SeatView.swift */; };
-		YU0000000000000000000316 /* TimetableLocalDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000315 /* TimetableLocalDataSource.swift */; };
 		YU0000000000000000000209 /* TimetableRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000208 /* TimetableRemoteDataSource.swift */; };
 		YU0000000000000000000211 /* TimetableRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000210 /* TimetableRepository.swift */; };
 		YU0000000000000000000213 /* SemesterTimetableViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000212 /* SemesterTimetableViewModel.swift */; };
@@ -154,15 +117,48 @@
 		YU0000000000000000000217 /* TimetableItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000216 /* TimetableItem.swift */; };
 		YU0000000000000000000219 /* MockTimetableViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000218 /* MockTimetableViewModel.swift */; };
 		YU0000000000000000000221 /* MockTimetableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000220 /* MockTimetableView.swift */; };
+		YU0000000000000000000223 /* NoticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000222 /* NoticeView.swift */; };
+		YU0000000000000000000225 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000224 /* SettingsView.swift */; };
+		YU0000000000000000000227 /* MemberManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000226 /* MemberManagementView.swift */; };
+		YU0000000000000000000229 /* DefaultSettingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000228 /* DefaultSettingView.swift */; };
+		YU0000000000000000000231 /* MemberManagementViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000230 /* MemberManagementViewModel.swift */; };
+		YU0000000000000000000233 /* DefaultSettingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000232 /* DefaultSettingViewModel.swift */; };
+		YU0000000000000000000235 /* YouTubeItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000234 /* YouTubeItem.swift */; };
+		YU0000000000000000000237 /* YouTubeRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000236 /* YouTubeRemoteDataSource.swift */; };
+		YU0000000000000000000239 /* YouTubeRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000238 /* YouTubeRepository.swift */; };
+		YU0000000000000000000241 /* YoutubeSearchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000240 /* YoutubeSearchViewModel.swift */; };
+		YU0000000000000000000243 /* YouTubeSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000242 /* YouTubeSearchView.swift */; };
+		YU0000000000000000000245 /* ReportHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000244 /* ReportHelper.swift */; };
+		YU0000000000000000000247 /* StorageCleaner.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000246 /* StorageCleaner.swift */; };
+		YU0000000000000000000249 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = YU0000000000000000000248 /* FirebaseStorage */; };
+		YU0000000000000000000251 /* AuthRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000250 /* AuthRepository.swift */; };
+		YU0000000000000000000253 /* AuthLocalDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000252 /* AuthLocalDataSource.swift */; };
+		YU0000000000000000000255 /* AuthRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000254 /* AuthRemoteDataSource.swift */; };
+		YU0000000000000000000257 /* NetworkStatusBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000256 /* NetworkStatusBanner.swift */; };
+		YU0000000000000000000259 /* NotificationItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000258 /* NotificationItem.swift */; };
+		YU0000000000000000000261 /* NotificationRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000260 /* NotificationRemoteDataSource.swift */; };
+		YU0000000000000000000263 /* NotificationRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000262 /* NotificationRepository.swift */; };
+		YU0000000000000000000265 /* NotificationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000264 /* NotificationViewModel.swift */; };
+		YU0000000000000000000267 /* NotificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000266 /* NotificationView.swift */; };
+		YU0000000000000000000269 /* NotificationRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000268 /* NotificationRow.swift */; };
+		YU0000000000000000000271 /* NotificationHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000270 /* NotificationHelper.swift */; };
+		YU0000000000000000000273 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000272 /* AppDelegate.swift */; };
+		YU0000000000000000000276 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = YU0000000000000000000275 /* FirebaseMessaging */; };
+		YU0000000000000000000278 /* RecentArticleItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000277 /* RecentArticleItem.swift */; };
+		YU0000000000000000000284 /* MainFeedCells.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000283 /* MainFeedCells.swift */; };
+		YU0000000000000000000291 /* ScheduleRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000290 /* ScheduleRemoteDataSource.swift */; };
+		YU0000000000000000000293 /* ScheduleRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000292 /* ScheduleRepository.swift */; };
+		YU0000000000000000000295 /* CreateScheduleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000294 /* CreateScheduleView.swift */; };
+		YU0000000000000000000297 /* CreateScheduleViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000296 /* CreateScheduleViewModel.swift */; };
+		YU0000000000000000000299 /* ReadStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000298 /* ReadStatus.swift */; };
 		YU0000000000000000000301 /* ProfileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000300 /* ProfileRepository.swift */; };
 		YU0000000000000000000303 /* NativeAdRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000302 /* NativeAdRepository.swift */; };
-		YU0000000000000000000350 /* AppUpdateRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000349 /* AppUpdateRepository.swift */; };
 		YU0000000000000000000305 /* ProfileRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000304 /* ProfileRemoteDataSource.swift */; };
 		YU0000000000000000000307 /* NativeAdRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000306 /* NativeAdRemoteDataSource.swift */; };
-		YU0000000000000000000352 /* AppUpdateRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000351 /* AppUpdateRemoteDataSource.swift */; };
 		YU0000000000000000000309 /* NativeAdCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000308 /* NativeAdCell.swift */; };
 		YU0000000000000000000312 /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = YU0000000000000000000311 /* FirebaseFunctions */; };
 		YU0000000000000000000314 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = YU0000000000000000000313 /* GoogleMobileAds */; };
+		YU0000000000000000000316 /* TimetableLocalDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000315 /* TimetableLocalDataSource.swift */; };
 		YU0000000000000000000318 /* ImageLocalDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000317 /* ImageLocalDataSource.swift */; };
 		YU0000000000000000000320 /* ImageRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000319 /* ImageRepository.swift */; };
 		YU0000000000000000000322 /* ImageSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000321 /* ImageSelector.swift */; };
@@ -170,12 +166,18 @@
 		YU0000000000000000000326 /* FileLocalDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000325 /* FileLocalDataSource.swift */; };
 		YU0000000000000000000328 /* FileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000327 /* FileRepository.swift */; };
 		YU0000000000000000000330 /* EmojiSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000329 /* EmojiSelector.swift */; };
-		YU0000000000000000000344 /* SendButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000343 /* SendButton.swift */; };
 		YU0000000000000000000332 /* DocumentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000331 /* DocumentPicker.swift */; };
 		YU0000000000000000000342 /* ProfileVisibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000341 /* ProfileVisibility.swift */; };
+		YU0000000000000000000344 /* SendButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000343 /* SendButton.swift */; };
+		YU0000000000000000000346 /* InjectorUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000345 /* InjectorUtils.swift */; };
+		YU0000000000000000000348 /* AppUpdate.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000347 /* AppUpdate.swift */; };
+		YU0000000000000000000350 /* AppUpdateRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000349 /* AppUpdateRepository.swift */; };
+		YU0000000000000000000352 /* AppUpdateRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000351 /* AppUpdateRemoteDataSource.swift */; };
+		YU0000000000000000000354 /* AppUpdateLocalDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000353 /* AppUpdateLocalDataSource.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0A49AB2B30E7C0C20071681E /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		0AF55CCE290ECAB90045505E /* YuMinigroup.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YuMinigroup.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0AF55CD1290ECAB90045505E /* YuMinigroupApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YuMinigroupApp.swift; sourceTree = "<group>"; };
 		0AF55CD5290ECABC0045505E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -196,23 +198,6 @@
 		YU0000000000000000000030 /* DateUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateUtil.swift; sourceTree = "<group>"; };
 		YU0000000000000000000032 /* BitmapUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BitmapUtil.swift; sourceTree = "<group>"; };
 		YU0000000000000000000034 /* Toast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Toast.swift; sourceTree = "<group>"; };
-		YU0000000000000000000258 /* NotificationItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationItem.swift; sourceTree = "<group>"; };
-		YU0000000000000000000277 /* RecentArticleItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentArticleItem.swift; sourceTree = "<group>"; };
-		YU0000000000000000000347 /* AppUpdate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdate.swift; sourceTree = "<group>"; };
-		YU0000000000000000000260 /* NotificationRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationRemoteDataSource.swift; sourceTree = "<group>"; };
-		YU0000000000000000000262 /* NotificationRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationRepository.swift; sourceTree = "<group>"; };
-		YU0000000000000000000264 /* NotificationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationViewModel.swift; sourceTree = "<group>"; };
-		YU0000000000000000000266 /* NotificationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationView.swift; sourceTree = "<group>"; };
-		YU0000000000000000000268 /* NotificationRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationRow.swift; sourceTree = "<group>"; };
-		YU0000000000000000000283 /* MainFeedCells.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainFeedCells.swift; sourceTree = "<group>"; };
-		YU0000000000000000000308 /* NativeAdCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdCell.swift; sourceTree = "<group>"; };
-		YU0000000000000000000270 /* NotificationHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationHelper.swift; sourceTree = "<group>"; };
-		YU0000000000000000000345 /* InjectorUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InjectorUtils.swift; sourceTree = "<group>"; };
-		YU0000000000000000000272 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		YU0000000000000000000274 /* YuMinigroup.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = YuMinigroup.entitlements; sourceTree = "<group>"; };
-		YU0000000000000000000256 /* NetworkStatusBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkStatusBanner.swift; sourceTree = "<group>"; };
-		YU0000000000000000000246 /* StorageCleaner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageCleaner.swift; sourceTree = "<group>"; };
-		YU0000000000000000000244 /* ReportHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportHelper.swift; sourceTree = "<group>"; };
 		YU0000000000000000000036 /* RemoteImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteImage.swift; sourceTree = "<group>"; };
 		YU0000000000000000000038 /* EndPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EndPoint.swift; sourceTree = "<group>"; };
 		YU0000000000000000000040 /* FirebaseRef.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseRef.swift; sourceTree = "<group>"; };
@@ -221,18 +206,8 @@
 		YU0000000000000000000046 /* ArticleItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleItem.swift; sourceTree = "<group>"; };
 		YU0000000000000000000048 /* ReplyItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplyItem.swift; sourceTree = "<group>"; };
 		YU0000000000000000000050 /* MemberItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberItem.swift; sourceTree = "<group>"; };
-		YU0000000000000000000250 /* AuthRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRepository.swift; sourceTree = "<group>"; };
-		YU0000000000000000000252 /* AuthLocalDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthLocalDataSource.swift; sourceTree = "<group>"; };
-		YU0000000000000000000353 /* AppUpdateLocalDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdateLocalDataSource.swift; sourceTree = "<group>"; };
-		YU0000000000000000000254 /* AuthRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000058 /* UserRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserRemoteDataSource.swift; sourceTree = "<group>"; };
-		YU0000000000000000000306 /* NativeAdRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdRemoteDataSource.swift; sourceTree = "<group>"; };
-		YU0000000000000000000351 /* AppUpdateRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdateRemoteDataSource.swift; sourceTree = "<group>"; };
-		YU0000000000000000000304 /* ProfileRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000060 /* UserRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserRepository.swift; sourceTree = "<group>"; };
-		YU0000000000000000000302 /* NativeAdRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdRepository.swift; sourceTree = "<group>"; };
-		YU0000000000000000000349 /* AppUpdateRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdateRepository.swift; sourceTree = "<group>"; };
-		YU0000000000000000000300 /* ProfileRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000064 /* LoginViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000066 /* SplashViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000068 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -261,17 +236,6 @@
 		YU0000000000000000000116 /* UserDialogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDialogView.swift; sourceTree = "<group>"; };
 		YU0000000000000000000118 /* Tab4ViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tab4ViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000120 /* Tab4View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tab4View.swift; sourceTree = "<group>"; };
-		YU0000000000000000000222 /* NoticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoticeView.swift; sourceTree = "<group>"; };
-		YU0000000000000000000224 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		YU0000000000000000000226 /* MemberManagementView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberManagementView.swift; sourceTree = "<group>"; };
-		YU0000000000000000000228 /* DefaultSettingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultSettingView.swift; sourceTree = "<group>"; };
-		YU0000000000000000000230 /* MemberManagementViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberManagementViewModel.swift; sourceTree = "<group>"; };
-		YU0000000000000000000232 /* DefaultSettingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultSettingViewModel.swift; sourceTree = "<group>"; };
-		YU0000000000000000000234 /* YouTubeItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeItem.swift; sourceTree = "<group>"; };
-		YU0000000000000000000236 /* YouTubeRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeRemoteDataSource.swift; sourceTree = "<group>"; };
-		YU0000000000000000000238 /* YouTubeRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeRepository.swift; sourceTree = "<group>"; };
-		YU0000000000000000000240 /* YoutubeSearchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YoutubeSearchViewModel.swift; sourceTree = "<group>"; };
-		YU0000000000000000000242 /* YouTubeSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeSearchView.swift; sourceTree = "<group>"; };
 		YU0000000000000000000122 /* ReplyRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplyRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000124 /* ReplyRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplyRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000126 /* ArticleViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleViewModel.swift; sourceTree = "<group>"; };
@@ -297,16 +261,13 @@
 		YU0000000000000000000166 /* CreateGroupViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateGroupViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000168 /* CreateGroupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateGroupView.swift; sourceTree = "<group>"; };
 		YU0000000000000000000170 /* MessageItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageItem.swift; sourceTree = "<group>"; };
-		YU0000000000000000000298 /* ReadStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadStatus.swift; sourceTree = "<group>"; };
 		YU0000000000000000000172 /* ChatRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000174 /* ChatRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000176 /* ChatViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000178 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
 		YU0000000000000000000180 /* MessageRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageRow.swift; sourceTree = "<group>"; };
 		YU0000000000000000000182 /* ChatListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatListViewModel.swift; sourceTree = "<group>"; };
-		YU0000000000000000000296 /* CreateScheduleViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateScheduleViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000184 /* ChatListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatListView.swift; sourceTree = "<group>"; };
-		YU0000000000000000000294 /* CreateScheduleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateScheduleView.swift; sourceTree = "<group>"; };
 		YU0000000000000000000186 /* WebViewScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewScreen.swift; sourceTree = "<group>"; };
 		YU0000000000000000000188 /* BbsItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BbsItem.swift; sourceTree = "<group>"; };
 		YU0000000000000000000190 /* UnivNoticeRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnivNoticeRemoteDataSource.swift; sourceTree = "<group>"; };
@@ -315,12 +276,9 @@
 		YU0000000000000000000196 /* UnivNoticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnivNoticeView.swift; sourceTree = "<group>"; };
 		YU0000000000000000000198 /* SeatItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeatItem.swift; sourceTree = "<group>"; };
 		YU0000000000000000000200 /* SeatRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeatRemoteDataSource.swift; sourceTree = "<group>"; };
-		YU0000000000000000000290 /* ScheduleRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000202 /* SeatRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeatRepository.swift; sourceTree = "<group>"; };
-		YU0000000000000000000292 /* ScheduleRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000204 /* SeatViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeatViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000206 /* SeatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeatView.swift; sourceTree = "<group>"; };
-		YU0000000000000000000315 /* TimetableLocalDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimetableLocalDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000208 /* TimetableRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimetableRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000210 /* TimetableRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimetableRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000212 /* SemesterTimetableViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SemesterTimetableViewModel.swift; sourceTree = "<group>"; };
@@ -328,6 +286,45 @@
 		YU0000000000000000000216 /* TimetableItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimetableItem.swift; sourceTree = "<group>"; };
 		YU0000000000000000000218 /* MockTimetableViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockTimetableViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000220 /* MockTimetableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockTimetableView.swift; sourceTree = "<group>"; };
+		YU0000000000000000000222 /* NoticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoticeView.swift; sourceTree = "<group>"; };
+		YU0000000000000000000224 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		YU0000000000000000000226 /* MemberManagementView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberManagementView.swift; sourceTree = "<group>"; };
+		YU0000000000000000000228 /* DefaultSettingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultSettingView.swift; sourceTree = "<group>"; };
+		YU0000000000000000000230 /* MemberManagementViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberManagementViewModel.swift; sourceTree = "<group>"; };
+		YU0000000000000000000232 /* DefaultSettingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultSettingViewModel.swift; sourceTree = "<group>"; };
+		YU0000000000000000000234 /* YouTubeItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeItem.swift; sourceTree = "<group>"; };
+		YU0000000000000000000236 /* YouTubeRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeRemoteDataSource.swift; sourceTree = "<group>"; };
+		YU0000000000000000000238 /* YouTubeRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeRepository.swift; sourceTree = "<group>"; };
+		YU0000000000000000000240 /* YoutubeSearchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YoutubeSearchViewModel.swift; sourceTree = "<group>"; };
+		YU0000000000000000000242 /* YouTubeSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeSearchView.swift; sourceTree = "<group>"; };
+		YU0000000000000000000244 /* ReportHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportHelper.swift; sourceTree = "<group>"; };
+		YU0000000000000000000246 /* StorageCleaner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageCleaner.swift; sourceTree = "<group>"; };
+		YU0000000000000000000250 /* AuthRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRepository.swift; sourceTree = "<group>"; };
+		YU0000000000000000000252 /* AuthLocalDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthLocalDataSource.swift; sourceTree = "<group>"; };
+		YU0000000000000000000254 /* AuthRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRemoteDataSource.swift; sourceTree = "<group>"; };
+		YU0000000000000000000256 /* NetworkStatusBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkStatusBanner.swift; sourceTree = "<group>"; };
+		YU0000000000000000000258 /* NotificationItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationItem.swift; sourceTree = "<group>"; };
+		YU0000000000000000000260 /* NotificationRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationRemoteDataSource.swift; sourceTree = "<group>"; };
+		YU0000000000000000000262 /* NotificationRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationRepository.swift; sourceTree = "<group>"; };
+		YU0000000000000000000264 /* NotificationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationViewModel.swift; sourceTree = "<group>"; };
+		YU0000000000000000000266 /* NotificationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationView.swift; sourceTree = "<group>"; };
+		YU0000000000000000000268 /* NotificationRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationRow.swift; sourceTree = "<group>"; };
+		YU0000000000000000000270 /* NotificationHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationHelper.swift; sourceTree = "<group>"; };
+		YU0000000000000000000272 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		YU0000000000000000000274 /* YuMinigroup.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = YuMinigroup.entitlements; sourceTree = "<group>"; };
+		YU0000000000000000000277 /* RecentArticleItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentArticleItem.swift; sourceTree = "<group>"; };
+		YU0000000000000000000283 /* MainFeedCells.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainFeedCells.swift; sourceTree = "<group>"; };
+		YU0000000000000000000290 /* ScheduleRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleRemoteDataSource.swift; sourceTree = "<group>"; };
+		YU0000000000000000000292 /* ScheduleRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleRepository.swift; sourceTree = "<group>"; };
+		YU0000000000000000000294 /* CreateScheduleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateScheduleView.swift; sourceTree = "<group>"; };
+		YU0000000000000000000296 /* CreateScheduleViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateScheduleViewModel.swift; sourceTree = "<group>"; };
+		YU0000000000000000000298 /* ReadStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadStatus.swift; sourceTree = "<group>"; };
+		YU0000000000000000000300 /* ProfileRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileRepository.swift; sourceTree = "<group>"; };
+		YU0000000000000000000302 /* NativeAdRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdRepository.swift; sourceTree = "<group>"; };
+		YU0000000000000000000304 /* ProfileRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileRemoteDataSource.swift; sourceTree = "<group>"; };
+		YU0000000000000000000306 /* NativeAdRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdRemoteDataSource.swift; sourceTree = "<group>"; };
+		YU0000000000000000000308 /* NativeAdCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdCell.swift; sourceTree = "<group>"; };
+		YU0000000000000000000315 /* TimetableLocalDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimetableLocalDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000317 /* ImageLocalDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageLocalDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000319 /* ImageRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000321 /* ImageSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageSelector.swift; sourceTree = "<group>"; };
@@ -335,9 +332,14 @@
 		YU0000000000000000000325 /* FileLocalDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileLocalDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000327 /* FileRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000329 /* EmojiSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiSelector.swift; sourceTree = "<group>"; };
-		YU0000000000000000000343 /* SendButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendButton.swift; sourceTree = "<group>"; };
 		YU0000000000000000000331 /* DocumentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentPicker.swift; sourceTree = "<group>"; };
 		YU0000000000000000000341 /* ProfileVisibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileVisibility.swift; sourceTree = "<group>"; };
+		YU0000000000000000000343 /* SendButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendButton.swift; sourceTree = "<group>"; };
+		YU0000000000000000000345 /* InjectorUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InjectorUtils.swift; sourceTree = "<group>"; };
+		YU0000000000000000000347 /* AppUpdate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdate.swift; sourceTree = "<group>"; };
+		YU0000000000000000000349 /* AppUpdateRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdateRepository.swift; sourceTree = "<group>"; };
+		YU0000000000000000000351 /* AppUpdateRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdateRemoteDataSource.swift; sourceTree = "<group>"; };
+		YU0000000000000000000353 /* AppUpdateLocalDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdateLocalDataSource.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -396,60 +398,9 @@
 				YU0000000000000000000074 /* ViewModel */,
 				0AF55CD5290ECABC0045505E /* Assets.xcassets */,
 				0AF55CD7290ECABC0045505E /* Preview Content */,
+				0A49AB2B30E7C0C20071681E /* GoogleService-Info.plist */,
 			);
 			path = YuMinigroup;
-			sourceTree = "<group>";
-		};
-		YU0000000000000000000062 /* Remote */ = {
-			isa = PBXGroup;
-			children = (
-				YU0000000000000000000058 /* UserRemoteDataSource.swift */,
-				YU0000000000000000000306 /* NativeAdRemoteDataSource.swift */,
-				YU0000000000000000000351 /* AppUpdateRemoteDataSource.swift */,
-				YU0000000000000000000304 /* ProfileRemoteDataSource.swift */,
-				YU0000000000000000000254 /* AuthRemoteDataSource.swift */,
-				YU0000000000000000000081 /* GroupRemoteDataSource.swift */,
-				YU0000000000000000000093 /* ArticleRemoteDataSource.swift */,
-				YU0000000000000000000122 /* ReplyRemoteDataSource.swift */,
-				YU0000000000000000000172 /* ChatRemoteDataSource.swift */,
-				YU0000000000000000000260 /* NotificationRemoteDataSource.swift */,
-				YU0000000000000000000190 /* UnivNoticeRemoteDataSource.swift */,
-				YU0000000000000000000200 /* SeatRemoteDataSource.swift */,
-				YU0000000000000000000290 /* ScheduleRemoteDataSource.swift */,
-				YU0000000000000000000208 /* TimetableRemoteDataSource.swift */,
-				YU0000000000000000000236 /* YouTubeRemoteDataSource.swift */,
-			);
-			path = Remote;
-			sourceTree = "<group>";
-		};
-		YU0000000000000000000063 /* Data */ = {
-			isa = PBXGroup;
-			children = (
-				YU0000000000000000000062 /* Remote */,
-				YU0000000000000000000060 /* UserRepository.swift */,
-				YU0000000000000000000302 /* NativeAdRepository.swift */,
-				YU0000000000000000000349 /* AppUpdateRepository.swift */,
-				YU0000000000000000000300 /* ProfileRepository.swift */,
-				YU0000000000000000000250 /* AuthRepository.swift */,
-				YU0000000000000000000252 /* AuthLocalDataSource.swift */,
-				YU0000000000000000000353 /* AppUpdateLocalDataSource.swift */,
-				YU0000000000000000000315 /* TimetableLocalDataSource.swift */,
-				YU0000000000000000000317 /* ImageLocalDataSource.swift */,
-				YU0000000000000000000325 /* FileLocalDataSource.swift */,
-				YU0000000000000000000083 /* GroupRepository.swift */,
-				YU0000000000000000000095 /* ArticleRepository.swift */,
-				YU0000000000000000000124 /* ReplyRepository.swift */,
-				YU0000000000000000000174 /* ChatRepository.swift */,
-				YU0000000000000000000319 /* ImageRepository.swift */,
-				YU0000000000000000000327 /* FileRepository.swift */,
-				YU0000000000000000000262 /* NotificationRepository.swift */,
-				YU0000000000000000000192 /* UnivNoticeRepository.swift */,
-				YU0000000000000000000202 /* SeatRepository.swift */,
-				YU0000000000000000000292 /* ScheduleRepository.swift */,
-				YU0000000000000000000210 /* TimetableRepository.swift */,
-				YU0000000000000000000238 /* YouTubeRepository.swift */,
-			);
-			path = Data;
 			sourceTree = "<group>";
 		};
 		0AF55CD7290ECABC0045505E /* Preview Content */ = {
@@ -505,17 +456,122 @@
 			path = View;
 			sourceTree = "<group>";
 		};
-		YU0000000000000000000103 /* Cell */ = {
+		YU0000000000000000000014 /* UI */ = {
 			isa = PBXGroup;
 			children = (
-				YU0000000000000000000101 /* ArticleListCell.swift */,
-				YU0000000000000000000130 /* ReplyListCell.swift */,
-				YU0000000000000000000180 /* MessageRow.swift */,
-				YU0000000000000000000268 /* NotificationRow.swift */,
-				YU0000000000000000000283 /* MainFeedCells.swift */,
-				YU0000000000000000000308 /* NativeAdCell.swift */,
+				YU0000000000000000000001 /* Compat.swift */,
+				YU0000000000000000000003 /* AppToolbar.swift */,
+				YU0000000000000000000005 /* FloatingActionButton.swift */,
+				YU0000000000000000000007 /* DrawerScaffold.swift */,
+				YU0000000000000000000009 /* RefreshableLazyColumn.swift */,
+				YU0000000000000000000321 /* ImageSelector.swift */,
+				YU0000000000000000000329 /* EmojiSelector.swift */,
+				YU0000000000000000000343 /* SendButton.swift */,
+				YU0000000000000000000011 /* CollapsingHeader.swift */,
 			);
-			path = Cell;
+			path = UI;
+			sourceTree = "<group>";
+		};
+		YU0000000000000000000015 /* Helper */ = {
+			isa = PBXGroup;
+			children = (
+				YU0000000000000000000016 /* Resource.swift */,
+				YU0000000000000000000018 /* AppError.swift */,
+				YU0000000000000000000020 /* HttpClient.swift */,
+				YU0000000000000000000022 /* CookieStore.swift */,
+				YU0000000000000000000024 /* HtmlUtil.swift */,
+				YU0000000000000000000026 /* MultipartRequest.swift */,
+				YU0000000000000000000028 /* PreferenceManager.swift */,
+				YU0000000000000000000030 /* DateUtil.swift */,
+				YU0000000000000000000032 /* BitmapUtil.swift */,
+				YU0000000000000000000034 /* Toast.swift */,
+				YU0000000000000000000244 /* ReportHelper.swift */,
+				YU0000000000000000000246 /* StorageCleaner.swift */,
+				YU0000000000000000000256 /* NetworkStatusBanner.swift */,
+				YU0000000000000000000270 /* NotificationHelper.swift */,
+				YU0000000000000000000345 /* InjectorUtils.swift */,
+				YU0000000000000000000036 /* RemoteImage.swift */,
+				YU0000000000000000000104 /* CalendarParser.swift */,
+				YU0000000000000000000132 /* PhotoPicker.swift */,
+				YU0000000000000000000331 /* DocumentPicker.swift */,
+				YU0000000000000000000134 /* CameraPicker.swift */,
+			);
+			path = Helper;
+			sourceTree = "<group>";
+		};
+		YU0000000000000000000052 /* Dto */ = {
+			isa = PBXGroup;
+			children = (
+				YU0000000000000000000042 /* User.swift */,
+				YU0000000000000000000044 /* GroupItem.swift */,
+				YU0000000000000000000046 /* ArticleItem.swift */,
+				YU0000000000000000000048 /* ReplyItem.swift */,
+				YU0000000000000000000258 /* NotificationItem.swift */,
+				YU0000000000000000000277 /* RecentArticleItem.swift */,
+				YU0000000000000000000347 /* AppUpdate.swift */,
+				YU0000000000000000000050 /* MemberItem.swift */,
+				YU0000000000000000000170 /* MessageItem.swift */,
+				YU0000000000000000000323 /* LocalFile.swift */,
+				YU0000000000000000000341 /* ProfileVisibility.swift */,
+				YU0000000000000000000298 /* ReadStatus.swift */,
+				YU0000000000000000000188 /* BbsItem.swift */,
+				YU0000000000000000000198 /* SeatItem.swift */,
+				YU0000000000000000000216 /* TimetableItem.swift */,
+				YU0000000000000000000234 /* YouTubeItem.swift */,
+			);
+			path = Dto;
+			sourceTree = "<group>";
+		};
+		YU0000000000000000000062 /* Remote */ = {
+			isa = PBXGroup;
+			children = (
+				YU0000000000000000000058 /* UserRemoteDataSource.swift */,
+				YU0000000000000000000306 /* NativeAdRemoteDataSource.swift */,
+				YU0000000000000000000351 /* AppUpdateRemoteDataSource.swift */,
+				YU0000000000000000000304 /* ProfileRemoteDataSource.swift */,
+				YU0000000000000000000254 /* AuthRemoteDataSource.swift */,
+				YU0000000000000000000081 /* GroupRemoteDataSource.swift */,
+				YU0000000000000000000093 /* ArticleRemoteDataSource.swift */,
+				YU0000000000000000000122 /* ReplyRemoteDataSource.swift */,
+				YU0000000000000000000172 /* ChatRemoteDataSource.swift */,
+				YU0000000000000000000260 /* NotificationRemoteDataSource.swift */,
+				YU0000000000000000000190 /* UnivNoticeRemoteDataSource.swift */,
+				YU0000000000000000000200 /* SeatRemoteDataSource.swift */,
+				YU0000000000000000000290 /* ScheduleRemoteDataSource.swift */,
+				YU0000000000000000000208 /* TimetableRemoteDataSource.swift */,
+				YU0000000000000000000236 /* YouTubeRemoteDataSource.swift */,
+			);
+			path = Remote;
+			sourceTree = "<group>";
+		};
+		YU0000000000000000000063 /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				YU0000000000000000000062 /* Remote */,
+				YU0000000000000000000060 /* UserRepository.swift */,
+				YU0000000000000000000302 /* NativeAdRepository.swift */,
+				YU0000000000000000000349 /* AppUpdateRepository.swift */,
+				YU0000000000000000000300 /* ProfileRepository.swift */,
+				YU0000000000000000000250 /* AuthRepository.swift */,
+				YU0000000000000000000252 /* AuthLocalDataSource.swift */,
+				YU0000000000000000000353 /* AppUpdateLocalDataSource.swift */,
+				YU0000000000000000000315 /* TimetableLocalDataSource.swift */,
+				YU0000000000000000000317 /* ImageLocalDataSource.swift */,
+				YU0000000000000000000325 /* FileLocalDataSource.swift */,
+				YU0000000000000000000083 /* GroupRepository.swift */,
+				YU0000000000000000000095 /* ArticleRepository.swift */,
+				YU0000000000000000000124 /* ReplyRepository.swift */,
+				YU0000000000000000000174 /* ChatRepository.swift */,
+				YU0000000000000000000319 /* ImageRepository.swift */,
+				YU0000000000000000000327 /* FileRepository.swift */,
+				YU0000000000000000000262 /* NotificationRepository.swift */,
+				YU0000000000000000000192 /* UnivNoticeRepository.swift */,
+				YU0000000000000000000202 /* SeatRepository.swift */,
+				YU0000000000000000000292 /* ScheduleRepository.swift */,
+				YU0000000000000000000210 /* TimetableRepository.swift */,
+				YU0000000000000000000238 /* YouTubeRepository.swift */,
+			);
+			path = Data;
 			sourceTree = "<group>";
 		};
 		YU0000000000000000000074 /* ViewModel */ = {
@@ -555,70 +611,17 @@
 			path = ViewModel;
 			sourceTree = "<group>";
 		};
-		YU0000000000000000000014 /* UI */ = {
+		YU0000000000000000000103 /* Cell */ = {
 			isa = PBXGroup;
 			children = (
-				YU0000000000000000000001 /* Compat.swift */,
-				YU0000000000000000000003 /* AppToolbar.swift */,
-				YU0000000000000000000005 /* FloatingActionButton.swift */,
-				YU0000000000000000000007 /* DrawerScaffold.swift */,
-				YU0000000000000000000009 /* RefreshableLazyColumn.swift */,
-				YU0000000000000000000321 /* ImageSelector.swift */,
-				YU0000000000000000000329 /* EmojiSelector.swift */,
-				YU0000000000000000000343 /* SendButton.swift */,
-				YU0000000000000000000011 /* CollapsingHeader.swift */,
+				YU0000000000000000000101 /* ArticleListCell.swift */,
+				YU0000000000000000000130 /* ReplyListCell.swift */,
+				YU0000000000000000000180 /* MessageRow.swift */,
+				YU0000000000000000000268 /* NotificationRow.swift */,
+				YU0000000000000000000283 /* MainFeedCells.swift */,
+				YU0000000000000000000308 /* NativeAdCell.swift */,
 			);
-			path = UI;
-			sourceTree = "<group>";
-		};
-		YU0000000000000000000052 /* Dto */ = {
-			isa = PBXGroup;
-			children = (
-				YU0000000000000000000042 /* User.swift */,
-				YU0000000000000000000044 /* GroupItem.swift */,
-				YU0000000000000000000046 /* ArticleItem.swift */,
-				YU0000000000000000000048 /* ReplyItem.swift */,
-				YU0000000000000000000258 /* NotificationItem.swift */,
-				YU0000000000000000000277 /* RecentArticleItem.swift */,
-				YU0000000000000000000347 /* AppUpdate.swift */,
-				YU0000000000000000000050 /* MemberItem.swift */,
-				YU0000000000000000000170 /* MessageItem.swift */,
-				YU0000000000000000000323 /* LocalFile.swift */,
-				YU0000000000000000000341 /* ProfileVisibility.swift */,
-				YU0000000000000000000298 /* ReadStatus.swift */,
-				YU0000000000000000000188 /* BbsItem.swift */,
-				YU0000000000000000000198 /* SeatItem.swift */,
-				YU0000000000000000000216 /* TimetableItem.swift */,
-				YU0000000000000000000234 /* YouTubeItem.swift */,
-			);
-			path = Dto;
-			sourceTree = "<group>";
-		};
-		YU0000000000000000000015 /* Helper */ = {
-			isa = PBXGroup;
-			children = (
-				YU0000000000000000000016 /* Resource.swift */,
-				YU0000000000000000000018 /* AppError.swift */,
-				YU0000000000000000000020 /* HttpClient.swift */,
-				YU0000000000000000000022 /* CookieStore.swift */,
-				YU0000000000000000000024 /* HtmlUtil.swift */,
-				YU0000000000000000000026 /* MultipartRequest.swift */,
-				YU0000000000000000000028 /* PreferenceManager.swift */,
-				YU0000000000000000000030 /* DateUtil.swift */,
-				YU0000000000000000000032 /* BitmapUtil.swift */,
-				YU0000000000000000000034 /* Toast.swift */,
-				YU0000000000000000000244 /* ReportHelper.swift */,
-				YU0000000000000000000246 /* StorageCleaner.swift */,
-				YU0000000000000000000256 /* NetworkStatusBanner.swift */,
-				YU0000000000000000000270 /* NotificationHelper.swift */,
-				YU0000000000000000000345 /* InjectorUtils.swift */,
-				YU0000000000000000000036 /* RemoteImage.swift */,
-				YU0000000000000000000104 /* CalendarParser.swift */,
-				YU0000000000000000000132 /* PhotoPicker.swift */,
-				YU0000000000000000000331 /* DocumentPicker.swift */,
-				YU0000000000000000000134 /* CameraPicker.swift */,
-			);
-			path = Helper;
+			path = Cell;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -693,6 +696,7 @@
 			files = (
 				0AF55CD9290ECABC0045505E /* Preview Assets.xcassets in Resources */,
 				0AF55CD6290ECABC0045505E /* Assets.xcassets in Resources */,
+				0A49AB2C30E7C0C20071681E /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
