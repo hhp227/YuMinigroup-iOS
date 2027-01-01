@@ -19,7 +19,7 @@
 import SwiftUI
 
 struct ProfileView: View {
-    @StateObject private var viewModel = ProfileViewModel()
+    @StateObject private var viewModel = InjectorUtils.provideProfileViewModel()
     @Environment(\.presentationMode) private var presentationMode
 
     @State private var showPickerDialog = false

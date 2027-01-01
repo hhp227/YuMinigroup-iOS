@@ -22,7 +22,7 @@ final class MockTimetableViewModel: ObservableObject {
 
     private let repository: TimetableRepository
 
-    init(repository: TimetableRepository = TimetableRepository()) {
+    init(repository: TimetableRepository) {
         self.repository = repository
         repository.fetchTimetable { [weak self] in self?.handle($0) }
     }

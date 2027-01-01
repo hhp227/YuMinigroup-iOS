@@ -19,7 +19,7 @@
 import SwiftUI
 
 struct RequestView: View {
-    @StateObject private var viewModel = RequestViewModel()
+    @StateObject private var viewModel = InjectorUtils.provideRequestViewModel()
 
     @State private var selectedInfoViewModel: GroupInfoViewModel?
 
@@ -33,7 +33,7 @@ struct RequestView: View {
                 emptyMessage: "가입신청중인 그룹이 없어요",
                 emptyDescription: "그룹찾기에서 가입을 신청하면\n승인될 때까지 여기에서 볼 수 있어요",
                 onItemTap: { group in
-                    selectedInfoViewModel = GroupInfoViewModel(group: group, buttonType: .cancel)
+                    selectedInfoViewModel = InjectorUtils.provideGroupInfoViewModel(group: group, buttonType: .cancel)
                 },
                 onLoadMore: {},
                 onRefresh: { viewModel.refresh() }

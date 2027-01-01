@@ -24,7 +24,7 @@
 import SwiftUI
 
 struct CreateGroupView: View {
-    @StateObject private var viewModel = CreateGroupViewModel()
+    @StateObject private var viewModel = InjectorUtils.provideCreateGroupViewModel()
     @Environment(\.presentationMode) private var presentationMode
 
     @FocusState private var isTitleFocused: Bool

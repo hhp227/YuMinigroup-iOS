@@ -35,7 +35,7 @@ final class UnivNoticeViewModel: ObservableObject {
 
     private let repository: UnivNoticeRepository
 
-    init(repository: UnivNoticeRepository = UnivNoticeRepository()) {
+    init(repository: UnivNoticeRepository) {
         self.repository = repository
         fetchNextPage()
     }

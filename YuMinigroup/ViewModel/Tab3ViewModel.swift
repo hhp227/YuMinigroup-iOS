@@ -27,7 +27,7 @@ final class Tab3ViewModel: ObservableObject {
     let groupKey: String?
     private let userRepository: UserRepository
 
-    init(groupKey: String?, userRepository: UserRepository = UserRepository()) {
+    init(groupKey: String?, userRepository: UserRepository) {
         self.groupKey = groupKey
         self.userRepository = userRepository
         fetchNextPage()

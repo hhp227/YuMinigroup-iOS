@@ -66,13 +66,10 @@ final class CreateArticleViewModel: ObservableObject {
         mode.isEdit ? "수정" : "등록"
     }
 
-    init(mode: CreateArticleMode, articleRepository: ArticleRepository? = nil) {
+    init(mode: CreateArticleMode, articleRepository: ArticleRepository) {
         self.mode = mode
-        switch mode {
-        case .create(let group):
-            self.articleRepository = articleRepository ?? ArticleRepository(groupKey: group.key)
-        case .edit(let group, let article):
-            self.articleRepository = articleRepository ?? ArticleRepository(groupKey: group.key)
+        self.articleRepository = articleRepository
+        if case .edit(_, let article) = mode {
             state.title = article.title
             state.content = article.content
             state.existingImageUrls = article.images

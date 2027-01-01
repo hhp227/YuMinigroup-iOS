@@ -38,12 +38,16 @@ final class Tab1ViewModel: ObservableObject {
 
     private let articleRepository: ArticleRepository
 
-    private let groupRepository = GroupRepository()
+    private let groupRepository: GroupRepository
 
-    init(groupId: String, groupKey: String?, articleRepository: ArticleRepository? = nil) {
+    init(groupId: String,
+         groupKey: String?,
+         articleRepository: ArticleRepository,
+         groupRepository: GroupRepository) {
         self.groupId = groupId
         self.groupKey = groupKey
-        self.articleRepository = articleRepository ?? ArticleRepository(groupKey: groupKey)
+        self.articleRepository = articleRepository
+        self.groupRepository = groupRepository
         fetchNextPage()
         fetchJoinType()
     }

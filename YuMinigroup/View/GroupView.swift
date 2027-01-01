@@ -106,10 +106,10 @@ struct GroupView: View {
     init(groupItem: GroupItem, onExited: @escaping () -> Void) {
         self.onExited = onExited
         _viewModel = StateObject(wrappedValue: GroupViewModel(groupItem: groupItem))
-        _tab1ViewModel = StateObject(wrappedValue: Tab1ViewModel(groupId: groupItem.id, groupKey: groupItem.key))
-        _tab2ViewModel = StateObject(wrappedValue: Tab2ViewModel(groupKey: groupItem.key, isAdmin: groupItem.isAdmin))
-        _tab3ViewModel = StateObject(wrappedValue: Tab3ViewModel(groupKey: groupItem.key))
-        _tab4ViewModel = StateObject(wrappedValue: Tab4ViewModel(groupItem: groupItem))
+        _tab1ViewModel = StateObject(wrappedValue: InjectorUtils.provideTab1ViewModel(groupId: groupItem.id, groupKey: groupItem.key))
+        _tab2ViewModel = StateObject(wrappedValue: InjectorUtils.provideTab2ViewModel(groupKey: groupItem.key, isAdmin: groupItem.isAdmin))
+        _tab3ViewModel = StateObject(wrappedValue: InjectorUtils.provideTab3ViewModel(groupKey: groupItem.key))
+        _tab4ViewModel = StateObject(wrappedValue: InjectorUtils.provideTab4ViewModel(groupItem: groupItem))
     }
 
     var body: some View {

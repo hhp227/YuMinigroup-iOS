@@ -24,7 +24,7 @@ final class ProfileViewModel: ObservableObject {
 
     private let profileRepository: ProfileRepository
 
-    init(profileRepository: ProfileRepository = ProfileRepository()) {
+    init(profileRepository: ProfileRepository) {
         self.profileRepository = profileRepository
         self.state = State(user: profileRepository.user)
         fetchVisibility()

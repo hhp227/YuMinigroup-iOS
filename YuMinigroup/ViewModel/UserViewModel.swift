@@ -14,15 +14,16 @@ final class UserViewModel: ObservableObject {
     // 읽기 전에는 nil이다.
     @Published private(set) var memberInfo: MemberItem?
 
-    private let userRepository = UserRepository()
+    private let userRepository: UserRepository
 
     // Android UserViewModel.isAuth() 미러 — 내 정보면 "메시지 보내기"를 숨긴다.
     var isSelf: Bool {
         PreferenceManager.shared.user?.uid == member.uid
     }
 
-    init(member: MemberItem, groupKey: String?) {
+    init(member: MemberItem, groupKey: String?, userRepository: UserRepository) {
         self.member = member
+        self.userRepository = userRepository
         fetchMemberInfo(groupKey: groupKey)
     }
 

@@ -44,8 +44,8 @@ final class GroupInfoViewModel: ObservableObject {
 
     init(group: GroupItem,
          buttonType: ButtonType,
-         repository: GroupRepository = GroupRepository(),
-         userRepository: UserRepository = UserRepository()) {
+         repository: GroupRepository,
+         userRepository: UserRepository) {
         self.group = group
         self.buttonType = buttonType
         self.repository = repository

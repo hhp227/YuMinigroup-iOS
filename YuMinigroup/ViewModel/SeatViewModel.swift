@@ -25,7 +25,7 @@ final class SeatViewModel: ObservableObject {
 
     private let repository: SeatRepository
 
-    init(repository: SeatRepository = SeatRepository()) {
+    init(repository: SeatRepository) {
         self.repository = repository
         fetch(isRefresh: false)
     }

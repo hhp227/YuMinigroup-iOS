@@ -62,7 +62,7 @@ struct ArticleView: View {
         self.groupKey = groupKey
         self.onUpdated = onUpdated
         _needsScrollToBottom = State(initialValue: scrollsToBottom)
-        _viewModel = StateObject(wrappedValue: ArticleViewModel(
+        _viewModel = StateObject(wrappedValue: InjectorUtils.provideArticleViewModel(
             article: article,
             groupKey: groupKey,
             onDeleted: onDeleted,

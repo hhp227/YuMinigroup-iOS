@@ -44,7 +44,7 @@ final class ChatListViewModel: ObservableObject {
 
     private var requestId = 0
 
-    init(repository: ChatRepository = ChatRepository()) {
+    init(repository: ChatRepository) {
         self.repository = repository
         fetchRooms()
     }

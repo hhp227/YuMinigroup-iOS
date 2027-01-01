@@ -15,10 +15,7 @@
 //  onUpdated로 돌려준다. ArticleView는 article 수정 반영(viewModel.state.article = updated)과 같은
 //  패턴으로 viewModel.state.replys 배열에서 같은 id를 찾아 이 값으로 교체한다.
 //
-//  ArticleViewModel과 같은 DI 관례(articleRepository/replyRepository를 nil이면 컨텍스트로 새로
-//  만든다)를 따라, replyRepository를 주입하지 않으면 articleKey로 직접 만든다 —
-//  ArticleViewModel이 ReplyRepository(articleKey:)를 만드는 것과 동일한 컨텍스트를
-//  ArticleView가 그대로 넘겨준다.
+//  replyRepository는 InjectorUtils가 ArticleView에서 받은 articleKey로 만들어 넣어준다.
 //
 
 import Foundation
@@ -38,13 +35,12 @@ final class UpdateReplyViewModel: ObservableObject {
     private let replyRepository: ReplyRepository
 
     init(reply: ReplyItem,
-         articleKey: String?,
          onUpdated: @escaping (ReplyItem) -> Void,
-         replyRepository: ReplyRepository? = nil) {
+         replyRepository: ReplyRepository) {
         self.reply = reply
         self.onUpdated = onUpdated
         self.state = State(text: reply.reply)
-        self.replyRepository = replyRepository ?? ReplyRepository(articleKey: articleKey)
+        self.replyRepository = replyRepository
     }
 
     // Android actionSend(text) 대응 — 빈 입력은 Android의 setReplyError("내용을 입력하세요.")와 같이

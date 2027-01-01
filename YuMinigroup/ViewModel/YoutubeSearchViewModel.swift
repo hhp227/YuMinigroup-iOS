@@ -26,7 +26,7 @@ final class YoutubeSearchViewModel: ObservableObject {
 
     private let repository: YouTubeRepository
 
-    init(repository: YouTubeRepository = YouTubeRepository()) {
+    init(repository: YouTubeRepository) {
         self.repository = repository
     }
 

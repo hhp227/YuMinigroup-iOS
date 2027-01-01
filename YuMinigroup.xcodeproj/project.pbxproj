@@ -35,6 +35,7 @@
 		YU0000000000000000000269 /* NotificationRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000268 /* NotificationRow.swift */; };
 		YU0000000000000000000284 /* MainFeedCells.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000283 /* MainFeedCells.swift */; };
 		YU0000000000000000000271 /* NotificationHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000270 /* NotificationHelper.swift */; };
+		YU0000000000000000000346 /* InjectorUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000345 /* InjectorUtils.swift */; };
 		YU0000000000000000000273 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000272 /* AppDelegate.swift */; };
 		YU0000000000000000000257 /* NetworkStatusBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000256 /* NetworkStatusBanner.swift */; };
 		YU0000000000000000000247 /* StorageCleaner.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000246 /* StorageCleaner.swift */; };
@@ -201,6 +202,7 @@
 		YU0000000000000000000283 /* MainFeedCells.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainFeedCells.swift; sourceTree = "<group>"; };
 		YU0000000000000000000308 /* NativeAdCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdCell.swift; sourceTree = "<group>"; };
 		YU0000000000000000000270 /* NotificationHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationHelper.swift; sourceTree = "<group>"; };
+		YU0000000000000000000345 /* InjectorUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InjectorUtils.swift; sourceTree = "<group>"; };
 		YU0000000000000000000272 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		YU0000000000000000000274 /* YuMinigroup.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = YuMinigroup.entitlements; sourceTree = "<group>"; };
 		YU0000000000000000000256 /* NetworkStatusBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkStatusBanner.swift; sourceTree = "<group>"; };
@@ -597,6 +599,7 @@
 				YU0000000000000000000246 /* StorageCleaner.swift */,
 				YU0000000000000000000256 /* NetworkStatusBanner.swift */,
 				YU0000000000000000000270 /* NotificationHelper.swift */,
+				YU0000000000000000000345 /* InjectorUtils.swift */,
 				YU0000000000000000000036 /* RemoteImage.swift */,
 				YU0000000000000000000104 /* CalendarParser.swift */,
 				YU0000000000000000000132 /* PhotoPicker.swift */,
@@ -713,6 +716,7 @@
 				YU0000000000000000000257 /* NetworkStatusBanner.swift in Sources */,
 				YU0000000000000000000273 /* AppDelegate.swift in Sources */,
 				YU0000000000000000000271 /* NotificationHelper.swift in Sources */,
+				YU0000000000000000000346 /* InjectorUtils.swift in Sources */,
 				YU0000000000000000000269 /* NotificationRow.swift in Sources */,
 				YU0000000000000000000284 /* MainFeedCells.swift in Sources */,
 				YU0000000000000000000309 /* NativeAdCell.swift in Sources */,

@@ -32,7 +32,7 @@ final class FindGroupViewModel: ObservableObject {
 
     private let repository: GroupRepository
 
-    init(repository: GroupRepository = GroupRepository()) {
+    init(repository: GroupRepository) {
         self.repository = repository
         fetchNextPage()
     }

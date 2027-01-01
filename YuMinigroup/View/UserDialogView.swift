@@ -24,7 +24,7 @@ struct UserDialogView: View {
     @Environment(\.presentationMode) private var presentationMode
 
     init(member: MemberItem, groupKey: String?, onSendMessage: @escaping () -> Void) {
-        _viewModel = StateObject(wrappedValue: UserViewModel(member: member, groupKey: groupKey))
+        _viewModel = StateObject(wrappedValue: InjectorUtils.provideUserViewModel(member: member, groupKey: groupKey))
         self.onSendMessage = onSendMessage
     }
 

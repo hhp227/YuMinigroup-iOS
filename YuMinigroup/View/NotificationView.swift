@@ -13,7 +13,7 @@ struct NotificationView: View {
     var pushedItem: NotificationItem?
     var onClose: (() -> Void)?
 
-    @StateObject private var viewModel = NotificationViewModel()
+    @StateObject private var viewModel = InjectorUtils.provideNotificationViewModel()
 
     @State private var destinationItem: NotificationItem?
     @State private var isDestinationActive = false

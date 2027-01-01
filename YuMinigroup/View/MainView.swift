@@ -36,7 +36,7 @@
 import SwiftUI
 
 struct MainView: View {
-    @StateObject private var viewModel = MainViewModel()
+    @StateObject private var viewModel = InjectorUtils.provideMainViewModel()
 
     @State private var showProfile = false
 

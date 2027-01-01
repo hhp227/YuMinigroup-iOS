@@ -25,7 +25,7 @@ final class CreateScheduleViewModel: ObservableObject {
     private let groupKey: String?
     private let repository: ScheduleRepository
 
-    init(groupKey: String?, repository: ScheduleRepository = ScheduleRepository()) {
+    init(groupKey: String?, repository: ScheduleRepository) {
         self.groupKey = groupKey
         self.repository = repository
     }

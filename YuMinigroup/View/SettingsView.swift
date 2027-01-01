@@ -37,9 +37,11 @@ struct SettingsView: View {
     private static let tabTitles = ["회원관리", "모임정보"]
 
     init(groupItem: GroupItem, onUpdated: @escaping (_ name: String, _ description: String, _ joinType: String, _ imageURL: String?) -> Void) {
-        _memberManagementViewModel = StateObject(wrappedValue: MemberManagementViewModel(groupKey: groupItem.key))
-        _defaultSettingViewModel = StateObject(wrappedValue: DefaultSettingViewModel(groupKey: groupItem.key,
-                                                                                      existingImageURL: groupItem.image))
+        _memberManagementViewModel = StateObject(wrappedValue: InjectorUtils.provideMemberManagementViewModel(groupKey: groupItem.key))
+        _defaultSettingViewModel = StateObject(wrappedValue: InjectorUtils.provideDefaultSettingViewModel(
+            groupKey: groupItem.key,
+            existingImageURL: groupItem.image
+        ))
         self.onUpdated = onUpdated
     }
 

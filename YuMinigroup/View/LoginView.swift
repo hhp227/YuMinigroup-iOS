@@ -10,7 +10,7 @@
 import SwiftUI
 
 struct LoginView: View {
-    @StateObject private var viewModel = LoginViewModel()
+    @StateObject private var viewModel = InjectorUtils.provideLoginViewModel()
 
     let onLoginSuccess: () -> Void
 

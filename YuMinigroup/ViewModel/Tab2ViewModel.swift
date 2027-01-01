@@ -35,7 +35,7 @@ final class Tab2ViewModel: ObservableObject {
         groupSchedules + academicSchedules
     }
 
-    init(groupKey: String?, isAdmin: Bool, repository: ScheduleRepository = ScheduleRepository()) {
+    init(groupKey: String?, isAdmin: Bool, repository: ScheduleRepository) {
         self.groupKey = groupKey
         self.isAdmin = isAdmin
         self.repository = repository

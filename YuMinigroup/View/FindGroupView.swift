@@ -35,7 +35,7 @@
 import SwiftUI
 
 struct FindGroupView: View {
-    @StateObject private var viewModel = FindGroupViewModel()
+    @StateObject private var viewModel = InjectorUtils.provideFindGroupViewModel()
     @Environment(\.presentationMode) private var presentationMode
 
     @State private var selectedInfoViewModel: GroupInfoViewModel?
@@ -51,7 +51,7 @@ struct FindGroupView: View {
                 isEndReached: viewModel.state.isEndReached,
                 emptyMessage: "가입할 수 있는 그룹이 없습니다.",
                 onItemTap: { group in
-                    selectedInfoViewModel = GroupInfoViewModel(group: group, buttonType: viewModel.isPending(group) ? .cancel : .request)
+                    selectedInfoViewModel = InjectorUtils.provideGroupInfoViewModel(group: group, buttonType: viewModel.isPending(group) ? .cancel : .request)
                 },
                 onLoadMore: { viewModel.fetchNextPage() },
                 onRefresh: { viewModel.refresh() }

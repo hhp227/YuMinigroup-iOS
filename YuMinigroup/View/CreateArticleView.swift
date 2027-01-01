@@ -44,7 +44,7 @@ struct CreateArticleView: View {
     @State private var showYoutubeSearch = false
 
     init(mode: CreateArticleMode, onCompleted: @escaping (ArticleItem) -> Void) {
-        _viewModel = StateObject(wrappedValue: CreateArticleViewModel(mode: mode))
+        _viewModel = StateObject(wrappedValue: InjectorUtils.provideCreateArticleViewModel(mode: mode))
         self.onCompleted = onCompleted
     }
 

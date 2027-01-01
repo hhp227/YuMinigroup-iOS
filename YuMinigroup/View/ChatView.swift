@@ -58,7 +58,7 @@ struct ChatView: View {
     }
 
     init(receiver: String?, isGroupChat: Bool, chatName: String) {
-        _viewModel = StateObject(wrappedValue: ChatViewModel(receiver: receiver, isGroupChat: isGroupChat, chatName: chatName))
+        _viewModel = StateObject(wrappedValue: InjectorUtils.provideChatViewModel(receiver: receiver, isGroupChat: isGroupChat, chatName: chatName))
     }
 
     var body: some View {

@@ -26,7 +26,7 @@ final class MemberManagementViewModel: ObservableObject {
     private let groupKey: String?
     private let userRepository: UserRepository
 
-    init(groupKey: String?, userRepository: UserRepository = UserRepository()) {
+    init(groupKey: String?, userRepository: UserRepository) {
         self.groupKey = groupKey
         self.userRepository = userRepository
         fetchMembers()

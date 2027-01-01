@@ -22,7 +22,7 @@ final class SplashViewModel: ObservableObject {
 
     private let authRepository: AuthRepository
 
-    init(authRepository: AuthRepository = AuthRepository()) {
+    init(authRepository: AuthRepository) {
         self.authRepository = authRepository
     }
 

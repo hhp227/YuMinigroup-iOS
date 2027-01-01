@@ -31,7 +31,7 @@
 import SwiftUI
 
 struct SeatView: View {
-    @StateObject private var viewModel = SeatViewModel()
+    @StateObject private var viewModel = InjectorUtils.provideSeatViewModel()
 
     let onMenuClick: () -> Void
 

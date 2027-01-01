@@ -17,7 +17,7 @@
 import SwiftUI
 
 struct UnivNoticeView: View {
-    @StateObject private var viewModel = UnivNoticeViewModel()
+    @StateObject private var viewModel = InjectorUtils.provideUnivNoticeViewModel()
 
     let onMenuClick: () -> Void
 

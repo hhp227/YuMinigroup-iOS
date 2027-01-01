@@ -47,9 +47,9 @@ final class GroupMainViewModel: ObservableObject {
     private var recentArticlesRequestId = 0
     private var recommendedGroupsRequestId = 0
 
-    init(groupRepository: GroupRepository = GroupRepository(),
-         articleRepository: ArticleRepository = ArticleRepository(),
-         nativeAdRepository: NativeAdRepository = NativeAdRepository()) {
+    init(groupRepository: GroupRepository,
+         articleRepository: ArticleRepository,
+         nativeAdRepository: NativeAdRepository) {
         self.groupRepository = groupRepository
         self.articleRepository = articleRepository
         self.nativeAdRepository = nativeAdRepository

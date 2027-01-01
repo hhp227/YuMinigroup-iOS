@@ -99,15 +99,24 @@ final class ChatViewModel: ObservableObject {
     private var lastReadKey: String?
 
     private let repository: ChatRepository
-    private let imageRepository = ImageRepository()
-    private let fileRepository = FileRepository()
-    private let notificationRepository = NotificationRepository()
+    private let imageRepository: ImageRepository
+    private let fileRepository: FileRepository
+    private let notificationRepository: NotificationRepository
 
-    init(receiver: String?, isGroupChat: Bool, chatName: String, repository: ChatRepository = ChatRepository()) {
+    init(receiver: String?,
+         isGroupChat: Bool,
+         chatName: String,
+         repository: ChatRepository,
+         imageRepository: ImageRepository,
+         fileRepository: FileRepository,
+         notificationRepository: NotificationRepository) {
         self.receiver = receiver
         self.isGroupChat = isGroupChat
         self.chatName = chatName
         self.repository = repository
+        self.imageRepository = imageRepository
+        self.fileRepository = fileRepository
+        self.notificationRepository = notificationRepository
         if isChatAvailable {
             repository.observeReadStatus(currentUid: PreferenceManager.shared.user?.uid ?? "", receiver: receiver ?? "", isGroupChat: isGroupChat) { [weak self] readStatus in
                 self?.readStatus = readStatus

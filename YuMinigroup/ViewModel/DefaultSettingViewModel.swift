@@ -54,7 +54,7 @@ final class DefaultSettingViewModel: ObservableObject {
     private let groupKey: String?
     private let repository: GroupRepository
 
-    init(groupKey: String?, existingImageURL: String?, repository: GroupRepository = GroupRepository()) {
+    init(groupKey: String?, existingImageURL: String?, repository: GroupRepository) {
         self.groupKey = groupKey
         self.existingImageURL = existingImageURL
         self.repository = repository

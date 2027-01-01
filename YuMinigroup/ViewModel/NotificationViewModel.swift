@@ -22,7 +22,7 @@ final class NotificationViewModel: ObservableObject {
 
     private let notificationRepository: NotificationRepository
 
-    init(notificationRepository: NotificationRepository = NotificationRepository()) {
+    init(notificationRepository: NotificationRepository) {
         self.notificationRepository = notificationRepository
         observeNotifications()
     }

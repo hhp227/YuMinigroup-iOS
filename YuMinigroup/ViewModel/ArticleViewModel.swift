@@ -37,16 +37,15 @@ final class ArticleViewModel: ObservableObject {
     private let replyRepository: ReplyRepository
 
     init(article: ArticleItem,
-         groupKey: String?,
          onDeleted: @escaping (ArticleItem) -> Void,
          onUpdated: @escaping (ArticleItem) -> Void,
-         articleRepository: ArticleRepository? = nil,
-         replyRepository: ReplyRepository? = nil) {
+         articleRepository: ArticleRepository,
+         replyRepository: ReplyRepository) {
         self.state = State(article: article)
         self.onDeleted = onDeleted
         self.onUpdated = onUpdated
-        self.articleRepository = articleRepository ?? ArticleRepository(groupKey: groupKey)
-        self.replyRepository = replyRepository ?? ReplyRepository(articleKey: article.key)
+        self.articleRepository = articleRepository
+        self.replyRepository = replyRepository
         fetchAll()
     }
 

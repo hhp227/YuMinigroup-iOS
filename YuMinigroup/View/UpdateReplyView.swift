@@ -24,7 +24,7 @@ struct UpdateReplyView: View {
     init(reply: ReplyItem,
          articleKey: String?,
          onUpdated: @escaping (ReplyItem) -> Void) {
-        _viewModel = StateObject(wrappedValue: UpdateReplyViewModel(
+        _viewModel = StateObject(wrappedValue: InjectorUtils.provideUpdateReplyViewModel(
             reply: reply,
             articleKey: articleKey,
             onUpdated: onUpdated

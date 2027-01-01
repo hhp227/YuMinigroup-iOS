@@ -23,7 +23,7 @@
 import SwiftUI
 
 struct YouTubeSearchView: View {
-    @StateObject private var viewModel = YoutubeSearchViewModel()
+    @StateObject private var viewModel = InjectorUtils.provideYoutubeSearchViewModel()
     @Environment(\.presentationMode) private var presentationMode
     @FocusState private var isSearchFocused: Bool
 

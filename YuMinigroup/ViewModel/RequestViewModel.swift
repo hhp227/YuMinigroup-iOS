@@ -19,7 +19,7 @@ final class RequestViewModel: ObservableObject {
 
     private let repository: GroupRepository
 
-    init(repository: GroupRepository = GroupRepository()) {
+    init(repository: GroupRepository) {
         self.repository = repository
         refresh()
     }

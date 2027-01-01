@@ -12,7 +12,7 @@ import SwiftUI
 struct SplashView: View {
     private static let minimumDisplayDuration: TimeInterval = 1.25
 
-    @StateObject private var viewModel = SplashViewModel()
+    @StateObject private var viewModel = InjectorUtils.provideSplashViewModel()
 
     let onLoginSuccess: () -> Void
     let onLoginFailure: () -> Void

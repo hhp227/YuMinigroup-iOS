@@ -41,7 +41,7 @@ final class CreateGroupViewModel: ObservableObject {
 
     private let repository: GroupRepository
 
-    init(repository: GroupRepository = GroupRepository()) {
+    init(repository: GroupRepository) {
         self.repository = repository
     }
 

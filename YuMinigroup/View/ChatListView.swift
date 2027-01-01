@@ -26,7 +26,7 @@
 import SwiftUI
 
 struct ChatListView: View {
-    @StateObject private var viewModel = ChatListViewModel()
+    @StateObject private var viewModel = InjectorUtils.provideChatListViewModel()
 
     @State private var hasAppeared = false
 

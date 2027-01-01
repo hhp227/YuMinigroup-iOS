@@ -25,7 +25,7 @@ final class SemesterTimetableViewModel: ObservableObject {
 
     private let repository: TimetableRepository
 
-    init(repository: TimetableRepository = TimetableRepository()) {
+    init(repository: TimetableRepository) {
         self.repository = repository
         fetch()
     }

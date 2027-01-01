@@ -37,8 +37,8 @@
 import SwiftUI
 
 struct GroupMainView: View {
-    @StateObject private var viewModel = GroupMainViewModel()
-    @StateObject private var notificationViewModel = NotificationViewModel()
+    @StateObject private var viewModel = InjectorUtils.provideGroupMainViewModel()
+    @StateObject private var notificationViewModel = InjectorUtils.provideNotificationViewModel()
 
     let onMenuClick: () -> Void
 
@@ -186,7 +186,7 @@ struct GroupMainView: View {
 
                 groupPager(viewModel.state.recommendedGroups) { group, width in
                     Button(action: {
-                        selectedInfoViewModel = GroupInfoViewModel(group: group, buttonType: .request)
+                        selectedInfoViewModel = InjectorUtils.provideGroupInfoViewModel(group: group, buttonType: .request)
                     }) {
                         RecommendedGroupCell(group: group, width: width)
                     }
@@ -206,7 +206,7 @@ struct GroupMainView: View {
 
                 groupPager(viewModel.state.popularGroups) { group, width in
                     Button(action: {
-                        selectedInfoViewModel = GroupInfoViewModel(group: group, buttonType: viewModel.isPending(group) ? .cancel : .request)
+                        selectedInfoViewModel = InjectorUtils.provideGroupInfoViewModel(group: group, buttonType: viewModel.isPending(group) ? .cancel : .request)
                     }) {
                         RecommendedGroupCell(group: group, width: width)
                     }

@@ -31,9 +31,9 @@ final class Tab4ViewModel: ObservableObject {
 
     private let groupRepository: GroupRepository
 
-    init(groupItem: GroupItem, groupRepository: GroupRepository? = nil) {
+    init(groupItem: GroupItem, groupRepository: GroupRepository) {
         self.groupItem = groupItem
-        self.groupRepository = groupRepository ?? GroupRepository()
+        self.groupRepository = groupRepository
     }
 
     // Android Tab4ViewModel.getUser() 대응 — 사용자 설정 카드(이름/아이디/프로필 사진)가 쓴다.

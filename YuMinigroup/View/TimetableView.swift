@@ -76,7 +76,7 @@ struct TimetableView: View {
 // 소스로 삼으므로 SemesterTimetableTab과 같은 @StateObject 경계를 둬도 데이터 유실이 없다(탭을
 // 벗어났다 돌아오면 init이 UserDefaults를 다시 읽어 그대로 복원).
 private struct MockTimetableTab: View {
-    @StateObject private var viewModel = MockTimetableViewModel()
+    @StateObject private var viewModel = InjectorUtils.provideMockTimetableViewModel()
 
     var body: some View {
         MockTimetableView(viewModel: viewModel)
@@ -89,7 +89,7 @@ private struct MockTimetableTab: View {
 // 빠져 @StateObject가 해제되고, 다시 돌아오면 새로 생성돼 init에서 재조회한다 — 스펙 §4.2 "영속성
 // 없음(매번 조회)"과 자연히 맞아떨어진다(별도 캐시/didAppear 배선이 필요 없다).
 private struct SemesterTimetableTab: View {
-    @StateObject private var viewModel = SemesterTimetableViewModel()
+    @StateObject private var viewModel = InjectorUtils.provideSemesterTimetableViewModel()
 
     var body: some View {
         ZStack {

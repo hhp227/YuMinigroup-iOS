@@ -32,7 +32,7 @@ final class MainViewModel: ObservableObject {
 
     private var cancellables = Set<AnyCancellable>()
 
-    init(authRepository: AuthRepository = AuthRepository()) {
+    init(authRepository: AuthRepository) {
         self.authRepository = authRepository
         PreferenceManager.shared.userPublisher
             .receive(on: DispatchQueue.main)

@@ -16,7 +16,7 @@ struct CreateScheduleView: View {
     let onCompleted: (Date) -> Void
 
     init(groupKey: String?, onCompleted: @escaping (Date) -> Void) {
-        _viewModel = StateObject(wrappedValue: CreateScheduleViewModel(groupKey: groupKey))
+        _viewModel = StateObject(wrappedValue: InjectorUtils.provideCreateScheduleViewModel(groupKey: groupKey))
         self.onCompleted = onCompleted
     }
 
