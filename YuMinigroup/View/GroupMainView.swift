@@ -278,7 +278,8 @@ struct GroupMainView: View {
 
         return Button(action: { isNotificationActive = true }) {
             Image(systemName: hasUnread ? "bell.fill" : "bell")
-                .font(.system(size: 20))
+                .font(.system(size: 17))
+                .imageScale(.medium) // 툴바 안에서는 기본으로 한 단계 크게 그려진다
                 .overlay(alignment: .topTrailing) {
                     if hasUnread {
                         Circle()
@@ -314,34 +315,39 @@ struct GroupMainView: View {
     }
 
     // Android BottomNavigationView(navigation_find/navigation_request/navigation_create) 대응.
+    // 높이·아이콘·글자 크기는 KnuMiniGroup-iOS 메인화면의 탭 바와 같게 맞춘다.
     private var bottomButtonBar: some View {
         HStack(spacing: 0) {
             bottomButton(title: "그룹찾기", systemImage: "magnifyingglass") {
                 FindGroupView(onJoined: viewModel.fetchGroups)
             }
-            bottomButton(title: "가입신청중 그룹", systemImage: "person.3.fill") {
+            bottomButton(title: "가입신청중 그룹", systemImage: "person.2.fill") {
                 RequestView()
             }
-            bottomButton(title: "그룹 만들기", systemImage: "plus.circle") {
+            bottomButton(title: "그룹 만들기", systemImage: "plus") {
                 CreateGroupView(onCreated: handleCreated)
             }
         }
-        .padding(.vertical, 6)
-        .background(Color(uiColor: .secondarySystemBackground))
+        .frame(height: 63)
+        .background(Color(uiColor: .systemBackground))
     }
 
     // destination을 제네릭 클로저로 받아 버튼마다 다른 화면을 push한다(브리프 Step4 시그니처).
     private func bottomButton<Destination: View>(title: String, systemImage: String,
                                                   @ViewBuilder destination: () -> Destination) -> some View {
         NavigationLink(destination: destination()) {
-            VStack(spacing: 4) {
+            VStack(spacing: 2) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 20))
+                    .font(.system(size: 17))
+                    .imageScale(.large)
+                    .frame(height: 24) // 아이콘마다 높이가 달라도 글자 줄을 맞춘다
                 Text(title)
-                    .font(.caption2)
+                    .font(.system(size: 12))
                     .lineLimit(1)
             }
-            .frame(maxWidth: .infinity)
+            .foregroundColor(Color(uiColor: .gray))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
