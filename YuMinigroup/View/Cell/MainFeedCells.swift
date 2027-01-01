@@ -94,7 +94,7 @@ struct RecommendedGroupCell: View {
                 Text(group.name)
                     .font(.system(size: 20, weight: .bold))
                     .foregroundColor(.white)
-                    .lineLimit(1)
+                    .lineLimit(2)
                     .padding(20),
                 alignment: .bottomLeading
             )
@@ -114,6 +114,9 @@ struct CardPagerLayout: Equatable {
 
     static let spacing: CGFloat = 10
 
+    // 화면 폭에서 카드가 차지하는 비율 — Android의 좌우 padding 120px을 폭 720px 기기에서 본 비율(480/720)
+    static let cardWidthRatio: CGFloat = 2 / 3
+
     // 첫 카드의 왼쪽과 마지막 카드의 오른쪽 여백 — 가입중인 그룹/새로운 소식 섹션의 좌우 여백(14)과 줄을 맞춘다
     static let edgeInset: CGFloat = 14
 
@@ -124,7 +127,7 @@ struct CardPagerLayout: Equatable {
     let width: CGFloat
 
     var cardWidth: CGFloat {
-        return max(0, width - 80)
+        return floor(width * CardPagerLayout.cardWidthRatio)
     }
 
     var contentWidth: CGFloat {
