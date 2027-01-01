@@ -278,7 +278,7 @@ struct GroupMainView: View {
                             .offset(x: 2, y: -2)
                     }
                 }
-                .frame(width: 56, height: 56)
+                .frame(width: 56, height: AppToolbar.height)
                 .contentShape(Rectangle())
         }
         .accessibilityLabel("알림")

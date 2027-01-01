@@ -6,6 +6,8 @@ enum NavigationIcon {
 }
 
 struct AppToolbar: View {
+    static let height: CGFloat = 44 // iOS 기본 네비게이션 바 높이
+
     let title: String
     let navigationIcon: NavigationIcon
     let onNavigationClick: () -> Void
@@ -18,7 +20,7 @@ struct AppToolbar: View {
                 Button(action: buttonAction) {
                     Image(systemName: "line.3.horizontal")
                         .font(.system(size: 20, weight: .semibold))
-                        .frame(width: 56, height: 56)
+                        .frame(width: 56, height: AppToolbar.height)
                         .foregroundColorCompat(Color.white)
                 }
 
@@ -28,14 +30,14 @@ struct AppToolbar: View {
                     .foregroundColorCompat(Color.white)
             } else {
                 Color.clear
-                    .frame(width: 56, height: 56)
+                    .frame(width: 56, height: AppToolbar.height)
             }
 
             Spacer()
 
             trailing
         }
-        .frame(height: 56)
+        .frame(height: AppToolbar.height)
         .background(transparent ? Color.clear : Color.accentColor)
     }
 

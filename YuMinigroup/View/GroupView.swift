@@ -8,8 +8,8 @@
 //  위에 4탭(소식/일정/맴버/설정) + 소식/일정 탭에서만 보이는 FAB을 얹는다.
 //
 //  구조는 ParallaxTabLayout 키트의 Screen/ParallaxTabScreen.swift(read-only 예제 — CollapsingHeader가
-//  Task 2에서 일반화되기 전 버전)에서 출발했다. 헤더 높이는 Android 200dp를 그대로 포인트로
-//  미러한다(GroupViewModel.headerState).
+//  Task 2에서 일반화되기 전 버전)에서 출발했다. 헤더 높이는 Android 200dp에 맞춘다
+//  (GroupViewModel.headerState).
 //
 //  헤더는 Android의 커버 사진/로고 2분기(iv_header vs iv_title, "share_nophoto" 포함 여부)를 그대로
 //  옮긴다. 커버 사진이 있으면 RemoteImage + 그라디언트(Android bg_gradient와 같은 값),

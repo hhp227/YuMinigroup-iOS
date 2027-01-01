@@ -6,7 +6,7 @@ import SwiftUI
 // 스크롤하는 동안 매 프레임 바뀌므로 헤더처럼 꼭 필요한 뷰만 @ObservedObject로 관찰한다.
 // 화면 전체가 관찰하면 탭 내용까지 매 프레임 다시 그려져 스크롤이 버벅인다.
 final class CollapsingHeaderState: ObservableObject {
-    static let toolbarHeight: CGFloat = 56
+    static let toolbarHeight = AppToolbar.height
     static let tabHeight: CGFloat = 48
 
     let imageHeight: CGFloat

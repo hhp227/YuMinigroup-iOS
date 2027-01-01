@@ -36,8 +36,8 @@ final class GroupViewModel: ObservableObject {
 
     @Published var selectedTab = 0
 
-    // Android CollapsingToolbarLayout 높이 200dp
-    let headerState = CollapsingHeaderState(imageHeight: 200, showTabs: true)
+    // Android CollapsingToolbarLayout 200dp에서 툴바 높이 차이(Android 56, iOS 44)를 뺀 값
+    let headerState = CollapsingHeaderState(imageHeight: 188, showTabs: true)
 
     var hasCoverPhoto: Bool {
         // Firebase로 만든 그룹은 커버가 없으면 image가 비어 있다
