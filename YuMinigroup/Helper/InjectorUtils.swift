@@ -67,7 +67,7 @@ enum InjectorUtils {
         FindGroupViewModel(repository: GroupRepository())
     }
 
-    static func provideGroupInfoViewModel(group: GroupItem, buttonType: ButtonType) -> GroupInfoViewModel {
+    static func provideGroupInfoViewModel(group: GroupItem, buttonType: GroupInfoViewModel.ButtonType) -> GroupInfoViewModel {
         GroupInfoViewModel(group: group, buttonType: buttonType, repository: GroupRepository(), userRepository: UserRepository())
     }
 
