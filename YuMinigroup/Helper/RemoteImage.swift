@@ -12,6 +12,7 @@ import SwiftUI
 struct RemoteImage: View {
     private let urlString: String?
     private let placeholder: Image
+    private let onLoaded: ((UIImage) -> Void)?
 
     @State private var uiImage: UIImage?
 
@@ -25,9 +26,11 @@ struct RemoteImage: View {
     }
 
     // placeholder는 로딩중·로딩 실패 시 보인다. 프로필 사진은 호출부에서 사람 아이콘을 따로 넘긴다.
-    init(urlString: String?, placeholder: Image = Image("image_placeholder")) {
+    // onLoaded는 이미지를 얻으면(캐시 포함) 메인 스레드에서 불린다.
+    init(urlString: String?, placeholder: Image = Image("image_placeholder"), onLoaded: ((UIImage) -> Void)? = nil) {
         self.urlString = urlString
         self.placeholder = placeholder
+        self.onLoaded = onLoaded
     }
 
     var body: some View {
@@ -60,6 +63,7 @@ struct RemoteImage: View {
         }
         if let cached = RemoteImage.cache.object(forKey: urlString as NSString) {
             uiImage = cached
+            onLoaded?(cached)
             return
         }
         var request = URLRequest(url: url)
@@ -75,6 +79,7 @@ struct RemoteImage: View {
             RemoteImage.cache.setObject(image, forKey: urlString as NSString)
             DispatchQueue.main.async {
                 self.uiImage = image
+                self.onLoaded?(image)
             }
         }.resume()
     }

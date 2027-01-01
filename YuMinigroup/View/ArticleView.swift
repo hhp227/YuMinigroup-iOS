@@ -48,6 +48,9 @@ struct ArticleView: View {
     @State private var fullScreen: ArticleFullScreen?
     @State private var needsScrollToBottom: Bool     // 목록의 "댓글"로 들어왔을 때 맨 아래에서 시작한다(Android isbottom)
 
+    @State private var staysAtBottom = false         // 맨 아래로 내려간 뒤 사용자가 스크롤하기 전까지 그 자리에 머문다
+    @State private var imageRatios: [String: CGFloat] = [:] // 첨부 이미지 URL별 가로/세로 비율(받은 이미지만)
+
     private let groupId: String
     private let groupKey: String?
     private let onUpdated: (ArticleItem) -> Void
@@ -87,6 +90,19 @@ struct ArticleView: View {
                 .onAppear { scrollToBottomIfNeeded(proxy) }
                 // 댓글이 늦게 도착하면 그만큼 더 내려간다
                 .onChange(of: viewModel.state.replys.count) { _ in scrollToBottomIfNeeded(proxy) }
+                // 이미지를 받아 본문이 길어져도 맨 아래에 머문다
+                .onChange(of: imageRatios) { _ in
+                    DispatchQueue.main.async {
+                        if staysAtBottom {
+                            proxy.scrollTo(ArticleView.bottomId, anchor: .bottom)
+                        }
+                    }
+                }
+                .simultaneousGesture(DragGesture().onChanged { _ in
+                    if staysAtBottom {
+                        staysAtBottom = false
+                    }
+                })
             }
 
             InputBarDivider()
@@ -158,6 +174,7 @@ struct ArticleView: View {
                 withAnimation {
                     proxy.scrollTo(ArticleView.bottomId, anchor: .bottom)
                 }
+                staysAtBottom = true
                 if !viewModel.state.replys.isEmpty {
                     needsScrollToBottom = false
                 }
@@ -279,10 +296,17 @@ struct ArticleView: View {
                     Button(action: {
                         fullScreen = .picture(startIndex: index)
                     }) {
-                        RemoteImage(urlString: url)
-                            .aspectRatio(contentMode: .fill)
-                            .frame(minWidth: 0, maxWidth: .infinity) // 가로로 긴 사진이 화면 폭을 넘지 않게 한다
-                            .frame(height: 200)
+                        // Android adjustViewBounds 대응 — 폭은 화면에 맞추고 높이는 원본 비율을 따른다. 받기 전에는 16:9 자리를 둔다
+                        Color.clear
+                            .aspectRatio(imageRatios[url] ?? CGFloat(16) / CGFloat(9), contentMode: .fit)
+                            .overlay(
+                                RemoteImage(urlString: url, onLoaded: { image in
+                                    if image.size.width > 0, image.size.height > 0 {
+                                        imageRatios[url] = image.size.width / image.size.height
+                                    }
+                                })
+                                .aspectRatio(contentMode: .fill)
+                            )
                             .clipped()
                             .contentShape(Rectangle())
                             .cornerRadius(6)
