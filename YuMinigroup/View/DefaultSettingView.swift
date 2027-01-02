@@ -3,8 +3,7 @@
 //  YuMinigroup
 //
 //  Android fragment/DefaultSettingFragment(fragment_default_setting.xml + menu/modify.xml) 대응 —
-//  그룹 설정 "모임정보" 탭. CreateGroupView의 폼 구성(제목 행+클리어 / 이미지 275pt / 설명
-//  TextEditor / 하단 가입방식 라디오)을 그대로 미러하되 두 가지가 다르다:
+//  그룹 설정 "모임정보" 탭. 입력 폼은 CreateGroupView와 같은 GroupForm을 쓰고 두 가지가 다르다:
 //
 //  ①이미지: 새로 선택된 이미지가 없으면(viewModel.image == nil) CreateGroupView처럼 "add_photo"
 //  플레이스홀더를 보여주지 않고 기존 그룹 이미지(viewModel.existingImageURL, 쿠키 로딩 RemoteImage)를
@@ -12,7 +11,7 @@
 //  없음" 버튼도 같은 이유로 "그룹에 이미지가 없어짐"이 아니라 "새로 고른 이미지 선택을 취소하고 기존
 //  이미지로 되돌아감"으로 동작한다(브리프 "새 선택 취소=기존 유지" — 서버에 이미지 삭제 API가 없어
 //  실제로 지울 방법이 없다, 스펙 §5.4 "이미지 없음 선택 시 업로드 생략(이미지 필드 유지)"). viewModel.
-//  image = nil로 되돌리기만 하면 이 imageArea 분기가 자동으로 기존 이미지를 다시 보여준다.
+//  image = nil로 되돌리기만 하면 GroupForm이 자동으로 기존 이미지를 다시 보여준다.
 //
 //  ②로딩 오버레이: CreateGroupView가 붙인 "전송중..." 캡션+딤 배경 스크림은 이 화면에는 없다 —
 //  Android fragment_default_setting.xml의 ProgressBar도 캡션/스크림 없이 그냥 중앙 스피너이고
@@ -32,10 +31,6 @@ import SwiftUI
 struct DefaultSettingView: View {
     @ObservedObject var viewModel: DefaultSettingViewModel
     @Environment(\.presentationMode) private var presentationMode
-
-    @State private var showPickerDialog = false
-    @State private var showCameraPicker = false
-    @State private var showPhotoPicker = false
 
     let onUpdated: (_ name: String, _ description: String, _ joinType: String, _ imageURL: String?) -> Void
 
@@ -60,158 +55,22 @@ struct DefaultSettingView: View {
             }
     }
 
-    // MARK: - 본문 (fragment_default_setting.xml: 제목 행 + 이미지 275dp + 설명(flexible) + 가입방식)
-
     private var formBody: some View {
         ZStack {
-            VStack(spacing: 0) {
-                titleRow
-
-                Divider()
-
-                imageArea
-
-                Divider()
-
-                descriptionArea
-
-                Divider()
-
-                joinTypeBar
-            }
+            GroupForm(
+                title: $viewModel.title,
+                descriptionText: $viewModel.descriptionText,
+                isAutoJoin: $viewModel.isAutoJoin,
+                image: $viewModel.image,
+                message: $viewModel.state.message,
+                titleError: viewModel.state.titleError,
+                descriptionError: viewModel.state.descriptionError,
+                defaultImage: RemoteImage(urlString: viewModel.existingImageURL, placeholder: Image("add_photo"))
+            )
 
             if viewModel.state.isLoading {
                 ProgressView()
             }
         }
-    }
-
-    // MARK: - 그룹이름 (et_title + iv_reset 대응, CreateGroupView.titleRow와 동일 — <requestFocus/>는 없음)
-
-    private var titleRow: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
-                TextField("그룹이름 입력", text: $viewModel.title)
-
-                Button(action: { viewModel.title = "" }) {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundColorCompat(viewModel.title.isEmpty ? Color(uiColor: .systemGray3) : Color(uiColor: .darkGray))
-                }
-            }
-            .padding(12)
-
-            if let titleError = viewModel.state.titleError {
-                Text(titleError)
-                    .font(.caption)
-                    .foregroundColorCompat(.red)
-                    .padding(.horizontal, 12)
-            }
-        }
-    }
-
-    // MARK: - 그룹 이미지 (iv_group_image 275dp — 새 선택 전엔 기존 URL, onCreateContextMenu 대응)
-
-    private var imageArea: some View {
-        Group {
-            if let image = viewModel.image {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(minWidth: 0, maxWidth: .infinity, minHeight: 275, maxHeight: 275)
-                    .clipped()
-            } else {
-                RemoteImage(urlString: viewModel.existingImageURL)
-                    .aspectRatio(contentMode: .fill)
-                    .frame(minWidth: 0, maxWidth: .infinity, minHeight: 275, maxHeight: 275)
-                    .clipped()
-            }
-        }
-        .contentShape(Rectangle())
-        .onTapGesture {
-            showPickerDialog = true
-        }
-        .confirmationDialog("이미지 선택", isPresented: $showPickerDialog, titleVisibility: .visible) {
-            Button("카메라") {
-                showCameraPicker = true
-            }
-            Button("갤러리") {
-                showPhotoPicker = true
-            }
-            Button("이미지 없음") {
-                viewModel.image = nil
-                viewModel.state.message = "이미지 없음 선택"
-            }
-        }
-        .fullScreenCover(isPresented: $showCameraPicker) {
-            CameraPicker { image in
-                viewModel.image = BitmapUtil.resized(image, maxSize: 200)
-            }
-            .ignoresSafeArea()
-        }
-        .sheet(isPresented: $showPhotoPicker) {
-            PhotoPicker(selectionLimit: 1) { images in
-                if let first = images.first {
-                    viewModel.image = BitmapUtil.resized(first, maxSize: 200)
-                }
-            }
-        }
-    }
-
-    // MARK: - 그룹 설명 (et_description, weight=1 → flexible 대응)
-
-    private var descriptionArea: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            ZStack(alignment: .topLeading) {
-                if viewModel.descriptionText.isEmpty {
-                    Text("그룹 설명을 입력하세요.")
-                        .foregroundColor(Color(uiColor: .placeholderText))
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 20)
-                }
-                TextEditor(text: $viewModel.descriptionText)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 12)
-            }
-            .frame(maxHeight: .infinity)
-
-            if let descriptionError = viewModel.state.descriptionError {
-                Text(descriptionError)
-                    .font(.caption)
-                    .foregroundColorCompat(.red)
-                    .padding(.horizontal, 12)
-            }
-        }
-    }
-
-    // MARK: - 가입방식 (rg_jointype, layout_constraintBottom_toBottomOf="parent" → 하단 고정 대응)
-
-    private var joinTypeBar: some View {
-        HStack(spacing: 16) {
-            Text("가입방식")
-                .font(.subheadline)
-
-            Spacer()
-
-            joinTypeButton(title: "자동 승인", isSelected: viewModel.isAutoJoin) {
-                viewModel.isAutoJoin = true
-            }
-            joinTypeButton(title: "승인 확인", isSelected: !viewModel.isAutoJoin) {
-                viewModel.isAutoJoin = false
-            }
-        }
-        .padding(12)
-    }
-
-    private func joinTypeButton(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 4) {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .foregroundColorCompat(isSelected ? .accentColor : .secondary)
-                Text(title)
-                    .font(.subheadline)
-                    .foregroundColorCompat(.primary)
-            }
-        }
-        .buttonStyle(.plain)
     }
 }
