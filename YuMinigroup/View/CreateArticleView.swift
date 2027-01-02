@@ -42,6 +42,7 @@ struct CreateArticleView: View {
     @State private var showCameraPicker = false
     @State private var showPhotoPicker = false
     @State private var showYoutubeSearch = false
+    @State private var showPollEditor = false
 
     init(mode: CreateArticleMode, onCompleted: @escaping (ArticleItem) -> Void) {
         _viewModel = StateObject(wrappedValue: InjectorUtils.provideCreateArticleViewModel(mode: mode))
@@ -95,6 +96,11 @@ struct CreateArticleView: View {
                 if !viewModel.state.existingImageUrls.isEmpty || !viewModel.state.images.isEmpty || viewModel.state.youtubeItem != nil {
                     Divider()
                     thumbnailStrip
+                }
+
+                if let poll = viewModel.state.poll {
+                    Divider()
+                    pollPreview(poll)
                 }
 
                 Divider()
@@ -161,6 +167,35 @@ struct CreateArticleView: View {
         }
     }
 
+    // Android write_content.xml의 tv_poll_preview 대응 — 누르면 수정, x를 누르면 뺀다.
+    private func pollPreview(_ poll: PollItem) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Button(action: {
+                if viewModel.checkPollEditable() {
+                    showPollEditor = true
+                }
+            }) {
+                Text((["[투표] \(poll.question)"] + poll.options.map { "○ \($0)" } + [poll.anonymous ? "익명 투표" : "공개 투표"]).joined(separator: "\n"))
+                    .font(.system(size: 14))
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            Button(action: { viewModel.removePoll() }) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 18))
+                    .foregroundColorCompat(.secondary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("투표 삭제")
+        }
+        .padding(12)
+        .background(Color(uiColor: .secondarySystemBackground))
+    }
+
     @ViewBuilder
     private func thumbnail<Content: View>(onRemove: @escaping () -> Void, @ViewBuilder content: () -> Content) -> some View {
         ZStack(alignment: .topTrailing) {
@@ -182,7 +217,7 @@ struct CreateArticleView: View {
     // MARK: - 하단 사진/동영상 버튼 (Android ib_image/ib_video onCreateContextMenu 대응)
 
     private var photoButtonBar: some View {
-        HStack(spacing: 20) {
+        HStack(spacing: 14) {
             Button(action: { showPickerDialog = true }) {
                 HStack(spacing: 6) {
                     Image(systemName: "photo.on.rectangle")
@@ -203,8 +238,27 @@ struct CreateArticleView: View {
             }
             .foregroundColorCompat(.primary)
 
-            Spacer()
+            Button(action: {
+                if viewModel.state.poll == nil {
+                    showPollEditor = true
+                } else {
+                    viewModel.state.message = "투표는 하나만 첨부 할수 있습니다."
+                }
+            }) {
+                HStack(spacing: 6) {
+                    Image(systemName: "chart.bar")
+                        .font(.system(size: 20))
+                    Text("투표 첨부")
+                        .font(.subheadline)
+                }
+            }
+            .foregroundColorCompat(.primary)
+
+            Spacer(minLength: 0)
         }
+        // 좁은 화면에서도 버튼 세 개가 한 줄에 들어가게 한다
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
         .padding(12)
         .confirmationDialog("이미지 선택", isPresented: $showPickerDialog, titleVisibility: .visible) {
             Button("카메라") {
@@ -228,6 +282,9 @@ struct CreateArticleView: View {
         }
         .sheet(isPresented: $showYoutubeSearch) {
             YouTubeSearchView(onPicked: viewModel.attachYoutube)
+        }
+        .sheet(isPresented: $showPollEditor) {
+            PollEditView(poll: viewModel.state.poll, onEdited: viewModel.setPoll)
         }
     }
 }

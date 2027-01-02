@@ -20,6 +20,7 @@ struct ArticleItem: Codable, Identifiable, Hashable {
     var images: [String]
     var youtubeId: String?    // 목록: 썸네일 표시, 상세: 인앱 WKWebView 재생(youtubePosition 위치에 삽입)
     var youtubePosition: Int? // 상세 삽입 위치(앞선 이미지 개수) — 목록은 미사용
+    var poll: PollItem?       // 첨부한 투표. 상세 화면은 실시간으로 갱신한다
     var replyCount: Int
     var timestamp: Date?
     var isAuth: Bool          // 본인 글 여부(수정/삭제 메뉴)

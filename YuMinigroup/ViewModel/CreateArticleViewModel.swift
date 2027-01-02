@@ -46,6 +46,7 @@ final class CreateArticleViewModel: ObservableObject {
         var images: [UIImage] = []           // 새로 고른(아직 업로드 안 된) 이미지
         var existingImageUrls: [String] = []  // 수정 모드: 이미 서버에 있는 이미지 URL(삭제 가능)
         var youtubeItem: YouTubeItem?          // 3차 Task 10: 첨부 유튜브(1개 제한)
+        var poll: PollItem?                    // 첨부 투표(1개 제한)
         var isLoading = false
         var message: String?
         var resultArticle: ArticleItem?
@@ -73,6 +74,7 @@ final class CreateArticleViewModel: ObservableObject {
             state.title = article.title
             state.content = article.content
             state.existingImageUrls = article.images
+            state.poll = article.poll
             // 스펙 §6.3 — 기존 유튜브를 복원한다. Android는 position > -1일 때만 복원하지만(contentList
             // 재구성용 위치 가드), 이 리포는 그 리스트 자체가 없어 항상 복원해야 "수정 화면 진입 시 기존
             // 첨부가 보인다"는 사용자 눈높이 요구를 만족한다(브리프 지시 — 조건 미러하지 않음). thumbnail은
@@ -102,6 +104,23 @@ final class CreateArticleViewModel: ObservableObject {
 
     func removeYoutube() {
         state.youtubeItem = nil
+    }
+
+    // 이미 투표한 사람이 있으면 항목을 바꿀 수 없고 투표를 통째로 빼는 것만 된다.
+    func checkPollEditable() -> Bool {
+        if (state.poll?.totalVoteCount ?? 0) > 0 {
+            state.message = "이미 투표한 사람이 있어 투표를 수정할 수 없습니다."
+            return false
+        }
+        return true
+    }
+
+    func setPoll(_ poll: PollItem) {
+        state.poll = poll
+    }
+
+    func removePoll() {
+        state.poll = nil
     }
 
     func addImages(_ newImages: [UIImage]) {
@@ -140,7 +159,7 @@ final class CreateArticleViewModel: ObservableObject {
             state.message = "제목을 입력하세요."
             return
         }
-        guard !content.isEmpty || !state.images.isEmpty || !state.existingImageUrls.isEmpty || state.youtubeItem != nil else {
+        guard !content.isEmpty || !state.images.isEmpty || !state.existingImageUrls.isEmpty || state.youtubeItem != nil || state.poll != nil else {
             state.message = "내용을 입력하세요."
             return
         }
@@ -198,11 +217,11 @@ final class CreateArticleViewModel: ObservableObject {
     private func submit(title: String, content: String, imageUrls: [String]) {
         switch mode {
         case .create:
-            articleRepository.addArticle(title: title, content: content, imageUrls: imageUrls, youtube: state.youtubeItem) { [weak self] resource in
+            articleRepository.addArticle(title: title, content: content, imageUrls: imageUrls, youtube: state.youtubeItem, poll: state.poll) { [weak self] resource in
                 self?.handle(resource: resource, baseArticle: nil)
             }
         case .edit(_, let article):
-            articleRepository.setArticle(articleKey: article.key, title: title, content: content, imageUrls: imageUrls, youtube: state.youtubeItem) { [weak self] resource in
+            articleRepository.setArticle(articleKey: article.key, title: title, content: content, imageUrls: imageUrls, youtube: state.youtubeItem, poll: state.poll) { [weak self] resource in
                 self?.handle(resource: resource, baseArticle: article)
             }
         }
@@ -223,6 +242,7 @@ final class CreateArticleViewModel: ObservableObject {
                 // 수정(ArticleRemoteDataSource.setArticle)이 UI까지 전파되지 않는다.
                 base.youtubeId = article.youtubeId
                 base.youtubePosition = article.youtubePosition
+                base.poll = article.poll
                 state.resultArticle = base
             } else {
                 state.resultArticle = article

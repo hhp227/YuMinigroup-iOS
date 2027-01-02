@@ -17,6 +17,7 @@
 		YU0000000000000000000008 /* DrawerScaffold.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000007 /* DrawerScaffold.swift */; };
 		YU0000000000000000000010 /* RefreshableLazyColumn.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000009 /* RefreshableLazyColumn.swift */; };
 		YU0000000000000000000012 /* CollapsingHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000011 /* CollapsingHeader.swift */; };
+		YU0000000000000000000358 /* PollSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000357 /* PollSection.swift */; };
 		YU0000000000000000000017 /* Resource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000016 /* Resource.swift */; };
 		YU0000000000000000000019 /* AppError.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000018 /* AppError.swift */; };
 		YU0000000000000000000021 /* HttpClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000020 /* HttpClient.swift */; };
@@ -76,6 +77,7 @@
 		YU0000000000000000000135 /* CameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000134 /* CameraPicker.swift */; };
 		YU0000000000000000000137 /* CreateArticleViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000136 /* CreateArticleViewModel.swift */; };
 		YU0000000000000000000139 /* CreateArticleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000138 /* CreateArticleView.swift */; };
+		YU0000000000000000000360 /* PollEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000359 /* PollEditView.swift */; };
 		YU0000000000000000000141 /* UpdateReplyViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000140 /* UpdateReplyViewModel.swift */; };
 		YU0000000000000000000143 /* UpdateReplyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000142 /* UpdateReplyView.swift */; };
 		YU0000000000000000000145 /* PictureViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000144 /* PictureViewModel.swift */; };
@@ -124,6 +126,7 @@
 		YU0000000000000000000231 /* MemberManagementViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000230 /* MemberManagementViewModel.swift */; };
 		YU0000000000000000000233 /* DefaultSettingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000232 /* DefaultSettingViewModel.swift */; };
 		YU0000000000000000000235 /* YouTubeItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000234 /* YouTubeItem.swift */; };
+		YU0000000000000000000356 /* PollItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000355 /* PollItem.swift */; };
 		YU0000000000000000000237 /* YouTubeRemoteDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000236 /* YouTubeRemoteDataSource.swift */; };
 		YU0000000000000000000239 /* YouTubeRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000238 /* YouTubeRepository.swift */; };
 		YU0000000000000000000241 /* YoutubeSearchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = YU0000000000000000000240 /* YoutubeSearchViewModel.swift */; };
@@ -188,6 +191,7 @@
 		YU0000000000000000000007 /* DrawerScaffold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawerScaffold.swift; sourceTree = "<group>"; };
 		YU0000000000000000000009 /* RefreshableLazyColumn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RefreshableLazyColumn.swift; sourceTree = "<group>"; };
 		YU0000000000000000000011 /* CollapsingHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollapsingHeader.swift; sourceTree = "<group>"; };
+		YU0000000000000000000357 /* PollSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PollSection.swift; sourceTree = "<group>"; };
 		YU0000000000000000000016 /* Resource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Resource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000018 /* AppError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppError.swift; sourceTree = "<group>"; };
 		YU0000000000000000000020 /* HttpClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HttpClient.swift; sourceTree = "<group>"; };
@@ -245,6 +249,7 @@
 		YU0000000000000000000134 /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
 		YU0000000000000000000136 /* CreateArticleViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateArticleViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000138 /* CreateArticleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateArticleView.swift; sourceTree = "<group>"; };
+		YU0000000000000000000359 /* PollEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PollEditView.swift; sourceTree = "<group>"; };
 		YU0000000000000000000140 /* UpdateReplyViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateReplyViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000142 /* UpdateReplyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateReplyView.swift; sourceTree = "<group>"; };
 		YU0000000000000000000144 /* PictureViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PictureViewModel.swift; sourceTree = "<group>"; };
@@ -293,6 +298,7 @@
 		YU0000000000000000000230 /* MemberManagementViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberManagementViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000232 /* DefaultSettingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultSettingViewModel.swift; sourceTree = "<group>"; };
 		YU0000000000000000000234 /* YouTubeItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeItem.swift; sourceTree = "<group>"; };
+		YU0000000000000000000355 /* PollItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PollItem.swift; sourceTree = "<group>"; };
 		YU0000000000000000000236 /* YouTubeRemoteDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeRemoteDataSource.swift; sourceTree = "<group>"; };
 		YU0000000000000000000238 /* YouTubeRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeRepository.swift; sourceTree = "<group>"; };
 		YU0000000000000000000240 /* YoutubeSearchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YoutubeSearchViewModel.swift; sourceTree = "<group>"; };
@@ -431,6 +437,7 @@
 				YU0000000000000000000222 /* NoticeView.swift */,
 				YU0000000000000000000128 /* ArticleView.swift */,
 				YU0000000000000000000138 /* CreateArticleView.swift */,
+				YU0000000000000000000359 /* PollEditView.swift */,
 				YU0000000000000000000142 /* UpdateReplyView.swift */,
 				YU0000000000000000000146 /* PictureView.swift */,
 				YU0000000000000000000151 /* ProfileView.swift */,
@@ -468,6 +475,7 @@
 				YU0000000000000000000329 /* EmojiSelector.swift */,
 				YU0000000000000000000343 /* SendButton.swift */,
 				YU0000000000000000000011 /* CollapsingHeader.swift */,
+				YU0000000000000000000357 /* PollSection.swift */,
 			);
 			path = UI;
 			sourceTree = "<group>";
@@ -518,6 +526,7 @@
 				YU0000000000000000000198 /* SeatItem.swift */,
 				YU0000000000000000000216 /* TimetableItem.swift */,
 				YU0000000000000000000234 /* YouTubeItem.swift */,
+				YU0000000000000000000355 /* PollItem.swift */,
 			);
 			path = Dto;
 			sourceTree = "<group>";
@@ -717,6 +726,7 @@
 				YU0000000000000000000330 /* EmojiSelector.swift in Sources */,
 				YU0000000000000000000344 /* SendButton.swift in Sources */,
 				YU0000000000000000000012 /* CollapsingHeader.swift in Sources */,
+				YU0000000000000000000358 /* PollSection.swift in Sources */,
 				YU0000000000000000000017 /* Resource.swift in Sources */,
 				YU0000000000000000000019 /* AppError.swift in Sources */,
 				YU0000000000000000000021 /* HttpClient.swift in Sources */,
@@ -802,6 +812,7 @@
 				YU0000000000000000000135 /* CameraPicker.swift in Sources */,
 				YU0000000000000000000137 /* CreateArticleViewModel.swift in Sources */,
 				YU0000000000000000000139 /* CreateArticleView.swift in Sources */,
+				YU0000000000000000000360 /* PollEditView.swift in Sources */,
 				YU0000000000000000000141 /* UpdateReplyViewModel.swift in Sources */,
 				YU0000000000000000000143 /* UpdateReplyView.swift in Sources */,
 				YU0000000000000000000145 /* PictureViewModel.swift in Sources */,
@@ -861,6 +872,7 @@
 				YU0000000000000000000231 /* MemberManagementViewModel.swift in Sources */,
 				YU0000000000000000000233 /* DefaultSettingViewModel.swift in Sources */,
 				YU0000000000000000000235 /* YouTubeItem.swift in Sources */,
+				YU0000000000000000000356 /* PollItem.swift in Sources */,
 				YU0000000000000000000237 /* YouTubeRemoteDataSource.swift in Sources */,
 				YU0000000000000000000239 /* YouTubeRepository.swift in Sources */,
 				YU0000000000000000000241 /* YoutubeSearchViewModel.swift in Sources */,

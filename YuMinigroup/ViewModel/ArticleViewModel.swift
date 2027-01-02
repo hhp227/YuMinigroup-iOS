@@ -26,6 +26,8 @@ final class ArticleViewModel: ObservableObject {
         var isLoading = false
         var message: String?
         var didDelete = false
+        var isVoting = false
+        var voters: PollVoters?
     }
 
     @Published var state: State
@@ -35,18 +37,95 @@ final class ArticleViewModel: ObservableObject {
 
     private let articleRepository: ArticleRepository
     private let replyRepository: ReplyRepository
+    private let userRepository: UserRepository
 
     init(article: ArticleItem,
          onDeleted: @escaping (ArticleItem) -> Void,
          onUpdated: @escaping (ArticleItem) -> Void,
          articleRepository: ArticleRepository,
-         replyRepository: ReplyRepository) {
+         replyRepository: ReplyRepository,
+         userRepository: UserRepository) {
         self.state = State(article: article)
         self.onDeleted = onDeleted
         self.onUpdated = onUpdated
         self.articleRepository = articleRepository
         self.replyRepository = replyRepository
+        self.userRepository = userRepository
         fetchAll()
+        observePoll()
+    }
+
+    deinit {
+        articleRepository.removePollObserver()
+    }
+
+    private func observePoll() {
+        articleRepository.observePoll(articleKey: state.article.key) { [weak self] resource in
+            guard let self = self else {
+                return
+            }
+            switch resource {
+            case .loading:
+                break
+            case .success(let poll):
+                self.state.article.poll = poll
+            case .error(let message, _):
+                self.state.message = message
+            }
+        }
+    }
+
+    // Android ArticleViewModel.vote 대응 — optionIndex가 nil이면 투표를 취소한다.
+    func vote(optionIndex: Int?) {
+        guard let poll = state.article.poll, !state.isVoting else {
+            return
+        }
+        state.isVoting = true
+        articleRepository.vote(articleKey: state.article.key, pollCreatedAt: poll.createdAt, optionIndex: optionIndex) { [weak self] resource in
+            guard let self = self else {
+                return
+            }
+            switch resource {
+            case .loading:
+                break
+            case .success(let optionIndex):
+                self.state.isVoting = false
+                // 목록으로 돌아가면 참여 인원이 맞도록 알린다.
+                self.onUpdated(self.state.article)
+                self.state.message = optionIndex != nil ? "투표했습니다." : "투표를 취소했습니다."
+            case .error(let message, _):
+                self.state.isVoting = false
+                self.state.message = message
+            }
+        }
+    }
+
+    // 공개 투표에서 한 항목에 투표한 사람들의 이름을 모두 읽은 뒤 한 번에 보여준다.
+    func fetchVoters(optionIndex: Int) {
+        guard let poll = state.article.poll, !poll.anonymous, poll.options.indices.contains(optionIndex) else {
+            return
+        }
+        let group = DispatchGroup()
+        var names = [String]()
+
+        for uid in poll.voters(at: optionIndex) {
+            group.enter()
+            userRepository.fetchUserName(uid: uid) { resource in
+                switch resource {
+                case .loading:
+                    break
+                case .success(let name):
+                    names.append(name.flatMap { $0.isEmpty ? nil : $0 } ?? "알 수 없음")
+                    group.leave()
+                case .error:
+                    names.append("알 수 없음")
+                    group.leave()
+                }
+            }
+        }
+        group.notify(queue: .main) { [weak self] in
+            self?.state.voters = PollVoters(option: poll.options[optionIndex], names: names.sorted())
+        }
     }
 
     // Android ArticleActivity.onCreateOptionsMenu의 mIsAuthorized 대응 — 본인 글일 때만 수정/삭제

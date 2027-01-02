@@ -37,16 +37,29 @@ final class ArticleRepository {
         remote.fetchArticle(articleKey: articleKey, completion: completion)
     }
 
-    func addArticle(title: String, content: String, imageUrls: [String], youtube: YouTubeItem?, completion: @escaping (Resource<ArticleItem>) -> Void) {
-        remote.addArticle(title: title, content: content, imageUrls: imageUrls, youtube: youtube, completion: completion)
+    func addArticle(title: String, content: String, imageUrls: [String], youtube: YouTubeItem?, poll: PollItem?, completion: @escaping (Resource<ArticleItem>) -> Void) {
+        remote.addArticle(title: title, content: content, imageUrls: imageUrls, youtube: youtube, poll: poll, completion: completion)
     }
 
-    func setArticle(articleKey: String?, title: String, content: String, imageUrls: [String], youtube: YouTubeItem?, completion: @escaping (Resource<ArticleItem>) -> Void) {
-        remote.setArticle(articleKey: articleKey, title: title, content: content, imageUrls: imageUrls, youtube: youtube, completion: completion)
+    func setArticle(articleKey: String?, title: String, content: String, imageUrls: [String], youtube: YouTubeItem?, poll: PollItem?, completion: @escaping (Resource<ArticleItem>) -> Void) {
+        remote.setArticle(articleKey: articleKey, title: title, content: content, imageUrls: imageUrls, youtube: youtube, poll: poll, completion: completion)
     }
 
     func deleteArticle(articleKey: String?, completion: @escaping (Resource<Bool>) -> Void) {
         remote.deleteArticle(articleKey: articleKey, completion: completion)
+    }
+
+    func observePoll(articleKey: String?, completion: @escaping (Resource<PollItem?>) -> Void) {
+        remote.observePoll(articleKey: articleKey, completion: completion)
+    }
+
+    func removePollObserver() {
+        remote.removePollObserver()
+    }
+
+    // optionIndex가 nil이면 투표를 취소한다.
+    func vote(articleKey: String?, pollCreatedAt: Int64, optionIndex: Int?, completion: @escaping (Resource<Int?>) -> Void) {
+        remote.vote(articleKey: articleKey, pollCreatedAt: pollCreatedAt, optionIndex: optionIndex, completion: completion)
     }
 
     func uploadImage(_ image: UIImage, completion: @escaping (Result<String, Error>) -> Void) {

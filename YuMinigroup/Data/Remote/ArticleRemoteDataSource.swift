@@ -22,6 +22,9 @@ final class ArticleRemoteDataSource {
 
     private(set) var stopRequestMore = false
 
+    private var pollReference: DatabaseReference?
+    private var pollHandle: DatabaseHandle?
+
     init(groupKey: String?) {
         self.groupKey = groupKey
     }
@@ -197,6 +200,7 @@ final class ArticleRemoteDataSource {
             youtubeId: youtube?["videoId"] as? String,
             // Android는 새로 첨부한 영상의 위치를 -1로 저장한다 — nil로 바꿔 이미지 뒤에 보이게 한다.
             youtubePosition: (youtube?["position"] as? Int).flatMap { $0 >= 0 ? $0 : nil },
+            poll: PollItem(dictionary: map["poll"] as? [String: Any]),
             replyCount: 0,
             timestamp: (map["timestamp"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue / 1000) },
             isAuth: !uid.isEmpty && uid == PreferenceManager.shared.user?.uid
@@ -206,7 +210,7 @@ final class ArticleRemoteDataSource {
     // MARK: - 작성
 
     // 등록에 실패하면 먼저 올려 둔 이미지는 참조가 없어지므로 지운다.
-    func addArticle(title: String, content: String, imageUrls: [String], youtube: YouTubeItem?, completion: @escaping (Resource<ArticleItem>) -> Void) {
+    func addArticle(title: String, content: String, imageUrls: [String], youtube: YouTubeItem?, poll: PollItem?, completion: @escaping (Resource<ArticleItem>) -> Void) {
         completion(.loading)
         guard let ref = articlesRef?.childByAutoId(),
               let key = ref.key,
@@ -226,6 +230,7 @@ final class ArticleRemoteDataSource {
         if let youtube = youtube, let position = youtubePosition {
             map["youtube"] = ArticleRemoteDataSource.youtubeMap(youtube, position: position)
         }
+        map["poll"] = poll?.dictionary
         ref.setValue(map) { error, _ in
             if let error = error {
                 imageUrls.forEach { StorageCleaner.delete($0) }
@@ -241,6 +246,7 @@ final class ArticleRemoteDataSource {
                     images: imageUrls,
                     youtubeId: youtube?.videoId,
                     youtubePosition: youtubePosition,
+                    poll: poll,
                     replyCount: 0,
                     timestamp: timestamp,
                     isAuth: true
@@ -279,7 +285,7 @@ final class ArticleRemoteDataSource {
     // MARK: - 수정
 
     // 기존 글을 먼저 읽는다 — 그 사이 삭제된 글을 되살리지 않고, 수정 화면에서 빠진 이미지를 알아내기 위함이다.
-    func setArticle(articleKey: String?, title: String, content: String, imageUrls: [String], youtube: YouTubeItem?, completion: @escaping (Resource<ArticleItem>) -> Void) {
+    func setArticle(articleKey: String?, title: String, content: String, imageUrls: [String], youtube: YouTubeItem?, poll: PollItem?, completion: @escaping (Resource<ArticleItem>) -> Void) {
         completion(.loading)
         guard let ref = articleReference(key: articleKey) else {
             completion(.error("게시글을 수정하지 못했습니다."))
@@ -288,6 +294,20 @@ final class ArticleRemoteDataSource {
         ref.observeSingleEvent(of: .value, with: { snapshot in
             guard var article = ArticleRemoteDataSource.articleItem(from: snapshot) else {
                 completion(.error(ArticleRemoteDataSource.deletedMessage))
+                return
+            }
+            let oldPoll = article.poll
+            let isSamePoll = oldPoll != nil && oldPoll?.createdAt == poll?.createdAt
+            let isPollChanged: Bool
+
+            if let oldPoll = oldPoll, let poll = poll, isSamePoll {
+                isPollChanged = !oldPoll.hasSameContent(as: poll)
+            } else {
+                isPollChanged = oldPoll != nil || poll != nil
+            }
+            // 수정하는 동안 누군가 투표했을 수 있다.
+            if isSamePoll, isPollChanged, (oldPoll?.totalVoteCount ?? 0) > 0 {
+                completion(.error("이미 투표한 사람이 있어 투표를 수정할 수 없습니다."))
                 return
             }
             let oldImageUrls = article.images
@@ -303,6 +323,11 @@ final class ArticleRemoteDataSource {
                 }
             } else {
                 updates["youtube"] = NSNull()
+            }
+            // 투표는 바뀌었을 때만 쓴다 — 그대로 다시 쓰면 그 사이에 들어온 투표가 사라진다.
+            if isPollChanged {
+                updates["poll"] = poll?.dictionary ?? NSNull()
+                article.poll = poll
             }
             article.title = title
             article.content = content
@@ -350,6 +375,83 @@ final class ArticleRemoteDataSource {
             remove(ArticleRemoteDataSource.articleItem(from: snapshot)?.images ?? [])
         }, withCancel: { _ in
             remove([])
+        })
+    }
+
+    // MARK: - 투표
+
+    // 글에 첨부된 투표를 실시간으로 받는다. 투표가 없거나 지워지면 nil을 넘긴다.
+    func observePoll(articleKey: String?, completion: @escaping (Resource<PollItem?>) -> Void) {
+        removePollObserver()
+        guard let reference = articleReference(key: articleKey)?.child("poll") else {
+            return
+        }
+        pollReference = reference
+        pollHandle = reference.observe(.value, with: { snapshot in
+            completion(.success(PollItem(dictionary: snapshot.value as? [String: Any])))
+        }, withCancel: { error in
+            completion(.error(error.localizedDescription))
+        })
+    }
+
+    func removePollObserver() {
+        if let pollHandle = pollHandle {
+            pollReference?.removeObserver(withHandle: pollHandle)
+        }
+        pollHandle = nil
+    }
+
+    // 가입이 승인된 그룹원(members 값이 true)만 투표할 수 있다. optionIndex가 nil이면 투표를 취소한다.
+    func vote(articleKey: String?, pollCreatedAt: Int64, optionIndex: Int?, completion: @escaping (Resource<Int?>) -> Void) {
+        completion(.loading)
+        guard let pollReference = articleReference(key: articleKey)?.child("poll"),
+              let root = FirebaseRef.database(),
+              let groupKey = groupKey,
+              let uid = PreferenceManager.shared.user?.uid else {
+            completion(.error("투표하지 못했습니다."))
+            return
+        }
+        root.child("Groups").child(groupKey).child("members").child(uid).observeSingleEvent(of: .value, with: { snapshot in
+            guard snapshot.value as? Bool == true else {
+                completion(.error("그룹원만 투표할 수 있습니다."))
+                return
+            }
+            ArticleRemoteDataSource.runVoteTransaction(pollReference: pollReference, uid: uid, pollCreatedAt: pollCreatedAt, optionIndex: optionIndex) { error in
+                if let error = error {
+                    completion(.error(error.localizedDescription))
+                } else {
+                    completion(.success(optionIndex))
+                }
+            }
+        }, withCancel: { error in
+            completion(.error(error.localizedDescription))
+        })
+    }
+
+    // 그 사이 글이나 투표가 지워졌으면 votes만 남은 글이 생기지 않도록 트랜잭션으로 확인하고 쓴다.
+    private static func runVoteTransaction(pollReference: DatabaseReference, uid: String, pollCreatedAt: Int64, optionIndex: Int?, completion: @escaping (Error?) -> Void) {
+        pollReference.runTransactionBlock({ currentData in
+            // 서버 값을 받기 전에는 빈 값으로 불리므로 그대로 돌려주면 실제 값으로 다시 불린다
+            guard var poll = currentData.value as? [String: Any] else {
+                return TransactionResult.success(withValue: currentData)
+            }
+            guard let pollItem = PollItem(dictionary: poll), pollItem.createdAt == pollCreatedAt, (optionIndex ?? 0) < pollItem.options.count else {
+                return TransactionResult.abort()
+            }
+            var votes = poll["votes"] as? [String: Any] ?? [:]
+
+            votes[uid] = optionIndex
+            poll["votes"] = votes
+            currentData.value = poll
+            return TransactionResult.success(withValue: currentData)
+        }, andCompletionBlock: { error, isCommitted, snapshot in
+            if let error = error {
+                completion(error)
+            } else if !isCommitted || snapshot?.exists() != true {
+                completion(AppError(message: "투표가 수정되었거나 삭제되었습니다."))
+            } else {
+                completion(nil)
+            }
         })
     }
 

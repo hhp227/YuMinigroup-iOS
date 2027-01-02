@@ -21,7 +21,8 @@ enum InjectorUtils {
             onDeleted: onDeleted,
             onUpdated: onUpdated,
             articleRepository: ArticleRepository(groupKey: groupKey),
-            replyRepository: ReplyRepository(articleKey: article.key)
+            replyRepository: ReplyRepository(articleKey: article.key),
+            userRepository: UserRepository()
         )
     }
 

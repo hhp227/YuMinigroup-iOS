@@ -95,9 +95,41 @@ struct ArticleListCell<Destination: View>: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 10)
             }
+
+            if let poll = article.poll {
+                pollSummary(poll)
+            }
         }
         .padding(.vertical, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // Android ll_poll 대응 — 첨부한 투표의 제목과 요약. 투표는 상세 화면에서 한다.
+    private func pollSummary(_ poll: PollItem) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "chart.bar")
+                .font(.system(size: 20))
+                .foregroundColor(.secondary)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(poll.question)
+                    .font(.system(size: 14, weight: .bold))
+
+                Text(poll.summaryText)
+                    .font(.system(size: 13))
+                    .foregroundColor(.secondary)
+            }
+            .lineLimit(1)
+
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .overlay(
+            RoundedRectangle(cornerRadius: 4)
+                .stroke(Color(uiColor: .systemGray3), lineWidth: 0.5)
+        )
+        .padding(.horizontal, 15)
+        .padding(.top, 10)
     }
 
     private var divider: some View {

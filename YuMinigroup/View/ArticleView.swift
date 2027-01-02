@@ -253,6 +253,17 @@ struct ArticleView: View {
             if !viewModel.state.article.images.isEmpty || viewModel.state.article.youtubeId != nil {
                 contentList
             }
+
+            if let poll = viewModel.state.article.poll {
+                PollSection(
+                    poll: poll,
+                    uid: PreferenceManager.shared.user?.uid,
+                    isVoting: viewModel.state.isVoting,
+                    voters: $viewModel.state.voters,
+                    onVote: { viewModel.vote(optionIndex: $0) },
+                    onVotersClick: { viewModel.fetchVoters(optionIndex: $0) }
+                )
+            }
         }
         .padding(16)
     }
